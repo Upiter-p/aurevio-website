@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ServiceAssistantButton } from "@/components/services/service-assistant-button";
 import { categories, offersFor, pricingLabels, type Category, type Offer } from "./pricing-catalog";
 import type { Locale } from "./translations";
@@ -11,11 +12,11 @@ export function Pricing({ locale }: { locale: Locale }) {
   const [category, setCategory] = useState<Category>("web");
   const [selected, setSelected] = useState<Offer | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const panel = dialog.current;
-    if (!selected || !panel) return;
-    panel.showModal();
-  }, [selected]);
+  function openOffer(offer: Offer) {
+    // Mount the content before the browser chooses the initial modal focus.
+    flushSync(() => setSelected(offer));
+    dialog.current?.showModal();
+  }
   const groupName = labels.groups[categories.indexOf(category)];
   return (
     <section id="pricing" className="price-section mt-12" aria-labelledby="price-title">
@@ -28,12 +29,12 @@ export function Pricing({ locale }: { locale: Locale }) {
       </div>
       <ul id="price-offers" aria-label={groupName}>
         {offersFor(locale, category).map(offer => (
-          <li key={offer.name}><button type="button" className="price-row" aria-haspopup="dialog" onClick={() => setSelected(offer)}>
+          <li key={offer.name}><button type="button" className="price-row" aria-haspopup="dialog" onClick={() => openOffer(offer)}>
             <strong>{offer.name}</strong><span className="price-tag">{offer.price}</span><span aria-hidden="true" className="price-plus">+</span>
           </button></li>
         ))}
       </ul>
-      <dialog ref={dialog} className="price-dialog" aria-labelledby="price-detail" onClose={() => setSelected(null)}
+      <dialog ref={dialog} className="price-dialog" aria-labelledby="price-detail"
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         {selected && <div className="price-sheet">
           <div className="price-top"><span>{groupName}</span><button type="button" autoFocus aria-label={labels.close} onClick={() => dialog.current?.close()}>×</button></div>
