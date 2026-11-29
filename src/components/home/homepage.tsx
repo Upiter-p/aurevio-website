@@ -450,7 +450,7 @@ export function HomePage() {
         </header>
 
         <div className="relative z-10 mx-auto flex min-h-[calc(96svh-78px)] w-full max-w-[1240px] items-center px-4 pb-10 sm:px-6 sm:pb-12 lg:px-10 lg:pb-14">
-          <div className="max-w-[740px] space-y-8">
+          <div className="w-full max-w-[740px] space-y-8">
             <p className="inline-flex items-center rounded-full bg-white/12 px-4 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/90">
               {copy.hero.eyebrow}
             </p>
@@ -477,6 +477,7 @@ export function HomePage() {
               </a>
             </div>
             <div className="hero-floats" aria-hidden="true"><span className="float-chip"><b>↗</b> Web design</span><span className="float-chip"><b>⌘</b> Apps & automation</span><span className="float-chip"><b>✦</b> From idea to launch</span></div>
+            <SocialLinks hero />
           </div>
         </div>
       </section>
