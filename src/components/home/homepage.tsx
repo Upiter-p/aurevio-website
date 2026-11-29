@@ -88,14 +88,17 @@ type LanguageSwitcherProps = {
   ariaLabel: string;
   compact?: boolean;
   onDark?: boolean;
+  onSelect?: () => void;
 };
 
-function LanguageSwitcher({ lang, ariaLabel, compact = false, onDark = false }: LanguageSwitcherProps) {
+function LanguageSwitcher({ lang, ariaLabel, compact = false, onDark = false, onSelect }: LanguageSwitcherProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   function switchLocale(next: Locale) {
+    onSelect?.();
+    if (next === lang) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set("lang", next);
     const query = params.toString();
@@ -122,7 +125,7 @@ function LanguageSwitcher({ lang, ariaLabel, compact = false, onDark = false }: 
             aria-current={lang === locale ? "page" : undefined}
             className={`inline-flex min-h-7.5 min-w-9 items-center justify-center rounded-sm px-2 text-[0.67rem] font-semibold uppercase tracking-[0.12em] transition ${
               lang === locale
-                ? "bg-[var(--accent)] text-white shadow-[0_8px_14px_-10px_rgba(33,54,89,0.82)]"
+                ? "bg-[#345b89] text-white shadow-[0_8px_14px_-10px_rgba(33,54,89,0.82)]"
                 : onDark
                   ? "text-white/72 hover:bg-white/10 hover:text-white"
                   : "text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]"
@@ -205,7 +208,7 @@ function MobileMenuOverlay({ open, close, copy, lang }: MobileMenuOverlayProps) 
           </a>
         </nav>
         <div className="mt-3 border-t border-white/15 pt-3">
-          <LanguageSwitcher lang={lang} ariaLabel={copy.nav.languageSwitcherAriaLabel} compact onDark />
+          <LanguageSwitcher lang={lang} ariaLabel={copy.nav.languageSwitcherAriaLabel} compact onDark onSelect={close} />
           <a
             href="#contact"
             onClick={close}
@@ -226,6 +229,7 @@ export function HomePage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [workSlideState, setWorkSlideState] = useState<{ lang: Locale; index: number }>({ lang, index: 0 });
   const activeWorkSlide = workSlideState.lang === lang ? workSlideState.index : 0;
+  const progressRef = useRef<HTMLDivElement>(null);
   const workScrollerRef = useRef<HTMLDivElement | null>(null);
   const strategyCallHref = `mailto:${copy.contact.email}?subject=${encodeURIComponent(copy.contact.strategyCallSubject)}`;
   const whatsappHref = `https://wa.me/${copy.contact.whatsappNumber}?text=${encodeURIComponent(
@@ -293,38 +297,45 @@ export function HomePage() {
     const animations = new Set<Animation>();
     // Animate on entry instead of hiding content in advance: fail open if JS fails.
     const observer = new IntersectionObserver((entries) => {
+      let serviceOrder = 0;
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const element = entry.target as HTMLElement;
         if (!reduced.matches) {
+          const isService = element.hasAttribute("data-service-card");
+          const delay = isService ? Math.min(serviceOrder++, 3) * 95 : 0;
           const animation = element.animate([
-            { opacity: 0, transform: "translateY(64px) scale(.96)" },
+            { opacity: 0, transform: isService ? "translateY(25px)" : "translateY(64px) scale(.96)" },
             { opacity: 1, transform: "translateY(0)" },
-          ], { duration: 1100, easing: "cubic-bezier(.16,1,.3,1)" });
+          ], { duration: isService ? 680 : 1100, delay, fill: "backwards", easing: "cubic-bezier(.16,1,.3,1)" });
           animations.add(animation);
           animation.finished.then(() => animations.delete(animation)).catch(() => {});
         }
         observer.unobserve(element);
       }
     }, { threshold: 0.18, rootMargin: "0px 0px -24px 0px" });
-    document.querySelectorAll(".aurevio-original h1, .aurevio-original main h2, #services > div > a, #pricing article, #highlights article, .founder-card, .founders-closing, .video-shell").forEach(el => observer.observe(el));
+    document.querySelectorAll(".aurevio-original h1, .aurevio-original main h2, [data-service-card], #pricing article, .founder-card, .founders-closing, .video-shell").forEach(el => observer.observe(el));
     let frame = 0;
     const portraits = Array.from(document.querySelectorAll<HTMLElement>(".founder-portrait"));
-    const updatePortraits = () => {
+    const updateScrollEffects = () => {
       frame = 0;
       if (reduced.matches) return;
+      const distance = document.documentElement.scrollHeight - window.innerHeight;
+      const fraction = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${fraction})`;
       portraits.forEach((portrait) => {
         const rect = portrait.getBoundingClientRect();
         const progress = Math.max(-1, Math.min(1, (window.innerHeight / 2 - rect.top - rect.height / 2) / window.innerHeight));
         portrait.style.setProperty("--portrait-shift", `${progress * 36}px`);
       });
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(updatePortraits); };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(updateScrollEffects); };
     window.addEventListener("scroll", onScroll, { passive: true });
-    updatePortraits();
+    window.addEventListener("resize", onScroll);
+    updateScrollEffects();
     const stop = () => { if (reduced.matches) { observer.disconnect(); animations.forEach(a => a.cancel()); document.documentElement.style.scrollBehavior = previousScroll; } };
     reduced.addEventListener("change", stop);
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); portraits.forEach(p => p.style.removeProperty("--portrait-shift")); document.documentElement.style.scrollBehavior = previousScroll; observer.disconnect(); animations.forEach(a => a.cancel()); reduced.removeEventListener("change", stop); };
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); portraits.forEach(p => p.style.removeProperty("--portrait-shift")); document.documentElement.style.scrollBehavior = previousScroll; observer.disconnect(); animations.forEach(a => a.cancel()); reduced.removeEventListener("change", stop); };
   }, [lang]);
 
   function getWorkSlideWidth() {
@@ -391,6 +402,7 @@ export function HomePage() {
 
   return (
     <div className="aurevio-original bg-[var(--bg-main)]">
+      <div ref={progressRef} className="studio-reading-progress" aria-hidden="true" />
       <section className="studio-hero">
         <div className="studio-scenes" aria-hidden="true">
           {["studio", "mobile", "restaurant"].map((scene, index) => (
@@ -441,7 +453,6 @@ export function HomePage() {
           <div className="studio-intro">
             <p className="studio-eyebrow">{copy.hero.eyebrow}</p>
             <h1>{copy.hero.title} <em>{copy.hero.accent}</em></h1>
-            <p className="studio-summary">{copy.hero.subtitle}</p>
           </div>
           <div className="studio-actions">
             <div className="studio-ctas">
@@ -480,6 +491,7 @@ export function HomePage() {
               return (
                 <Link
                   key={item.title}
+                  data-service-card
                   href={href}
                   className={`group block rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] p-5 shadow-[0_18px_40px_-35px_rgba(14,19,28,0.7)] transition hover:-translate-y-0.5 hover:border-[var(--line-strong)] ${
                     copy.solutions.items.length % 3 === 1 && index === copy.solutions.items.length - 1
@@ -573,51 +585,6 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="highlights" className="mt-12 space-y-6">
-          <header className="space-y-2">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              {copy.highlights.eyebrow}
-            </p>
-            <h2 className="text-[1.8rem] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--text-main)] sm:text-[2.3rem]">
-              {copy.highlights.title}
-            </h2>
-          </header>
-
-          <div className="grid gap-4 lg:grid-cols-3">
-            {copy.highlights.items.map((item) => (
-              <article
-                key={item.title}
-                className="rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] p-5 shadow-[0_16px_36px_-30px_rgba(14,19,28,0.75)]"
-              >
-                <h3 className="text-[1.05rem] font-semibold tracking-[-0.012em] text-[var(--text-main)]">{item.title}</h3>
-                <p className="mt-2 text-[0.95rem] leading-7 text-[var(--text-muted)]">{item.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="industries" className="mt-12 rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] p-6 sm:p-7">
-          <div className="space-y-4">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              {copy.industries.eyebrow}
-            </p>
-            <h2 className="text-[1.7rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--text-main)] sm:text-[2.1rem]">
-              {copy.industries.title}
-            </h2>
-          </div>
-
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {copy.industries.items.map((item) => (
-              <li
-                key={item}
-                className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-subtle)] px-4 py-3 text-[0.95rem] font-medium text-[var(--text-main)]"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section id="pricing" className="mt-12 space-y-6">
           <header className="space-y-3">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
@@ -658,7 +625,7 @@ export function HomePage() {
                   packageName={item.name}
                   serviceTitle={item.name}
                   sourcePage="/#pricing"
-                  className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--accent)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-22px_rgba(33,54,89,0.8)]"
+                  className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#345b89] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-22px_rgba(33,54,89,0.8)]"
                 >
                   {item.cta}
                 </ServiceAssistantButton>
@@ -763,7 +730,7 @@ export function HomePage() {
             <button
               type="submit"
               disabled={contactFormState.status === "loading"}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)] disabled:opacity-65"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#345b89] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)] disabled:opacity-65"
             >
               {contactFormState.status === "loading" ? formCopy.sending : formCopy.submit}
             </button>
@@ -771,7 +738,7 @@ export function HomePage() {
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <a
               href={strategyCallHref}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)]"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#345b89] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)]"
             >
               {copy.finalCta.primaryCta}
             </a>

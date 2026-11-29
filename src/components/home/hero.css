@@ -1,3 +1,36 @@
+/* Keep AurevioPro's studio palette consistent in both device appearance modes. */
+:root:has(.aurevio-original) {
+  color-scheme: dark;
+  --background: #142337;
+  --foreground: #f2f7ff;
+  --bg-main: #142337;
+  --surface-main: #1c3048;
+  --surface-subtle: #203650;
+  --text-main: #f2f7ff;
+  --text-muted: #b9cde1;
+  --line-soft: #344d67;
+  --line-strong: #587594;
+  --accent: #adcff7;
+  --accent-soft: #253e5c;
+}
+.studio-reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 85;
+  height: 3px;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #6396d3, #b7e3ff);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-reading-progress { display: none; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-service-card]:hover { box-shadow: 0 12px 32px -14px #75b8ff45; }
+  [data-service-card] article span span { transition: transform .24s ease; }
+  [data-service-card]:hover article span span { transform: translateX(4px); }
+}
 .studio-hero {
   position: relative;
   isolation: isolate;
@@ -47,7 +80,6 @@
   line-height: .99; letter-spacing: -.055em; font-weight: 540; max-width: 15ch;
 }
 .studio-intro h1 em { display: block; font-family: Georgia,serif; font-weight: 400; color: #c4dbff; }
-.studio-summary { margin-top: clamp(16px,2.5vh,26px); max-width: 51ch; font-size: clamp(1.02rem,1.4vw,1.24rem); line-height: 1.5; color: #edf2fc; }
 .studio-actions { margin-top: auto; padding-top: clamp(36px,7vh,96px); }
 .studio-ctas { display: flex; gap: 12px; }
 .studio-ctas a {
@@ -76,7 +108,6 @@
   .studio-hero { min-height: clamp(505px,76svh,730px); }
   .studio-frame { width: calc(100% - 2rem); padding-top: 20px; }
   .studio-intro h1 { font-size: clamp(2.45rem,10.5vw,4.6rem); max-width: 17ch; }
-  .studio-summary { max-width: 38ch; font-size: 1rem; }
   .studio-ctas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; width: clamp(min(100%, 19rem), 88%, 22rem); margin-inline: auto; }
   .studio-ctas a { min-width: 0; min-height: 44px; padding: 6px 8px; font-size: .85rem; }
   .studio-actions .hero-socials { justify-content: space-around; gap: 0; }

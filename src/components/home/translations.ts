@@ -43,7 +43,6 @@ export type HomeTranslations = {
   hero: {
     eyebrow: string;
     title: string;
-    subtitle: string;
     primaryCta: string;
     secondaryCta: string;
     accent: string;
@@ -73,19 +72,6 @@ export type HomeTranslations = {
       href: string;
       result: string;
     }>;
-  };
-  highlights: {
-    eyebrow: string;
-    title: string;
-    items: Array<{
-      title: string;
-      text: string;
-    }>;
-  };
-  industries: {
-    eyebrow: string;
-    title: string;
-    items: string[];
   };
   smartHelpTeaser: {
     eyebrow: string;
@@ -147,7 +133,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       eyebrow: "Digital design studio",
       title: "Digital solutions,",
       accent: "considered in every detail.",
-      subtitle: "We build websites and apps that help customers find you, and automate the work that follows each enquiry.",
       primaryCta: "Discuss your project",
       secondaryCta: "Explore our work",
       stats: ["Projects delivered", "Years of experience", "Countries served"],
@@ -234,36 +219,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
           href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "A children’s mobile app focused on bedtime stories and a calm, engaging reading experience for families.",
         },
-      ],
-    },
-    highlights: {
-      eyebrow: "Results",
-      title: "Case Highlights",
-      items: [
-        {
-          title: "Clearer positioning",
-          text: "Sharper messaging and stronger structure for businesses that need clearer market presentation.",
-        },
-        {
-          title: "Better lead flow",
-          text: "Websites and digital systems designed to turn more attention into qualified enquiries.",
-        },
-        {
-          title: "Stronger digital presence",
-          text: "Premium execution that helps businesses look more credible, modern, and ready to grow.",
-        },
-      ],
-    },
-    industries: {
-      eyebrow: "Who We Work With",
-      title: "Service industries where trust and enquiry quality drive growth.",
-      items: [
-        "Hospitality",
-        "Interiors",
-        "Construction",
-        "Healthcare",
-        "Professional Services",
-        "Local & Regional Service Brands",
       ],
     },
     smartHelpTeaser: {
@@ -410,7 +365,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       eyebrow: "Студія цифрових рішень",
       title: "ІТ-рішення,",
       accent: "продумані до деталей.",
-      subtitle: "Створюємо сайти й застосунки, які допомагають клієнтам знайти вас. Автоматизуємо обробку заявок, щоб ви мали більше часу для клієнтів.",
       primaryCta: "Обговорити проєкт",
       secondaryCta: "Наші роботи",
       stats: ["Виконаних проєктів", "Років досвіду", "Країн, де є наші клієнти"],
@@ -497,36 +451,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
           href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "Дитячий мобільний додаток з казками на ніч і спокійним, приємним форматом читання для сімей.",
         },
-      ],
-    },
-    highlights: {
-      eyebrow: "Результати",
-      title: "Ключові результати",
-      items: [
-        {
-          title: "Чіткіше позиціонування",
-          text: "Сильніші повідомлення і краща структура для бізнесу, якому потрібна зрозуміліша ринкова подача.",
-        },
-        {
-          title: "Кращий потік звернень",
-          text: "Сайти та цифрові системи, створені для перетворення більшої уваги у якісні запити.",
-        },
-        {
-          title: "Сильніша цифрова присутність",
-          text: "Преміальне виконання, яке допомагає бізнесу виглядати переконливіше, сучасніше і готовим до зростання.",
-        },
-      ],
-    },
-    industries: {
-      eyebrow: "З ким ми працюємо",
-      title: "Сервісні галузі, де довіра і якість заявок визначають зростання.",
-      items: [
-        "Гостинність",
-        "Інтер’єри",
-        "Будівництво",
-        "Охорона здоров’я",
-        "Професійні послуги",
-        "Локальні та регіональні сервісні бренди",
       ],
     },
     smartHelpTeaser: {
@@ -673,7 +597,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       eyebrow: "Студия цифровых решений",
       title: "ИТ-решения,",
       accent: "продуманные до мелочей.",
-      subtitle: "Создаём сайты и приложения, которые помогают клиентам найти вас. Автоматизируем обработку заявок, чтобы у вас оставалось больше времени на клиентов.",
       primaryCta: "Обсудить проект",
       secondaryCta: "Наши работы",
       stats: ["Выполненных проектов", "Лет опыта", "Стран, где есть наши клиенты"],
@@ -760,36 +683,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
           href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "Детское мобильное приложение со сказками на ночь и спокойным, приятным форматом чтения для семей.",
         },
-      ],
-    },
-    highlights: {
-      eyebrow: "Результаты",
-      title: "Ключевые результаты",
-      items: [
-        {
-          title: "Более чёткое позиционирование",
-          text: "Сильные сообщения и лучшая структура для бизнеса, которому нужна более понятная рыночная подача.",
-        },
-        {
-          title: "Лучший поток обращений",
-          text: "Сайты и цифровые системы, созданные для превращения большего внимания в качественные запросы.",
-        },
-        {
-          title: "Более сильное цифровое присутствие",
-          text: "Премиальная реализация, которая помогает бизнесу выглядеть убедительнее, современнее и готовым к росту.",
-        },
-      ],
-    },
-    industries: {
-      eyebrow: "С кем мы работаем",
-      title: "Сервисные отрасли, где доверие и качество заявок определяют рост.",
-      items: [
-        "Гостеприимство",
-        "Интерьеры",
-        "Строительство",
-        "Здравоохранение",
-        "Профессиональные услуги",
-        "Локальные и региональные сервисные бренды",
       ],
     },
     smartHelpTeaser: {
