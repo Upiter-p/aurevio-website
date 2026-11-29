@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     messages.push({role:m.role, content:m.content.trim()});
   }
   if (messages.at(-1)?.role !== "user" || messages.reduce((n,m)=>n+m.content.length,0)>18000) return reply({ error: "conversation_limit" }, 400);
-  const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  const token = process.env.AI_GATEWAY_API_KEY || req.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
   if (!token) return reply({ error: "unavailable" }, 503);
   const language = input.locale === "ua" ? "Ukrainian" : input.locale === "ru" ? "Russian" : "English";
   try {
