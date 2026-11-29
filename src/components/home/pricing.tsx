@@ -15,9 +15,6 @@ export function Pricing({ locale }: { locale: Locale }) {
     const panel = dialog.current;
     if (!selected || !panel) return;
     panel.showModal();
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = overflow; };
   }, [selected]);
   const groupName = labels.groups[categories.indexOf(category)];
   return (

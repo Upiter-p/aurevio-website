@@ -472,7 +472,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       items: [
         {
           name: "Starter",
-          price: "From $750",
+          price: "Від $750",
           description:
             "Для бізнесів, яким потрібна чиста професійна онлайн-присутність у правильному стартовому бюджеті.",
           points: [
@@ -488,7 +488,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         },
         {
           name: "Growth",
-          price: "From $1950",
+          price: "Від $1950",
           description:
             "Для бізнесів, яким потрібен сильніший сайт, що генерує заявки, а не лише гарно виглядає.",
           points: [
@@ -506,7 +506,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         },
         {
           name: "Scale",
-          price: "From $6500",
+          price: "Від $6500",
           description:
             "Для компаній, яким потрібна преміальна система цифрового зростання з фокусом на стратегію та автоматизацію.",
           points: [
@@ -704,7 +704,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       items: [
         {
           name: "Starter",
-          price: "From $750",
+          price: "От $750",
           description:
             "Для бизнеса, которому нужно аккуратное профессиональное онлайн-присутствие в правильном стартовом бюджете.",
           points: [
@@ -720,7 +720,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         },
         {
           name: "Growth",
-          price: "From $1950",
+          price: "От $1950",
           description:
             "Для бизнеса, которому нужен более сильный сайт, созданный для заявок, а не только для внешнего вида.",
           points: [
@@ -738,7 +738,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         },
         {
           name: "Scale",
-          price: "From $6500",
+          price: "От $6500",
           description:
             "Для компаний, которым нужна премиальная цифровая система роста с акцентом на стратегию и автоматизацию.",
           points: [

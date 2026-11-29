@@ -1,3 +1,4 @@
+body:has(.price-dialog[open]) { overflow: hidden; }
 .price-section { color: var(--text-main); }
 .price-section h2 { font-size: clamp(1.8rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.12; }
 .price-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 12px; }
