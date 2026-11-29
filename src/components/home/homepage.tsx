@@ -382,6 +382,22 @@ export function HomePage() {
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); portraits.forEach(p => p.style.removeProperty("--portrait-shift")); document.documentElement.style.scrollBehavior = previousScroll; observer.disconnect(); animations.forEach(a => a.cancel()); reduced.removeEventListener("change", stop); };
   }, [lang]);
 
+  useEffect(() => {
+    function showLinkedWork() {
+      const slide = document.getElementById(window.location.hash.slice(1));
+      if (slide?.hasAttribute("data-work-slide") && workScrollerRef.current?.contains(slide)) {
+        slide.scrollIntoView({ behavior: "instant", block: "center", inline: "start" });
+      }
+    }
+
+    const frame = requestAnimationFrame(showLinkedWork);
+    window.addEventListener("hashchange", showLinkedWork);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", showLinkedWork);
+    };
+  }, []);
+
   function getWorkSlideWidth() {
     const scroller = workScrollerRef.current;
     if (!scroller) return 0;
