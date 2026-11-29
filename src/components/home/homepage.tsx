@@ -13,7 +13,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { QuickHelpWidget } from "@/components/home/quick-help-widget";
 import { LOCALES, getHomeTranslations, type HomeTranslations, type Locale } from "@/components/home/translations";
-import { ServiceAssistantButton } from "@/components/services/service-assistant-button";
+import { Pricing } from "./pricing";
 import { submitLead } from "@/lib/lead-submit";
 
 type WorkItem = HomeTranslations["work"]["items"][number];
@@ -314,7 +314,7 @@ export function HomePage() {
         observer.unobserve(element);
       }
     }, { threshold: 0.18, rootMargin: "0px 0px -24px 0px" });
-    document.querySelectorAll(".aurevio-original h1, .aurevio-original main h2, [data-service-card], #pricing article, .founder-card, .founders-closing, .video-shell").forEach(el => observer.observe(el));
+    document.querySelectorAll(".aurevio-original h1, .aurevio-original main h2, [data-service-card], .founder-card, .founders-closing, .video-shell").forEach(el => observer.observe(el));
     let frame = 0;
     const portraits = Array.from(document.querySelectorAll<HTMLElement>(".founder-portrait"));
     const updateScrollEffects = () => {
@@ -585,54 +585,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="pricing" className="mt-12 space-y-6">
-          <header className="space-y-3">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              {copy.packages.eyebrow}
-            </p>
-            <h2 className="text-[1.8rem] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--text-main)] sm:text-[2.3rem]">
-              {copy.packages.title}
-            </h2>
-            <p className="max-w-2xl text-[0.98rem] leading-7 text-[var(--text-muted)]">{copy.packages.subtitle}</p>
-          </header>
-
-          <div className="grid gap-4 lg:grid-cols-3">
-            {copy.packages.items.map((item) => (
-              <article
-                key={item.name}
-                className={`rounded-2xl border p-5 shadow-[0_18px_40px_-34px_rgba(14,19,28,0.72)] ${
-                  item.featured
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                    : item.premium
-                      ? "border-[var(--line-strong)] bg-[var(--surface-main)]"
-                      : "border-[var(--line-soft)] bg-[var(--surface-subtle)]"
-                }`}
-              >
-                <h3 className="text-[1.25rem] font-semibold tracking-[-0.015em] text-[var(--text-main)]">{item.name}</h3>
-                <p className="mt-2 text-[1.42rem] font-semibold tracking-[-0.015em] text-[var(--text-main)]">{item.price}</p>
-                <p className="mt-2 text-[0.92rem] leading-7 text-[var(--text-muted)]">{item.description}</p>
-                <ul className="mt-5 space-y-2 text-[0.9rem] text-[var(--text-muted)]">
-                  {item.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-[var(--accent)]" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-                <ServiceAssistantButton
-                  fallbackHref="#contact"
-                  locale={lang}
-                  packageName={item.name}
-                  serviceTitle={item.name}
-                  sourcePage="/#pricing"
-                  className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#345b89] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-22px_rgba(33,54,89,0.8)]"
-                >
-                  {item.cta}
-                </ServiceAssistantButton>
-              </article>
-            ))}
-          </div>
-        </section>
+        <Pricing key={lang} locale={lang} />
 
         <Founders lang={lang} />
 

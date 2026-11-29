@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
+import { categories, offersFor } from "@/components/home/pricing-catalog";
 import { homeTranslations } from "@/components/home/translations";
 import { servicePages } from "@/components/services/service-pages";
 
@@ -11,7 +12,7 @@ const knowledge = JSON.stringify({
   agency: "AurevioPro, founded by Yuriy and Roman Prodeus",
   contact: homeTranslations.en.contact,
   services: servicePages.map(s => ({ title: s.title, description: s.description, delivers: s.delivers, faqs: s.faqs })),
-  packages: homeTranslations.en.packages.items,
+  packages: categories.flatMap(category => offersFor("en", category).map(offer => ({ category, ...offer }))),
   portfolio: homeTranslations.en.work.items.map(({title, result}) => ({title, description: result})),
 });
 export async function POST(req: NextRequest) {

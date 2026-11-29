@@ -1,0 +1,31 @@
+.price-section { color: var(--text-main); }
+.price-section h2 { font-size: clamp(1.8rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.12; }
+.price-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 12px; }
+.price-groups button { padding: 8px 14px; min-height: 40px; border: 1px solid var(--line-strong); border-radius: 20px; color: var(--text-muted); font-size: .86rem; cursor: pointer; }
+.price-groups button[aria-pressed=true] { background: #c3dcff; color: #14263c; border-color: #c3dcff; }
+#price-offers { border: 1px solid var(--line-soft); border-radius: 14px; overflow: hidden; background: var(--surface-main); }
+#price-offers li + li { border-top: 1px solid var(--line-soft); }
+.price-row { display: grid; width: 100%; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; text-align: left; min-height: 52px; padding: 10px 18px; cursor: pointer; }
+.price-row:hover, .price-row:focus-visible { background: var(--surface-subtle); }
+.price-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.price-row strong { font-size: .99rem; font-weight: 580; line-height: 1.25; }
+.price-tag, .price-amount, .price-plus { color: var(--accent); }
+.price-tag { white-space: nowrap; font-size: .92rem; }
+.price-plus { font-size: 1.25rem; }
+.price-dialog { padding: 0; margin: auto; width: min(31rem, calc(100vw - 28px)); max-height: min(82dvh, 44rem); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line-strong); border-radius: 20px; background: var(--surface-main); color: var(--text-main); box-shadow: 0 24px 90px #0007; }
+.price-dialog::backdrop { background: #060e1bc4; }
+.price-sheet { padding: clamp(18px, 4vw, 30px); }
+.price-top { display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: .84rem; }
+.price-top button { width: 42px; height: 42px; font-size: 1.6rem; border-radius: 50%; background: var(--surface-subtle); cursor: pointer; }
+.price-sheet h3 { margin-top: 8px; font-size: 1.65rem; line-height: 1.15; font-weight: 600; }
+.price-amount { margin: 8px 0 12px; font-size: 1.22rem; font-weight: 600; }
+.price-sheet p:not(.price-amount), .price-sheet li { color: var(--text-muted); line-height: 1.5; }
+.price-sheet h4 { margin: 20px 0 7px; font-weight: 600; }
+.price-sheet li { margin: 5px 0 0 1.15rem; padding-left: 2px; list-style: disc; }
+.price-sheet li::marker { color: var(--accent); }
+.price-enquire { display: block; margin-top: 22px; padding: 12px; border-radius: 10px; background: #c3dcff; color: #14263c; text-align: center; font-weight: 600; }
+@media (max-width: 480px) {
+  .price-groups button { font-size: .78rem; padding-inline: 11px; }
+  .price-row { gap: 8px; padding-inline: 12px; }
+  .price-tag { font-size: .82rem; }
+}
