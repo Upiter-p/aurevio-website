@@ -419,9 +419,9 @@ export function QuickHelpWidget({
         </>
       ) : null}
 
-      <div className="fixed bottom-10 right-2 z-[90] w-[min(360px,calc(100vw-1rem))] sm:bottom-12 sm:right-3 sm:w-[360px]">
+      <div className="fixed bottom-10 right-2 z-[90] flex flex-col items-end w-[min(360px,calc(100vw-1rem))] sm:bottom-12 sm:right-3 sm:w-[360px]">
         {isOpen ? (
-          <section className="mb-3 hidden overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-main)] shadow-[0_28px_58px_-34px_rgba(14,19,28,0.85)] sm:block">
+          <section className="mb-3 hidden w-full overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-main)] shadow-[0_28px_58px_-34px_rgba(14,19,28,0.85)] sm:block">
             <header className="border-b border-[var(--line-soft)] px-4 py-3 sm:px-5">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="max-w-[230px] text-[1rem] font-semibold tracking-[-0.01em] text-[var(--text-main)]">
