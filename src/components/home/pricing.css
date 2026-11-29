@@ -1,8 +1,34 @@
 body:has(.price-dialog[open]) { overflow: hidden; }
 .price-section { color: var(--text-main); }
 .price-section h2 { font-size: clamp(1.8rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.12; }
-.price-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 12px; }
-.price-groups button { padding: 8px 14px; min-height: 40px; border: 1px solid var(--line-strong); border-radius: 20px; color: var(--text-muted); font-size: .86rem; cursor: pointer; }
+.price-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin: 18px 0 12px;
+}
+.price-groups button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: .86rem;
+  font-weight: 550;
+  line-height: 1.22;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.price-groups button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 768px) {
+  .price-groups { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .price-groups button[aria-pressed=true] { background: #c3dcff; color: #14263c; border-color: #c3dcff; }
 #price-offers { border: 1px solid var(--line-soft); border-radius: 14px; overflow: hidden; background: var(--surface-main); }
 #price-offers li + li { border-top: 1px solid var(--line-soft); }
@@ -26,7 +52,7 @@ body:has(.price-dialog[open]) { overflow: hidden; }
 .price-sheet li::marker { color: var(--accent); }
 .price-enquire { display: block; margin-top: 22px; padding: 12px; border-radius: 10px; background: #c3dcff; color: #14263c; text-align: center; font-weight: 600; }
 @media (max-width: 480px) {
-  .price-groups button { font-size: .78rem; padding-inline: 11px; }
+  .price-groups button { font-size: .82rem; padding-inline: 6px; }
   .price-row { gap: 8px; padding-inline: 12px; }
   .price-tag { font-size: .82rem; }
 }
