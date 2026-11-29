@@ -68,10 +68,12 @@ export type HomeTranslations = {
     items: Array<{
       category: string;
       title: string;
-      image: string;
-      href: string;
       result: string;
-    }>;
+    } & (
+      | { kind?: "website"; image: string; href: string }
+      | { kind: "app"; id: "lifehelper" | "dreamy"; image: string; href: string; screens: { file: string; label: string }[] }
+      | { kind: "intake"; sample: string; fields: [string, string][]; action: string }
+    )>;
   };
   smartHelpTeaser: {
     eyebrow: string;
@@ -207,7 +209,14 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Mobile App",
           title: "LifeHelper Global",
+          kind: "app",
+          id: "lifehelper",
           image: "/images/home/lifehelper-global.png",
+          screens: [
+            { file: "lifehelper-home", label: "Home dashboard" },
+            { file: "lifehelper-templates", label: "Letter templates" },
+            { file: "lifehelper-translator", label: "Document translation" },
+          ],
           href: "https://linktr.ee/lifehelper.uk",
           result:
             "A multilingual mobile app designed to help newcomers navigate daily life, documents, communication, and essential local tasks more confidently.",
@@ -215,9 +224,25 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Mobile App",
           title: "DREAMY: Bedtime Stories",
+          kind: "app",
+          id: "dreamy",
           image: "/images/home/dreamy-icon.jpg",
+          screens: [
+            { file: "dreamy-create", label: "Create a story" },
+            { file: "dreamy-library", label: "Story library" },
+            { file: "dreamy-story", label: "Reading and narration" },
+          ],
           href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "A children’s mobile app focused on bedtime stories and a calm, engaging reading experience for families.",
+        },
+        {
+          kind: "intake",
+          category: "Automation",
+          title: "AurevioPro enquiry intake",
+          result: "Five short answers become a project brief with the service, budget and timeline ready for the first conversation.",
+          sample: "Example project brief",
+          fields: [["Service", "New website"], ["Budget", "$1,500–$3,000"], ["Launch", "This month"]],
+          action: "Try Quick Help",
         },
       ],
     },
@@ -439,7 +464,14 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Мобільний додаток",
           title: "LifeHelper Global",
+          kind: "app",
+          id: "lifehelper",
           image: "/images/home/lifehelper-global.png",
+          screens: [
+            { file: "lifehelper-home", label: "Головний екран" },
+            { file: "lifehelper-templates", label: "Шаблони листів" },
+            { file: "lifehelper-translator", label: "Переклад документів" },
+          ],
           href: "https://linktr.ee/lifehelper.uk",
           result:
             "Багатомовний мобільний додаток, створений для допомоги новоприбулим у щоденних справах, документах, комунікації та важливих локальних питаннях.",
@@ -447,9 +479,25 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Мобільний додаток",
           title: "DREAMY: Bedtime Stories",
+          kind: "app",
+          id: "dreamy",
           image: "/images/home/dreamy-icon.jpg",
+          screens: [
+            { file: "dreamy-create", label: "Створення казки" },
+            { file: "dreamy-library", label: "Бібліотека казок" },
+            { file: "dreamy-story", label: "Читання й озвучення" },
+          ],
           href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "Дитячий мобільний додаток з казками на ніч і спокійним, приємним форматом читання для сімей.",
+        },
+        {
+          kind: "intake",
+          category: "Автоматизація",
+          title: "Від заявки до брифу",
+          result: "Клієнт відповідає на п’ять запитань. До першої розмови команда вже знає, що потрібно зробити, з яким бюджетом і в які строки.",
+          sample: "Приклад брифу",
+          fields: [["Послуга", "Новий сайт"], ["Бюджет", "$1 500–3 000"], ["Запуск", "Цього місяця"]],
+          action: "Спробувати «Швидку допомогу»",
         },
       ],
     },
@@ -671,7 +719,14 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Мобильное приложение",
           title: "LifeHelper Global",
+          kind: "app",
+          id: "lifehelper",
           image: "/images/home/lifehelper-global.png",
+          screens: [
+            { file: "lifehelper-home", label: "Главный экран" },
+            { file: "lifehelper-templates", label: "Шаблоны писем" },
+            { file: "lifehelper-translator", label: "Перевод документов" },
+          ],
           href: "https://linktr.ee/lifehelper.uk",
           result:
             "Многоязычное мобильное приложение, созданное для помощи новичкам в ежедневных задачах, документах, коммуникации и важных локальных вопросах.",
@@ -679,9 +734,25 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Мобильное приложение",
           title: "DREAMY: Bedtime Stories",
+          kind: "app",
+          id: "dreamy",
           image: "/images/home/dreamy-icon.jpg",
+          screens: [
+            { file: "dreamy-create", label: "Создание сказки" },
+            { file: "dreamy-library", label: "Библиотека сказок" },
+            { file: "dreamy-story", label: "Чтение и озвучивание" },
+          ],
           href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "Детское мобильное приложение со сказками на ночь и спокойным, приятным форматом чтения для семей.",
+        },
+        {
+          kind: "intake",
+          category: "Автоматизация",
+          title: "От заявки до брифа",
+          result: "Клиент отвечает на пять вопросов. К первому разговору команда уже знает задачу, бюджет и сроки.",
+          sample: "Пример брифа",
+          fields: [["Услуга", "Новый сайт"], ["Бюджет", "$1 500–3 000"], ["Запуск", "В этом месяце"]],
+          action: "Попробовать «Быструю помощь»",
         },
       ],
     },

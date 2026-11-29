@@ -146,29 +146,73 @@ function WorkCard({
   work: WorkItem;
   imageAltSuffix: string;
 }) {
-  return (
-    <a href={work.href} target="_blank" rel="noopener noreferrer" aria-label={work.title} className="focus-visible:outline-2 focus-visible:outline-[var(--accent)] group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] shadow-[0_22px_50px_-38px_rgba(14,19,28,0.82)]">
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--line-soft)] bg-[var(--surface-subtle)] p-3 sm:p-4">
-        <div className="relative h-full w-full overflow-hidden rounded-lg border border-[var(--line-soft)] bg-white/90">
-          <div className="absolute inset-x-0 top-0 h-8 border-b border-[var(--line-soft)] bg-[var(--surface-subtle)]" />
-          <div className="absolute left-3 top-3 z-10 flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-zinc-300" />
-            <span className="h-2 w-2 rounded-full bg-zinc-300" />
-            <span className="h-2 w-2 rounded-full bg-zinc-300" />
+  const cardClass = "focus-visible:outline-2 focus-visible:outline-[var(--accent)] group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] shadow-[0_22px_50px_-38px_rgba(14,19,28,0.82)]";
+  if (work.kind === "intake") {
+    return (
+      <article className={cardClass}>
+        <div className="grid aspect-[16/10] place-items-center border-b border-[var(--line-soft)] bg-[#162b45] px-4 py-3">
+          <div className="w-full max-w-80 rounded-xl border border-[#476581] bg-[#1d3550] px-4 py-3 text-[#edf5ff] shadow-lg sm:px-5">
+            <p className="mb-2 text-xs font-semibold tracking-wide text-[#c2dcff]">{work.sample}</p>
+            <dl className="divide-y divide-[#405873] text-xs sm:text-sm">
+              {work.fields.map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-2 py-1.5">
+                  <dt className="text-[#b6c9de]">{label}</dt>
+                  <dd className="text-right font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <Image
-            src={work.image}
-            alt={`${work.title} ${imageAltSuffix}`}
-            fill
-            className="object-contain object-center p-2 pt-10 sm:p-3 sm:pt-11"
-            sizes="(max-width: 1024px) 100vw, 48vw"
-          />
         </div>
-      </div>
+        <div className="flex flex-1 flex-col items-start gap-2.5 p-6">
+          <p className="text-[0.66rem] font-semibold uppercase tracking-[0.15em] text-[var(--text-muted)]">{work.category}</p>
+          <h3 className="text-[1.28rem] font-semibold text-[var(--text-main)]">{work.title}</h3>
+          <p className="text-[0.97rem] leading-7 text-[var(--text-muted)]">{work.result}</p>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aurevio:open-assistant"))}
+            className="mt-auto min-h-11 cursor-pointer text-left text-sm font-semibold text-[var(--accent)] underline underline-offset-4 hover:no-underline">
+            {work.action} <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </article>
+    );
+  }
+  return (
+    <a href={work.href} target="_blank" rel="noopener noreferrer" aria-label={work.title} className={cardClass}>
+      {work.kind === "app" ? (
+        <div className={`grid aspect-[16/10] grid-cols-3 items-center gap-1.5 overflow-hidden border-b border-[var(--line-soft)] px-2 py-2 sm:gap-3 sm:px-4 sm:py-3 ${work.id === "dreamy" ? "bg-gradient-to-br from-[#3c345a] to-[#1a1932]" : "bg-gradient-to-br from-[#37556d] to-[#182d40]"}`}>
+          {work.screens.map(screen => (
+            <div key={screen.file} className="relative h-full min-h-0">
+              <Image src={`/images/work/${screen.file}.webp`} alt={screen.label} fill
+                sizes="(max-width: 639px) 27vw, (max-width: 1023px) 24vw, 180px"
+                className="object-contain drop-shadow-md" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--line-soft)] bg-[var(--surface-subtle)] p-3 sm:p-4">
+          <div className="relative h-full w-full overflow-hidden rounded-lg border border-[var(--line-soft)] bg-white/90">
+            <div className="absolute inset-x-0 top-0 h-8 border-b border-[var(--line-soft)] bg-[var(--surface-subtle)]" />
+            <div className="absolute left-3 top-3 z-10 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-zinc-300" />
+              <span className="h-2 w-2 rounded-full bg-zinc-300" />
+              <span className="h-2 w-2 rounded-full bg-zinc-300" />
+            </div>
+            <Image
+              src={work.image}
+              alt={`${work.title} ${imageAltSuffix}`}
+              fill
+              className="object-contain object-center p-2 pt-10 sm:p-3 sm:pt-11"
+              sizes="(max-width: 1024px) 100vw, 48vw"
+            />
+          </div>
+        </div>
+      )}
       <div className="flex flex-1 flex-col space-y-2.5 p-6">
         <p className="text-[0.66rem] font-semibold uppercase tracking-[0.15em] text-[var(--text-muted)]">{work.category}</p>
-        <h3 className="text-[1.28rem] font-semibold tracking-[-0.015em] text-[var(--text-main)]">{work.title}</h3>
-        <p className="h-[5.25rem] overflow-hidden text-[0.97rem] leading-7 text-[var(--text-muted)]">{work.result}</p>
+        <h3 className="flex items-center gap-2 text-[1.28rem] font-semibold tracking-[-0.015em] text-[var(--text-main)]">
+          {work.kind === "app" && <Image src={work.image} alt="" width={28} height={28} className="h-7 w-7 rounded-md object-contain" />}
+          {work.title}
+        </h3>
+        <p className="min-h-[5.25rem] text-[0.97rem] leading-7 text-[var(--text-muted)]">{work.result}</p>
       </div>
     </a>
   );
@@ -557,6 +601,7 @@ export function HomePage() {
                 <div
                   key={work.title}
                   data-work-slide
+                  id={work.kind === "app" ? `work-${work.id}` : work.kind === "intake" ? "work-automation" : undefined}
                   className="min-w-0 shrink-0 basis-[88%] snap-start sm:basis-[74%] lg:basis-[calc(50%-0.625rem)]"
                 >
                   <WorkCard work={work} imageAltSuffix={copy.work.imageAltSuffix} />
