@@ -143,7 +143,7 @@ function WorkCard({
   imageAltSuffix: string;
 }) {
   return (
-    <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] shadow-[0_22px_50px_-38px_rgba(14,19,28,0.82)]">
+    <a href={work.href} target="_blank" rel="noopener noreferrer" aria-label={work.title} className="focus-visible:outline-2 focus-visible:outline-[var(--accent)] group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] shadow-[0_22px_50px_-38px_rgba(14,19,28,0.82)]">
       <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--line-soft)] bg-[var(--surface-subtle)] p-3 sm:p-4">
         <div className="relative h-full w-full overflow-hidden rounded-lg border border-[var(--line-soft)] bg-white/90">
           <div className="absolute inset-x-0 top-0 h-8 border-b border-[var(--line-soft)] bg-[var(--surface-subtle)]" />
@@ -166,7 +166,7 @@ function WorkCard({
         <h3 className="text-[1.28rem] font-semibold tracking-[-0.015em] text-[var(--text-main)]">{work.title}</h3>
         <p className="h-[5.25rem] overflow-hidden text-[0.97rem] leading-7 text-[var(--text-muted)]">{work.result}</p>
       </div>
-    </article>
+    </a>
   );
 }
 

@@ -70,6 +70,7 @@ export type HomeTranslations = {
       category: string;
       title: string;
       image: string;
+      href: string;
       result: string;
     }>;
   };
@@ -200,27 +201,38 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       items: [
         {
           category: "Website",
+          title: "SystemDoorsPro",
+          image: "/images/home/systemdoors-en.png",
+          href: "https://systemdoorspro.com/en",
+          result: "A multilingual catalogue for door systems, entrance automation and hospitality equipment.",
+        },
+        {
+          category: "Website",
           title: "QWave Hospitality",
           image: "/images/home/case-qwave.png",
+          href: "https://qwave.com.ua/",
           result: "Sharper positioning and enquiry flow for hospitality-focused procurement.",
         },
         {
           category: "Website",
-          title: "RosPro Engineering",
+          title: "RosPro Interiors",
           image: "/images/home/case-rospro.png",
-          result: "Clearer service architecture and lead routing for technical buyers.",
+          href: "https://rosprointeriors.com/",
+          result: "A website showcasing bespoke kitchens, wardrobes and interiors.",
         },
         {
           category: "Mobile App",
           title: "LifeHelper Global",
           image: "/images/home/lifehelper-global.png",
+          href: "https://linktr.ee/lifehelper.uk",
           result:
             "A multilingual mobile app designed to help newcomers navigate daily life, documents, communication, and essential local tasks more confidently.",
         },
         {
           category: "Mobile App",
-          title: "Kids Bedtime Stories",
-          image: "/images/home/kids-bedtime-stories.png",
+          title: "DREAMY: Bedtime Stories",
+          image: "/images/home/dreamy-icon.jpg",
+          href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "A children’s mobile app focused on bedtime stories and a calm, engaging reading experience for families.",
         },
       ],
@@ -452,28 +464,39 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       nextSlideAriaLabel: "Наступний слайд робіт",
       items: [
         {
+          category: "Вебсайт",
+          title: "SystemDoorsPro",
+          image: "/images/home/systemdoors-en.png",
+          href: "https://systemdoorspro.com/en",
+          result: "Багатомовний каталог дверних систем, автоматики входу та готельного обладнання.",
+        },
+        {
           category: "Сайт",
           title: "QWave Hospitality",
           image: "/images/home/case-qwave.png",
+          href: "https://qwave.com.ua/",
           result: "Точніше позиціонування та кращий потік заявок для готельного закупівельного сегмента.",
         },
         {
           category: "Сайт",
-          title: "RosPro Engineering",
+          title: "RosPro Interiors",
           image: "/images/home/case-rospro.png",
-          result: "Чітка архітектура послуг і маршрутизація заявок для технічних клієнтів.",
+          href: "https://rosprointeriors.com/",
+          result: "Сайт із портфоліо кухонь, шаф та інтер’єрів на замовлення.",
         },
         {
           category: "Мобільний додаток",
           title: "LifeHelper Global",
           image: "/images/home/lifehelper-global.png",
+          href: "https://linktr.ee/lifehelper.uk",
           result:
             "Багатомовний мобільний додаток, створений для допомоги новоприбулим у щоденних справах, документах, комунікації та важливих локальних питаннях.",
         },
         {
           category: "Мобільний додаток",
-          title: "Kids Bedtime Stories",
-          image: "/images/home/kids-bedtime-stories.png",
+          title: "DREAMY: Bedtime Stories",
+          image: "/images/home/dreamy-icon.jpg",
+          href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "Дитячий мобільний додаток з казками на ніч і спокійним, приємним форматом читання для сімей.",
         },
       ],
@@ -705,28 +728,39 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       nextSlideAriaLabel: "Следующий слайд работ",
       items: [
         {
+          category: "Веб-сайт",
+          title: "SystemDoorsPro",
+          image: "/images/home/systemdoors-en.png",
+          href: "https://systemdoorspro.com/en",
+          result: "Многоязычный каталог дверных систем, входной автоматики и гостиничного оборудования.",
+        },
+        {
           category: "Сайт",
           title: "QWave Hospitality",
           image: "/images/home/case-qwave.png",
+          href: "https://qwave.com.ua/",
           result: "Более точное позиционирование и сильнее поток заявок для гостиничного закупочного сегмента.",
         },
         {
           category: "Сайт",
-          title: "RosPro Engineering",
+          title: "RosPro Interiors",
           image: "/images/home/case-rospro.png",
-          result: "Более понятная архитектура услуг и маршрутизация лидов для технических клиентов.",
+          href: "https://rosprointeriors.com/",
+          result: "Сайт с портфолио кухонь, шкафов и интерьеров на заказ.",
         },
         {
           category: "Мобильное приложение",
           title: "LifeHelper Global",
           image: "/images/home/lifehelper-global.png",
+          href: "https://linktr.ee/lifehelper.uk",
           result:
             "Многоязычное мобильное приложение, созданное для помощи новичкам в ежедневных задачах, документах, коммуникации и важных локальных вопросах.",
         },
         {
           category: "Мобильное приложение",
-          title: "Kids Bedtime Stories",
-          image: "/images/home/kids-bedtime-stories.png",
+          title: "DREAMY: Bedtime Stories",
+          image: "/images/home/dreamy-icon.jpg",
+          href: "https://apps.apple.com/gb/app/dreamy-bedtime-stories/id6831253517",
           result: "Детское мобильное приложение со сказками на ночь и спокойным, приятным форматом чтения для семей.",
         },
       ],
