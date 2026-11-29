@@ -216,7 +216,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Website",
           title: "RosPro Interiors",
-          image: "/images/home/case-rospro.png",
+          image: "/images/home/rospro-interiors-home-en.webp",
           href: "https://rosprointeriors.com/",
           result: "A website showcasing bespoke kitchens, wardrobes and interiors.",
         },
@@ -480,7 +480,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Сайт",
           title: "RosPro Interiors",
-          image: "/images/home/case-rospro.png",
+          image: "/images/home/rospro-interiors-home-en.webp",
           href: "https://rosprointeriors.com/",
           result: "Сайт із портфоліо кухонь, шаф та інтер’єрів на замовлення.",
         },
@@ -744,7 +744,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Сайт",
           title: "RosPro Interiors",
-          image: "/images/home/case-rospro.png",
+          image: "/images/home/rospro-interiors-home-en.webp",
           href: "https://rosprointeriors.com/",
           result: "Сайт с портфолио кухонь, шкафов и интерьеров на заказ.",
         },
