@@ -15,7 +15,7 @@ import { ServiceAssistantButton } from "@/components/services/service-assistant-
 import { submitLead } from "@/lib/lead-submit";
 
 type WorkItem = HomeTranslations["work"]["items"][number];
-type OverlayEventDetail = { source: "menu" | "quick-help"; open: boolean };
+type OverlayEventDetail = { source: "menu" | "quick-help" | "ai-consultant"; open: boolean };
 const OVERLAY_EVENT = "aureviopro:overlay-change";
 const capabilityLinksByIndex = ["/services/website-design", "/services/seo-landing-pages", null, "/services/business-automation"];
 const solutionLinksByIndex = [
@@ -265,7 +265,7 @@ export function HomePage() {
   useEffect(() => {
     const onOverlayChange = (event: Event) => {
       const detail = (event as CustomEvent<OverlayEventDetail>).detail;
-      if (detail?.source === "quick-help" && detail.open) {
+      if ((detail?.source === "quick-help" || detail?.source === "ai-consultant") && detail.open) {
         setIsMobileMenuOpen(false);
       }
     };

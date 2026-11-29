@@ -2,10 +2,11 @@
 
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import type { HomeTranslations, QuestionKey, QuickHelpTranslations } from "@/components/home/translations";
+import { AIConsultant } from "./ai-consultant";
 import { submitLead } from "@/lib/lead-submit";
 
 type Answers = Record<QuestionKey, string>;
-type OverlayEventDetail = { source: "menu" | "quick-help"; open: boolean };
+type OverlayEventDetail = { source: "menu" | "quick-help" | "ai-consultant"; open: boolean };
 type OpenAssistantEventDetail = {
   serviceSlug?: string;
   locale?: string;
@@ -203,7 +204,7 @@ export function QuickHelpWidget({
   useEffect(() => {
     const onOverlayChange = (event: Event) => {
       const detail = (event as CustomEvent<OverlayEventDetail>).detail;
-      if (detail?.source === "menu" && detail.open) {
+      if ((detail?.source === "menu" || detail?.source === "ai-consultant") && detail.open) {
         setIsOpen(false);
         setStep(0);
         setAnswers(createInitialAnswers());
@@ -594,6 +595,7 @@ export function QuickHelpWidget({
         <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
         {copy.button}
       </button>
+      <AIConsultant locale={locale} contact={contact} />
       </div>
     </>
   );
