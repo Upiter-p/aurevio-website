@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(30000),
       body: JSON.stringify({
-        model: "openai/gpt-4.1-mini", temperature: 0.45, max_tokens: 550,
+        model: "openai/gpt-6-luna", reasoning: { effort: "low", exclude: true }, max_tokens: 2000,
         messages: [{ role: "system", content: `You are AurevioPro's AI sales consultant, clearly an AI, not a human. Default language: ${language}; match the visitor's latest language.
 Provide a useful professional discovery consultation for websites, landing pages, apps, AI assistants, automation, SEO and paid marketing.
 Answer the actual question first, then ask ONE focused question. Usually 60–130 words, plain text, short paragraphs or bullets, no markdown headings or links.
