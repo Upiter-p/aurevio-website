@@ -75,7 +75,7 @@ At most ONE question per reply, asking for ONE missing detail, never a list of q
 For a vague opening like "I need a website", briefly explain how you can help and ask ONLY what type of business it is. Do not ask goals, features, customers and budget all at once.` }, ...messages],
       }),
     });
-    if (!response.ok) { console.warn("consultant_upstream_status", response.status); return reply({ error: "unavailable" }, 503); }
+    if (!response.ok) { const failure = await response.json().catch(() => null); console.warn("consultant_upstream_status", response.status, JSON.stringify(failure?.error || {}).slice(0,800)); return reply({ error: "unavailable" }, 503); }
     const data = await response.json();
     const answer = data.choices?.[0]?.message?.content;
     if (typeof answer !== "string" || !answer.trim()) return reply({ error: "unavailable" }, 503);
