@@ -46,7 +46,8 @@ export type HomeTranslations = {
     subtitle: string;
     primaryCta: string;
     secondaryCta: string;
-    visualAlt: string;
+    accent: string;
+    stats: string[];
   };
   capabilities: string[];
   solutions: {
@@ -144,13 +145,13 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       languageSwitcherAriaLabel: "Language switcher",
     },
     hero: {
-      eyebrow: "Premium websites, SEO & ads",
-      title: "Turn your website into a real source of enquiries.",
-      subtitle:
-        "We build premium websites, landing pages, paid campaigns, and lead-handling systems that help businesses attract better leads and convert more attention into action.",
-      primaryCta: "Book Strategy Call",
-      secondaryCta: "View Work",
-      visualAlt: "AurevioPro digital growth workspace",
+      eyebrow: "Digital design studio",
+      title: "Digital solutions,",
+      accent: "considered in every detail.",
+      subtitle: "We build websites and apps that help customers find you, and automate the work that follows each enquiry.",
+      primaryCta: "Discuss your project",
+      secondaryCta: "Explore our work",
+      stats: ["Projects delivered", "Years of experience", "Countries served"],
     },
     capabilities: ["Websites", "SEO", "Paid Ads", "Automation"],
     solutions: {
@@ -408,13 +409,13 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       languageSwitcherAriaLabel: "Перемикач мови",
     },
     hero: {
-      eyebrow: "Преміальні сайти, SEO та реклама",
-      title: "Перетворіть свій сайт на реальне джерело заявок.",
-      subtitle:
-        "Ми створюємо преміальні сайти, цільові сторінки, рекламні кампанії та системи обробки лідів, які допомагають залучати кращих клієнтів і перетворювати увагу в дію.",
-      primaryCta: "Замовити стратегічний дзвінок",
-      secondaryCta: "Переглянути роботи",
-      visualAlt: "Робочий простір AurevioPro для цифрового зростання",
+      eyebrow: "Студія цифрових рішень",
+      title: "ІТ-рішення,",
+      accent: "продумані до деталей.",
+      subtitle: "Створюємо сайти й застосунки, які допомагають клієнтам знайти вас. Автоматизуємо обробку заявок, щоб ви мали більше часу для клієнтів.",
+      primaryCta: "Обговорити проєкт",
+      secondaryCta: "Наші роботи",
+      stats: ["Виконаних проєктів", "Років досвіду", "Країн, де є наші клієнти"],
     },
     capabilities: ["Сайти", "SEO", "Платна реклама", "Автоматизація"],
     solutions: {
@@ -672,13 +673,13 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       languageSwitcherAriaLabel: "Переключатель языка",
     },
     hero: {
-      eyebrow: "Премиальные сайты, SEO и реклама",
-      title: "Превратите сайт в реальный источник заявок.",
-      subtitle:
-        "Мы создаём премиальные сайты, лендинги, рекламные кампании и системы обработки лидов, которые помогают привлекать лучших клиентов и превращать внимание в действие.",
-      primaryCta: "Заказать стратегический звонок",
-      secondaryCta: "Посмотреть работы",
-      visualAlt: "Рабочее пространство AurevioPro для цифрового роста",
+      eyebrow: "Студия цифровых решений",
+      title: "ИТ-решения,",
+      accent: "продуманные до мелочей.",
+      subtitle: "Создаём сайты и приложения, которые помогают клиентам найти вас. Автоматизируем обработку заявок, чтобы у вас оставалось больше времени на клиентов.",
+      primaryCta: "Обсудить проект",
+      secondaryCta: "Наши работы",
+      stats: ["Выполненных проектов", "Лет опыта", "Стран, где есть наши клиенты"],
     },
     capabilities: ["Сайты", "SEO", "Платная реклама", "Автоматизация"],
     solutions: {

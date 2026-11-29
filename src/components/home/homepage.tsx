@@ -1,5 +1,7 @@
 "use client";
 
+import { HeroStats } from "./hero-stats";
+import "./hero.css";
 import { SocialLinks } from "./social-links";
 import Image from "next/image";
 import { BuildShowcase } from "./build-showcase";
@@ -222,7 +224,6 @@ function MobileMenuOverlay({ open, close, copy, lang }: MobileMenuOverlayProps) 
 export function HomePage() {
   const searchParams = useSearchParams();
   const { locale: lang, copy } = getHomeTranslations(searchParams.get("lang"));
-  const hasHeroImage = true;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [workSlideState, setWorkSlideState] = useState<{ lang: Locale; index: number }>({ lang, index: 0 });
   const activeWorkSlide = workSlideState.lang === lang ? workSlideState.index : 0;
@@ -391,25 +392,13 @@ export function HomePage() {
 
   return (
     <div className="aurevio-original bg-[var(--bg-main)]">
-      <section className="relative left-1/2 right-1/2 -mx-[50vw] w-screen min-h-[96svh] overflow-hidden border-b border-[var(--line-soft)] bg-[#0d1117]">
-        {hasHeroImage ? (
-          <Image
-            src="/images/home/hero-main.png"
-            alt={copy.hero.visualAlt}
-            fill
-            priority
-            className="object-cover object-center"
-            sizes="100vw"
-          />
-        ) : null}
-
-        <div
-          className="absolute inset-0 bg-[linear-gradient(108deg,rgba(8,12,18,0.56)_0%,rgba(8,12,18,0.47)_36%,rgba(8,12,18,0.24)_63%,rgba(8,12,18,0.4)_100%)]"
-          aria-hidden
-        />
-        <div className="absolute inset-x-0 top-0 h-32 bg-[linear-gradient(180deg,rgba(0,0,0,0.1),transparent)]" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(0deg,rgba(0,0,0,0.08),transparent)]" aria-hidden />
-
+      <section className="studio-hero">
+        <div className="studio-scenes" aria-hidden="true">
+          {["studio", "mobile", "restaurant"].map((scene, index) => (
+            <Image key={scene} src={`/images/home/hero-${scene}.webp`} alt="" fill
+              sizes="100vw" priority={index === 0} className="studio-scene" />
+          ))}
+        </div>
         <header className="relative z-10 mx-auto flex w-full max-w-[1240px] items-center justify-between px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-6 lg:px-10">
           <p className="text-base font-semibold tracking-[-0.01em] text-white">{copy.brand}</p>
 
@@ -449,38 +438,25 @@ export function HomePage() {
           </div>
         </header>
 
-        <div className="relative z-10 mx-auto flex min-h-[calc(96svh-78px)] w-full max-w-[1240px] items-center px-4 pb-10 sm:px-6 sm:pb-12 lg:px-10 lg:pb-14">
-          <div className="w-full max-w-[740px] space-y-8">
-            <p className="inline-flex items-center rounded-full bg-white/12 px-4 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/90">
-              {copy.hero.eyebrow}
-            </p>
-
-            <div className="space-y-6">
-              <h1 className="max-w-2xl text-[2.38rem] font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-[4.75rem]">
-                {copy.hero.title}
-              </h1>
-              <p className="max-w-xl text-[1.01rem] leading-8 text-white/82 sm:text-[1.12rem]">{copy.hero.subtitle}</p>
+        <div className="studio-frame">
+          <div className="studio-intro">
+            <p className="studio-eyebrow">{copy.hero.eyebrow}</p>
+            <h1>{copy.hero.title} <em>{copy.hero.accent}</em></h1>
+            <p className="studio-summary">{copy.hero.subtitle}</p>
+          </div>
+          <div className="studio-actions">
+            <div className="studio-ctas">
+              <a href="#contact">{copy.hero.primaryCta}</a>
+              <a href="#work">{copy.hero.secondaryCta}</a>
             </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3.5">
-              <a
-                href="#contact"
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#3c659e_0%,#2a4770_100%)] px-6 text-sm font-semibold text-white shadow-[0_22px_40px_-24px_rgba(21,37,58,0.95)] transition hover:-translate-y-0.5 hover:brightness-105 sm:w-auto"
-              >
-                {copy.hero.primaryCta}
-              </a>
-              <a
-                href="#work"
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-white/35 bg-white/8 px-6 text-sm font-semibold text-white shadow-[0_12px_24px_-20px_rgba(0,0,0,0.7)] transition hover:bg-white/12 sm:w-auto"
-              >
-                {copy.hero.secondaryCta}
-              </a>
-            </div>
-            <div className="hero-floats" aria-hidden="true"><span className="float-chip"><b>↗</b> Web design</span><span className="float-chip"><b>⌘</b> Apps & automation</span><span className="float-chip"><b>✦</b> From idea to launch</span></div>
             <SocialLinks hero />
           </div>
         </div>
       </section>
+      <HeroStats labels={copy.hero.stats} />
+      <div className="homepage-help">
+        <QuickHelpWidget key={lang} copy={copy.quickHelp} contact={copy.contact} locale={lang} />
+      </div>
 
       <main className="mx-auto w-full max-w-[1240px] px-4 pb-14 pt-5 sm:px-6 sm:pb-16 sm:pt-6 lg:px-10">
         <section className="mt-5 rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] p-4 sm:p-5">
@@ -846,7 +822,6 @@ export function HomePage() {
       </footer>
 
       <MobileMenuOverlay open={isMobileMenuOpen} close={closeMobileMenu} copy={copy} lang={lang} />
-      <QuickHelpWidget key={lang} copy={copy.quickHelp} contact={copy.contact} locale={lang} />
     </div>
   );
 }

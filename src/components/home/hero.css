@@ -1,0 +1,90 @@
+.studio-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(560px, 83svh, 900px);
+  color: white;
+  background: #0b1628;
+}
+.studio-scenes, .studio-scenes::after { position: absolute; inset: 0; }
+.studio-scenes { overflow: hidden; z-index: -1; }
+.studio-scene { object-fit: cover; object-position: 68% 50%; }
+.studio-scene:not(:first-child) { opacity: 0; animation: studio-crossfade 21s infinite ease-in-out; }
+.studio-scene:nth-child(2) { animation-delay: 5s; }
+.studio-scene:nth-child(3) { animation-delay: 12s; }
+@keyframes studio-crossfade {
+  0%, 44%, 100% { opacity: 0; }
+  10%, 34% { opacity: 1; }
+}
+.studio-scenes::after {
+  content: "";
+  background: linear-gradient(90deg,rgba(6,15,32,.79),rgba(6,15,32,.43) 48%,rgba(6,15,32,.14)), linear-gradient(0deg,rgba(7,16,32,.82),transparent 44%);
+}
+.studio-frame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 5rem, 1160px);
+  margin: 0 auto;
+  padding: clamp(24px,5vh,62px) 0 2px;
+  border-top: 1px solid #ffffff38;
+}
+.studio-eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  font-size: .7rem; font-weight: 650; letter-spacing: .18em;
+  text-transform: uppercase; color: #c9ddfa;
+}
+.studio-eyebrow::before { content: ""; width: 32px; height: 1px; background: currentColor; }
+.studio-intro h1 {
+  margin: clamp(18px,3vh,34px) 0 0;
+  font-size: clamp(3.35rem,5.8vw,5.8rem);
+  line-height: .99; letter-spacing: -.055em; font-weight: 540; max-width: 15ch;
+}
+.studio-intro h1 em { display: block; font-family: Georgia,serif; font-weight: 400; color: #c4dbff; }
+.studio-summary { margin-top: clamp(16px,2.5vh,26px); max-width: 51ch; font-size: clamp(1.02rem,1.4vw,1.24rem); line-height: 1.5; color: #edf2fc; }
+.studio-actions { margin-top: auto; padding-top: clamp(36px,7vh,96px); }
+.studio-ctas { display: flex; gap: 12px; }
+.studio-ctas a {
+  display: grid; place-items: center; text-align: center; min-height: 50px;
+  min-width: 168px; padding: 10px 22px; border-radius: 12px; border: 1px solid #ffffff8a;
+  color: white; background: #101d31b8; font-size: .95rem; line-height: 1.2; font-weight: 600;
+}
+.studio-ctas a:first-child { background: #bcd6fe; color: #10203a; border-color: #bcd6fe; }
+.studio-ctas a:hover { filter: brightness(1.14); }
+.studio-ctas a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.studio-actions .hero-socials { display: flex; gap: 1.35rem; padding: 0; margin-top: 10px; border-top: 1px solid #ffffff36; }
+.studio-actions .hero-social-link { min-height: 44px; }
+.studio-actions .hero-social-link svg { width: 20px; height: 20px; }
+.studio-stats {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0;
+  padding: 23px max(18px,calc((100% - 1160px) / 2)); border-block: 1px solid #ffffff26;
+  background: #111e33; color: #f0f5ff;
+}
+.studio-stats > div { display: flex; flex-direction: column-reverse; align-items: center; justify-content: end; gap: 5px; padding: 0 6px; text-align: center; }
+.studio-stats > div + div { border-left: 1px solid #ffffff25; }
+.studio-stats dt { font-size: .9rem; line-height: 1.22; }
+.studio-stats dd { font-size: clamp(1.85rem,3.2vw,3.2rem); color: #bcd6fe; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.homepage-help .help-launchers { pointer-events: none; }
+.homepage-help .help-launchers > * { pointer-events: auto; }
+@media(max-width: 767px) {
+  .studio-hero { min-height: clamp(505px,76svh,730px); }
+  .studio-frame { width: calc(100% - 2rem); padding-top: 20px; }
+  .studio-intro h1 { font-size: clamp(2.45rem,10.5vw,4.6rem); max-width: 17ch; }
+  .studio-summary { max-width: 38ch; font-size: 1rem; }
+  .studio-ctas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .studio-ctas a { min-width: 0; padding: 8px; font-size: .9rem; }
+  .studio-actions .hero-socials { justify-content: space-around; gap: 0; }
+  .studio-actions .hero-social-link { flex: 1; }
+  .studio-stats { padding: 16px 8px; }
+  .studio-stats dt { font-size: .76rem; text-wrap: balance; }
+}
+@media(max-width: 639px) {
+  .homepage-help { position: sticky; top: calc(100dvh - 7.7rem - env(safe-area-inset-bottom)); z-index: 90; pointer-events: none; }
+  .homepage-help .help-launchers { position: relative; inset: auto; width: fit-content; margin-left: auto; padding: 6px 8px 0; }
+  .homepage-help > .fixed { pointer-events: auto; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .studio-scene:not(:first-child) { animation: none; }
+}
