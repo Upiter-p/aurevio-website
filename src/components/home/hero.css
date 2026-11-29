@@ -77,7 +77,7 @@
   .studio-frame { width: calc(100% - 2rem); padding-top: 20px; }
   .studio-intro h1 { font-size: clamp(2.45rem,10.5vw,4.6rem); max-width: 17ch; }
   .studio-summary { max-width: 38ch; font-size: 1rem; }
-  .studio-ctas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; width: min(88%, 22rem); margin-inline: auto; }
+  .studio-ctas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; width: clamp(min(100%, 19rem), 88%, 22rem); margin-inline: auto; }
   .studio-ctas a { min-width: 0; min-height: 44px; padding: 6px 8px; font-size: .85rem; }
   .studio-actions .hero-socials { justify-content: space-around; gap: 0; }
   .studio-actions .hero-social-link { flex: 1; }
@@ -87,7 +87,7 @@
   .studio-stats dt { font-size: .73rem; text-wrap: balance; }
 }
 @media(max-width: 639px) {
-  .homepage-help { height: 0; position: sticky; top: calc(100dvh - 7.7rem - env(safe-area-inset-bottom)); z-index: 90; pointer-events: none; }
+  .homepage-help { height: 0; margin-block: 9rem -9rem; position: sticky; top: calc(100dvh - 7.7rem - env(safe-area-inset-bottom)); z-index: 90; pointer-events: none; }
   .homepage-help .help-launchers { position: relative; inset: auto; width: fit-content; margin-left: auto; padding: 6px 8px 0; }
   .homepage-help > .fixed { pointer-events: auto; }
 }
