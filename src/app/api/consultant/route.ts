@@ -47,16 +47,16 @@ export async function POST(req: NextRequest) {
     messages.push({role:m.role, content:m.content.trim()});
   }
   if (messages.at(-1)?.role !== "user" || messages.reduce((n,m)=>n+m.content.length,0)>18000) return reply({ error: "conversation_limit" }, 400);
-  const token = process.env.AI_GATEWAY_API_KEY || req.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
+  const token = process.env.OPENAI_API_KEY;
   if (!token) return reply({ error: "unavailable" }, 503);
   const latest = messages.at(-1)!.content;
   const language = /[іїєґ]/i.test(latest) ? "Ukrainian" : /[ыэъё]/i.test(latest) ? "Russian" : input.locale === "ua" ? "Ukrainian" : input.locale === "ru" ? "Russian" : "the language of the latest visitor message";
   try {
-    const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(30000),
       body: JSON.stringify({
-        model: "openai/gpt-6-luna", reasoning: { effort: "low", exclude: true }, max_tokens: 2000,
+        model: "gpt-6-luna", reasoning_effort: "low", max_completion_tokens: 2000, store: false,
         messages: [{ role: "system", content: `You are AurevioPro's AI sales consultant, clearly an AI, not a human. Default language: ${language}; match the visitor's latest language.
 Provide a useful professional discovery consultation for websites, landing pages, apps, AI assistants, automation, SEO and paid marketing.
 Answer the actual question first, then ask ONE focused question. Usually 60–130 words, plain text, short paragraphs or bullets, no markdown headings or links.
@@ -75,7 +75,7 @@ At most ONE question per reply, asking for ONE missing detail, never a list of q
 For a vague opening like "I need a website", briefly explain how you can help and ask ONLY what type of business it is. Do not ask goals, features, customers and budget all at once.` }, ...messages],
       }),
     });
-    if (!response.ok) { const failure = await response.json().catch(() => null); console.warn("consultant_upstream_status", response.status, JSON.stringify(failure?.error || {}).slice(0,800)); return reply({ error: "unavailable" }, 503); }
+    if (!response.ok) { const failure = await response.json().catch(() => null); console.warn("consultant_upstream_status", response.status, failure?.error?.code || "unknown"); return reply({ error: "unavailable" }, 503); }
     const data = await response.json();
     const answer = data.choices?.[0]?.message?.content;
     if (typeof answer !== "string" || !answer.trim()) return reply({ error: "unavailable" }, 503);
