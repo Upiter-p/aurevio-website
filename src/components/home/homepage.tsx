@@ -19,7 +19,6 @@ import { submitLead } from "@/lib/lead-submit";
 type WorkItem = HomeTranslations["work"]["items"][number];
 type OverlayEventDetail = { source: "menu" | "quick-help" | "ai-consultant"; open: boolean };
 const OVERLAY_EVENT = "aureviopro:overlay-change";
-const capabilityLinksByIndex = ["/services/website-design", "/services/seo-landing-pages", null, "/services/business-automation"];
 const solutionLinksByIndex = [
   "/services/website-design",
   "/services/lead-generation-websites",
@@ -458,27 +457,8 @@ export function HomePage() {
         <QuickHelpWidget key={lang} copy={copy.quickHelp} contact={copy.contact} locale={lang} />
       </div>
 
-      <main className="mx-auto w-full max-w-[1240px] px-4 pb-14 pt-5 sm:px-6 sm:pb-16 sm:pt-6 lg:px-10">
-        <section className="mt-5 rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] p-4 sm:p-5">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {copy.capabilities.map((item, index) => (
-              <li
-                key={item}
-                className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-subtle)] px-4 py-3 text-sm font-semibold tracking-[-0.01em] text-[var(--text-main)]"
-              >
-                {capabilityLinksByIndex[index] ? (
-                  <Link href={localizeHref(capabilityLinksByIndex[index], lang)} className="block hover:text-[var(--accent)]">
-                    {item}
-                  </Link>
-                ) : (
-                  item
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="services" className="mt-12 space-y-6">
+      <main className="mx-auto w-full max-w-[1240px] px-4 pb-14 pt-4 sm:px-6 sm:pb-16 sm:pt-6 lg:px-10">
+        <section id="services" className="space-y-6">
           <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-2">
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">

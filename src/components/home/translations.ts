@@ -49,7 +49,6 @@ export type HomeTranslations = {
     accent: string;
     stats: string[];
   };
-  capabilities: string[];
   solutions: {
     eyebrow: string;
     title: string;
@@ -153,7 +152,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       secondaryCta: "Explore our work",
       stats: ["Projects delivered", "Years of experience", "Countries served"],
     },
-    capabilities: ["Websites", "SEO", "Paid Ads", "Automation"],
     solutions: {
       eyebrow: "Solutions",
       title: "Modular growth capabilities.",
@@ -417,7 +415,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       secondaryCta: "Наші роботи",
       stats: ["Виконаних проєктів", "Років досвіду", "Країн, де є наші клієнти"],
     },
-    capabilities: ["Сайти", "SEO", "Платна реклама", "Автоматизація"],
     solutions: {
       eyebrow: "Рішення",
       title: "Модульні можливості для зростання.",
@@ -681,7 +678,6 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       secondaryCta: "Наши работы",
       stats: ["Выполненных проектов", "Лет опыта", "Стран, где есть наши клиенты"],
     },
-    capabilities: ["Сайты", "SEO", "Платная реклама", "Автоматизация"],
     solutions: {
       eyebrow: "Решения",
       title: "Модульные возможности для роста.",
