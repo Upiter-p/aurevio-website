@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialLinks } from "./social-links";
 import Image from "next/image";
 import { BuildShowcase } from "./build-showcase";
 import { Founders } from "./founders";
@@ -839,6 +840,7 @@ export function HomePage() {
               {copy.contact.email}
             </a>
           </div>
+          <SocialLinks />
         </div>
       </footer>
 
