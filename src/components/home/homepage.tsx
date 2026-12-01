@@ -1,7 +1,7 @@
 "use client";
 
 import { HeroMotion } from "./hero-motion";
-import { FlightSpace, ScrollFlight } from "./scroll-flight";
+import { FlightSpace } from "./scroll-flight";
 import { HeroStats } from "./hero-stats";
 import "./hero.css";
 import { SocialLinks } from "./social-links";
@@ -375,7 +375,7 @@ export function HomePage() {
   return (
     <div className="aurevio-original bg-[var(--bg-main)]">
       <div ref={progressRef} className="studio-reading-progress" aria-hidden="true" />
-      <ScrollFlight>
+      <div className="home-flight">
       <section className="studio-hero">
         <div className="studio-scenes" aria-hidden="true">
           {["studio", "mobile", "restaurant"].map((scene, index) => (
@@ -430,7 +430,7 @@ export function HomePage() {
         </div>
       </section>
       <HeroStats labels={copy.hero.stats} />
-      </ScrollFlight>
+      </div>
       <div className="homepage-help">
         <QuickHelpWidget key={lang} copy={copy.quickHelp} contact={copy.contact} locale={lang} />
       </div>

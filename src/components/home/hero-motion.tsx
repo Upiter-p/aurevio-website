@@ -103,7 +103,7 @@ export function HeroMotion() {
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const canvas=ref.current, layer=canvas?.parentElement;
-    const track=canvas?.closest<HTMLElement>(".flight-track");
+    const track=canvas?.closest<HTMLElement>(".flight-track, .home-flight");
     if(!canvas || !layer || !track) return;
     const sources=Array.from(layer.querySelectorAll<HTMLImageElement>("img.studio-scene"));
     const images=sources.length===1 ? [sources[0],sources[0],sources[0]] : sources;
@@ -129,7 +129,7 @@ export function HeroMotion() {
       const dpr=Math.min(devicePixelRatio,1.5,1500/Math.max(width,height,1));
       const w=Math.max(1,Math.round(width*dpr)),h=Math.max(1,Math.round(height*dpr));
       if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
-      const span=track.offsetHeight-(track.firstElementChild?.clientHeight??innerHeight);
+      const span=track.classList.contains("home-flight") ? track.offsetHeight : track.offsetHeight-(track.firstElementChild?.clientHeight??innerHeight);
       const scroll=Math.min(1,Math.max(0,-track.getBoundingClientRect().top/Math.max(1,span)));
       const phase=elapsed/7500+scroll*.72;
       const progress=(1-Math.cos(phase*Math.PI))/2;

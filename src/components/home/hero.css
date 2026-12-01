@@ -143,18 +143,9 @@
   .flight-space {
     display:block;position:absolute;inset:0;z-index:3;pointer-events:none;
     background-image:url('/images/home/refraction-wide.webp');background-size:700% 700%;
-    background-repeat:no-repeat;--flight-frames:glass-film;--flight-ease:steps(1,end)
+    background-repeat:no-repeat;
   }
-  .studio-intro {transform-origin:58% 48%;--flight-frames:pass-title}
-  .flight-track :is(.flight-space,.studio-intro) {
-    animation:var(--flight-frames) 1s var(--flight-ease,linear) both paused;
-    animation-delay:var(--flight-delay,0s)
-  }
-  @supports(animation-timeline:view()) {
-    .flight-track :is(.flight-space,.studio-intro) {
-      animation-play-state:running;animation-timeline:--studio-flight;animation-range:contain 0% contain 100%
-    }
-  }
+
 }
 @media(max-width:700px) and (prefers-reduced-motion:no-preference) {
   .flight-space {background-image:url('/images/home/refraction-portrait.webp')}
@@ -210,14 +201,6 @@
   97.9166667% {background-position:83.3333333% 100.0000000%}
   100.0000000% {background-position:100.0000000% 100.0000000%}
 }
-@keyframes pass-title {
-  0%,6% {transform:none;opacity:1}
-  34% {transform:translateY(-8%) scale(1.45);opacity:.74}
-  51% {transform:translateY(-18%) scale(2.9);opacity:0}
-  58% {transform:translateY(22%) scale(.88);opacity:0}
-  84%,100% {transform:none;opacity:1}
-}
-
 @keyframes count-projects {
   0.0000% { transform: translateY(-0em); }
   1.8182% { transform: translateY(-1em); }
@@ -372,7 +355,7 @@
 .work-dot[aria-current=true] span {width:20px;background:var(--accent)}
 .work-dot:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
 @media(prefers-reduced-motion:no-preference){
-  .flight-track .flight-space {
+  .flight-space {
     animation:glass-film 7.5s steps(1,end) infinite alternate, film-drift 7.5s ease-in-out infinite alternate;
   }
 }
@@ -396,9 +379,9 @@
 .help-control:focus-visible{outline:2px solid #ffe1a8;outline-offset:2px}
 @media(max-width:639px){
   .help-launchers,.homepage-help .help-launchers {width:fit-content;flex-direction:row;gap:4px;align-items:center}
-  .help-launchers > .help-control {width:44px;height:44px;justify-content:center;padding:0;border-radius:15px}
+  .help-launchers > .help-control {min-height:44px;gap:6px;padding:6px 10px;border-radius:14px;font-size:.75rem}
+  .service-page .help-launchers {bottom:max(8px,env(safe-area-inset-bottom))}
   .help-launchers > .help-control + .help-control {margin:0}
-  .help-control span {display:none}
   .homepage-help {top:calc(100dvh - 4.5rem - env(safe-area-inset-bottom))}
 }
 
@@ -447,4 +430,16 @@
 .aurevio-original main > [id$="work"] {background-color:#e4e6dc;box-shadow:0 0 0 100vmax #e4e6dc}
 .service-content > section:nth-child(odd) :is(section.rounded-2xl,article) {
   background:var(--surface-main);border-color:var(--line-soft)
+}
+
+
+.home-flight {display:flex;flex-direction:column;min-height:100svh}
+.home-flight > .studio-hero {flex:1}
+.service-hero-layout {flex:1;padding-bottom:clamp(20px,4svh,44px)}
+@media(max-width:639px) {
+  .service-hero-layout {padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+}
+@media(max-height:540px) {
+  .service-page .flight-track,.service-page .flight-track[data-scroll-fallback] {height:auto}
+  .service-page .flight-sticky {position:relative}
 }

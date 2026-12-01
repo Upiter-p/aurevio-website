@@ -17,6 +17,7 @@ export function AIConsultant({locale,contact}:{locale:Locale;contact:HomeTransla
  const [lead,setLead]=useState(false), [brief,setBrief]=useState(""), [sent,setSent]=useState(false), [sending,setSending]=useState(false);
  const launcher=useRef<HTMLButtonElement>(null), panel=useRef<HTMLElement>(null), end=useRef<HTMLDivElement>(null);
  const busyRef=useRef(false);
+ const launcherLabel={ua:"Запитати ШІ",en:"Ask AI",ru:"Спросить ИИ"}[locale];
  const wa="https://wa.me/"+contact.whatsappNumber;
  function close(){setOpen(false);launcher.current?.focus();}
  useEffect(()=>{
@@ -68,8 +69,8 @@ export function AIConsultant({locale,contact}:{locale:Locale;contact:HomeTransla
   setSending(false);if(result.success)setSent(true);else setError(t.leadFail);
  }
  return <>
-  <button ref={launcher} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(open){close();return;}setOpen(true);window.dispatchEvent(new CustomEvent("aureviopro:overlay-change",{detail:{source:"ai-consultant",open:true}}));}} className="help-control help-control-ai" aria-label={t.title} title={t.title}>
-   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span>{t.title}</span>
+  <button ref={launcher} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(open){close();return;}setOpen(true);window.dispatchEvent(new CustomEvent("aureviopro:overlay-change",{detail:{source:"ai-consultant",open:true}}));}} className="help-control help-control-ai" aria-label={launcherLabel} title={launcherLabel}>
+   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span>{launcherLabel}</span>
   </button>
   {open&&createPortal(<div className="fixed inset-0 z-[180]">
    <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={close} aria-hidden="true"/>

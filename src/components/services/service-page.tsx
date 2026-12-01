@@ -90,7 +90,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
           {heroImage && <Image src={heroImage} alt="" className="studio-scene" fill priority sizes="100vw" />}
           {heroImage && <><FlightSpace /><HeroMotion /></>}
         </div>
-        <div className="relative z-10 mx-auto flex min-h-[78svh] w-full max-w-[1240px] flex-col px-4 py-6 sm:px-6 lg:px-10">
+        <div className="service-hero-layout relative z-10 mx-auto flex min-h-[78svh] w-full max-w-[1240px] flex-col px-4 py-6 sm:px-6 lg:px-10">
           <header className="flex items-center justify-between gap-4">
             <Link href={homeHref} className="text-base font-semibold tracking-[-0.01em] text-white">
               AurevioPro
@@ -123,7 +123,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
             <MobileNavigation nav={homeCopy.nav} locale={locale} slug={page.slug} />
           </header>
 
-          <div className="flex flex-1 items-center py-14 sm:py-16 lg:py-20">
+          <div className="flex flex-1 items-center py-8 sm:py-10">
             <div className="service-intro max-w-3xl space-y-7">
               <p className="inline-flex items-center rounded-full bg-white/12 px-4 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/90">
                 {heroEyebrow}
@@ -134,27 +134,28 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
                 </h1>
                 <p className="max-w-2xl text-[1.02rem] leading-8 text-white/82 sm:text-[1.14rem]">{heroIntro}</p>
               </div>
-              <div className="service-ctas flex flex-wrap gap-3">
-                <ServiceAssistantButton
-                  fallbackHref={contactHref}
-                  locale={locale}
-                  serviceSlug={page.slug}
-                  serviceTitle={heroTitle}
-                  sourcePage={`/services/${page.slug}`}
-                  className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[linear-gradient(180deg,#72634f_0%,#514938_100%)] px-6 text-sm font-semibold text-white shadow-[0_22px_40px_-24px_rgba(21,37,58,0.95)]"
-                >
-                  {heroPrimaryLabel}
-                </ServiceAssistantButton>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/35 bg-white/8 px-6 text-sm font-semibold text-white shadow-[0_12px_24px_-20px_rgba(0,0,0,0.7)]"
-                >
-                  {heroSecondaryLabel}
-                </a>
-              </div>
+
             </div>
+          </div>
+          <div className="service-ctas flex flex-wrap gap-3">
+            <ServiceAssistantButton
+              fallbackHref={contactHref}
+              locale={locale}
+              serviceSlug={page.slug}
+              serviceTitle={heroTitle}
+              sourcePage={`/services/${page.slug}`}
+              className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[linear-gradient(180deg,#72634f_0%,#514938_100%)] px-6 text-sm font-semibold text-white shadow-[0_22px_40px_-24px_rgba(21,37,58,0.95)]"
+            >
+              {heroPrimaryLabel}
+            </ServiceAssistantButton>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/35 bg-white/8 px-6 text-sm font-semibold text-white shadow-[0_12px_24px_-20px_rgba(0,0,0,0.7)]"
+            >
+              {heroSecondaryLabel}
+            </a>
           </div>
         </div>
       </section>

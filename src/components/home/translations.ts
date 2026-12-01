@@ -332,7 +332,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       locales: "Built for service businesses that want consistent, qualified enquiries.",
     },
     quickHelp: {
-      button: "Quick Help",
+      button: "Find a service",
       title: "Find the right starting point",
       enquiryLabel: "Quick Help",
       mailSubject: "AurevioPro Enquiry",
@@ -588,7 +588,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       locales: "Для сервісного бізнесу, який прагне стабільних та якісних заявок.",
     },
     quickHelp: {
-      button: "Швидка допомога",
+      button: "Підібрати послугу",
       title: "Знайдіть правильний старт для вашого проєкту",
       enquiryLabel: "Швидка допомога",
       mailSubject: "Запит до AurevioPro",
@@ -844,7 +844,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       locales: "Для сервисного бизнеса, которому нужны стабильные и качественные заявки.",
     },
     quickHelp: {
-      button: "Быстрая помощь",
+      button: "Подобрать услугу",
       title: "Найдите правильный старт для вашего проекта",
       enquiryLabel: "Быстрая помощь",
       mailSubject: "Запрос в AurevioPro",
