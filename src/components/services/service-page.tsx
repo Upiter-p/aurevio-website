@@ -123,7 +123,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
             <MobileNavigation nav={homeCopy.nav} locale={locale} slug={page.slug} />
           </header>
 
-          <div className="flex flex-1 items-center py-8 sm:py-10">
+          <div className="flex-1 pt-6 pb-8 md:pt-10">
             <div className="service-intro max-w-3xl space-y-7">
               <p className="inline-flex items-center rounded-full bg-white/12 px-4 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/90">
                 {heroEyebrow}
