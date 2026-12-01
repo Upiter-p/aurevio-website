@@ -590,10 +590,10 @@ export function QuickHelpWidget({
           openWidget();
         }}
         aria-expanded={isOpen}
-        className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-main)] px-4 text-sm font-semibold text-[var(--text-main)] shadow-[0_16px_32px_-22px_rgba(14,19,28,0.82)] transition hover:-translate-y-0.5"
+        className="help-control" aria-label={copy.button} title={copy.button}
       >
-        <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
-        {copy.button}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path strokeLinejoin="round" d="M6 4.5h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6L6 21v-3.5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3Z"/><path strokeLinecap="round" d="M7.5 9h9m-9 4H14"/></svg>
+        <span>{copy.button}</span>
       </button>
       <AIConsultant locale={locale} contact={contact} />
       </div>

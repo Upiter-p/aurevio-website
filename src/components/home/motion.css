@@ -25,3 +25,42 @@
 .hero-socials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:8px;width:100%;background:transparent;padding:0 0 12px}.hero-social-link{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:48px;color:#fff;border-radius:8px;font-size:14px;text-decoration:none;background:transparent}.hero-social-link svg{flex-shrink:0;width:24px;height:24px}.hero-social-link:hover{color:#ebe1cf}.hero-social-link:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(max-width:767px){.hero-social-link span{display:none}.hero-social-link svg{width:25px;height:25px}}
 @media(max-width:640px){.hero-floats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:440px;margin-left:auto;margin-right:auto}.hero-floats .float-chip{min-height:54px;font-size:11px;gap:8px;padding:10px 6px}}
+
+/* Tie the approach of each surface to the visitor's scroll distance. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .aurevio-original main h2,
+    .aurevio-original .founders-closing,
+    .aurevio-original footer > div { animation: title-rise linear both; }
+    .aurevio-original [data-service-card],
+    .aurevio-original .founder-card { animation: surface-left linear both; }
+    .aurevio-original [data-service-card]:nth-child(even),
+    .aurevio-original .founder-card:nth-child(even) { animation-name: surface-right; }
+    .aurevio-original .video-shell,
+    .aurevio-original #work [data-work-slide] > :first-child { animation: screen-approach linear both; }
+    .aurevio-original .price-groups,
+    .aurevio-original #price-offers,
+    .aurevio-original #contact { animation: title-rise linear both; }
+    .aurevio-original :is(main h2,.founders-closing,footer > div,[data-service-card],.founder-card,.video-shell,
+      #work [data-work-slide] > :first-child,.price-groups,#price-offers,#contact) {
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 95%;
+    }
+    @keyframes title-rise {
+      from { transform: translateY(42px); clip-path: inset(0 0 70%); }
+      to { transform: translateY(0); clip-path: inset(0); }
+    }
+    @keyframes surface-left {
+      from { transform: perspective(950px) translateX(-5%) translateY(30px) rotateY(-8deg) scale(.94); opacity:.5; }
+      to { transform: none; opacity:1; }
+    }
+    @keyframes surface-right {
+      from { transform: perspective(950px) translateX(5%) translateY(30px) rotateY(8deg) scale(.94); opacity:.5; }
+      to { transform: none; opacity:1; }
+    }
+    @keyframes screen-approach {
+      from { transform: perspective(1000px) rotateX(8deg) scale(.87); clip-path:inset(2% 5% round 18px); }
+      to { transform: none; clip-path:inset(0 round 0); }
+    }
+  }
+}

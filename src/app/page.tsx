@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { getHomeTranslations } from "@/components/home/translations";
 import { HomePage } from "@/components/home/homepage";
 
 const siteUrl = "https://aurevio.pro";
@@ -47,36 +47,60 @@ const structuredData = {
   ],
 };
 
-export const metadata: Metadata = {
-  title: pageTitle,
-  description: pageDescription,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    url: "/",
-    siteName: "AurevioPro",
-    title: pageTitle,
-    description: pageDescription,
-    images: [socialImage],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: pageTitle,
-    description: pageDescription,
-    images: ["/twitter-image"],
-  },
-};
+type HomeRequest = { searchParams: Promise<{ lang?: string | string[] }> };
 
-export default function Page() {
+async function getPageLocale({ searchParams }: HomeRequest) {
+  const { lang } = await searchParams;
+  return getHomeTranslations(Array.isArray(lang) ? lang[0] : lang);
+}
+
+export async function generateMetadata(request: HomeRequest): Promise<Metadata> {
+  const { locale, copy } = await getPageLocale(request);
+  const title = {
+    en: pageTitle,
+    ua: "Сайти для залучення клієнтів, SEO-лендинги та ШІ-агенти для бізнесу",
+    ru: "Сайты для привлечения клиентов, SEO-лендинги и ИИ-агенты для бизнеса",
+  }[locale];
+  const description = locale === "en" ? pageDescription : copy.hero.summary;
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      type: "website",
+      url: "/",
+      siteName: "AurevioPro",
+      title,
+      description,
+      images: [socialImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/twitter-image"],
+    },
+  };
+}
+
+export default async function Page(request: HomeRequest) {
+  const { locale } = await getPageLocale(request);
+  const language = locale === "ua" ? "uk" : locale;
+  const schema = {
+    ...structuredData,
+    "@graph": structuredData["@graph"].map(node =>
+      node["@type"] === "WebSite" ? { ...node, inLanguage: language } : node
+    ),
+  };
   return (
-    <Suspense fallback={null}>
+    <div lang={language}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <HomePage />
-    </Suspense>
+    </div>
   );
 }

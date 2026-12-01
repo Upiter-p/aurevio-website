@@ -23,7 +23,7 @@ export function generateStaticParams(): ServiceRouteParams[] {
   return servicePageSlugs.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: ServicePageProps): Promise<Metadata> {
   const { slug } = await params;
   const page = getServicePage(slug);
 
@@ -31,11 +31,15 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
     return {};
   }
 
+  const locale = resolveServiceLocale((await searchParams)?.lang);
+  const hero = page.hero.copy[locale];
+  const title = locale === "en" ? page.metadataTitle : hero.eyebrow;
+  const description = locale === "en" ? page.description : hero.intro;
   const path = `/services/${page.slug}`;
 
   return {
-    title: page.metadataTitle,
-    description: page.description,
+    title,
+    description,
     alternates: {
       canonical: path,
     },
@@ -43,14 +47,14 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
       type: "website",
       url: path,
       siteName: "AurevioPro",
-      title: page.metadataTitle,
-      description: page.description,
+      title,
+      description,
       images: [socialImage],
     },
     twitter: {
       card: "summary_large_image",
-      title: page.metadataTitle,
-      description: page.description,
+      title,
+      description,
       images: ["/twitter-image"],
     },
   };

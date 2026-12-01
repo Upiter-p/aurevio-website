@@ -46,6 +46,7 @@ export type HomeTranslations = {
     primaryCta: string;
     secondaryCta: string;
     accent: string;
+    summary: string;
     stats: string[];
   };
   solutions: {
@@ -135,6 +136,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       eyebrow: "Digital design studio",
       title: "Digital solutions,",
       accent: "considered in every detail.",
+      summary: "We build websites and SEO landing pages that bring in enquiries, and AI agents that automate everyday work.",
       primaryCta: "Discuss your project",
       secondaryCta: "Explore our work",
       stats: ["Projects delivered", "Years of experience", "Countries served"],
@@ -390,6 +392,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       eyebrow: "Студія цифрових рішень",
       title: "ІТ-рішення,",
       accent: "продумані до деталей.",
+      summary: "Створюємо сайти та SEO-лендинги для залучення клієнтів. Розробляємо ШІ-агентів для автоматизації бізнесу.",
       primaryCta: "Обговорити проєкт",
       secondaryCta: "Наші роботи",
       stats: ["Виконаних проєктів", "Років досвіду", "Країн, де є наші клієнти"],
@@ -645,6 +648,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
       eyebrow: "Студия цифровых решений",
       title: "ИТ-решения,",
       accent: "продуманные до мелочей.",
+      summary: "Создаём сайты и SEO-лендинги для привлечения клиентов. Разрабатываем ИИ-агентов для автоматизации бизнеса.",
       primaryCta: "Обсудить проект",
       secondaryCta: "Наши работы",
       stats: ["Выполненных проектов", "Лет опыта", "Стран, где есть наши клиенты"],

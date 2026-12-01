@@ -68,8 +68,8 @@ export function AIConsultant({locale,contact}:{locale:Locale;contact:HomeTransla
   setSending(false);if(result.success)setSent(true);else setError(t.leadFail);
  }
  return <>
-  <button ref={launcher} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(open){close();return;}setOpen(true);window.dispatchEvent(new CustomEvent("aureviopro:overlay-change",{detail:{source:"ai-consultant",open:true}}));}} className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#b9a480] bg-[linear-gradient(135deg,#786d51,#4d4635)] px-4 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5">
-   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg>{t.title}
+  <button ref={launcher} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(open){close();return;}setOpen(true);window.dispatchEvent(new CustomEvent("aureviopro:overlay-change",{detail:{source:"ai-consultant",open:true}}));}} className="help-control help-control-ai" aria-label={t.title} title={t.title}>
+   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span>{t.title}</span>
   </button>
   {open&&createPortal(<div className="fixed inset-0 z-[180]">
    <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={close} aria-hidden="true"/>

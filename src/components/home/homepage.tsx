@@ -1,6 +1,7 @@
 "use client";
 
 import { HeroMotion } from "./hero-motion";
+import { FlightSpace, ScrollFlight } from "./scroll-flight";
 import { HeroStats } from "./hero-stats";
 import "./hero.css";
 import { SocialLinks } from "./social-links";
@@ -11,15 +12,13 @@ import "./motion.css";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { MobileNavigation } from "./mobile-navigation";
 import { QuickHelpWidget } from "@/components/home/quick-help-widget";
 import { LOCALES, getHomeTranslations, type HomeTranslations, type Locale } from "@/components/home/translations";
 import { Pricing } from "./pricing";
 import { submitLead } from "@/lib/lead-submit";
 
 type WorkItem = HomeTranslations["work"]["items"][number];
-type OverlayEventDetail = { source: "menu" | "quick-help" | "ai-consultant"; open: boolean };
-const OVERLAY_EVENT = "aureviopro:overlay-change";
 const solutionLinksByIndex = [
   "/services/website-design",
   "/services/lead-generation-websites",
@@ -219,59 +218,9 @@ function WorkCard({
   );
 }
 
-type MobileMenuOverlayProps = {
-  open: boolean;
-  close: () => void;
-  copy: HomeTranslations;
-  lang: Locale;
-};
-
-function MobileMenuOverlay({ open, close, copy, lang }: MobileMenuOverlayProps) {
-  if (!open || typeof document === "undefined") return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[1200] md:hidden">
-      <button
-        type="button"
-        onClick={close}
-        className="absolute inset-0 bg-black/72"
-        aria-label={copy.nav.menu}
-      />
-      <div className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] w-[min(300px,calc(100vw-1.5rem))] max-h-[72svh] overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-[#1a1b16] p-3.5 shadow-[0_28px_56px_-28px_rgba(0,0,0,0.92)]">
-        <nav className="flex flex-col gap-1.5 text-sm font-medium text-white">
-          <a href="#services" onClick={close} className="rounded-lg px-2 py-1.5 hover:bg-white/10">
-            {copy.nav.services}
-          </a>
-          <a href="#work" onClick={close} className="rounded-lg px-2 py-1.5 hover:bg-white/10">
-            {copy.nav.work}
-          </a>
-          <a href="#pricing" onClick={close} className="rounded-lg px-2 py-1.5 hover:bg-white/10">
-            {copy.nav.pricing}
-          </a>
-          <a href="#contact" onClick={close} className="rounded-lg px-2 py-1.5 hover:bg-white/10">
-            {copy.nav.contact}
-          </a>
-        </nav>
-        <div className="mt-3 border-t border-white/15 pt-3">
-          <LanguageSwitcher lang={lang} ariaLabel={copy.nav.languageSwitcherAriaLabel} compact onDark onSelect={close} />
-          <a
-            href="#contact"
-            onClick={close}
-            className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-md bg-[linear-gradient(180deg,#827658_0%,#5c533e_100%)] px-4 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white"
-          >
-            {copy.nav.bookCall}
-          </a>
-        </div>
-      </div>
-    </div>,
-    document.body
-  );
-}
-
 export function HomePage() {
   const searchParams = useSearchParams();
   const { locale: lang, copy } = getHomeTranslations(searchParams.get("lang"));
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [workSlideState, setWorkSlideState] = useState<{ lang: Locale; index: number }>({ lang, index: 0 });
   const activeWorkSlide = workSlideState.lang === lang ? workSlideState.index : 0;
   const progressRef = useRef<HTMLDivElement>(null);
@@ -296,44 +245,6 @@ export function HomePage() {
     message: string;
   }>({ status: "idle", message: "" });
 
-  function emitMenuOverlayChange(open: boolean) {
-    if (typeof window === "undefined") return;
-    window.dispatchEvent(new CustomEvent<OverlayEventDetail>(OVERLAY_EVENT, { detail: { source: "menu", open } }));
-  }
-
-  function closeMobileMenu() {
-    setIsMobileMenuOpen(false);
-    emitMenuOverlayChange(false);
-  }
-
-  function openMobileMenu() {
-    setIsMobileMenuOpen(true);
-    emitMenuOverlayChange(true);
-  }
-
-  useEffect(() => {
-    const onOverlayChange = (event: Event) => {
-      const detail = (event as CustomEvent<OverlayEventDetail>).detail;
-      if ((detail?.source === "quick-help" || detail?.source === "ai-consultant") && detail.open) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-
-    window.addEventListener(OVERLAY_EVENT, onOverlayChange as EventListener);
-    return () => window.removeEventListener(OVERLAY_EVENT, onOverlayChange as EventListener);
-  }, []);
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isMobileMenuOpen]);
-
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduced.matches || !("IntersectionObserver" in window)) return;
@@ -346,7 +257,7 @@ export function HomePage() {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const element = entry.target as HTMLElement;
-        if (!reduced.matches) {
+        if (!reduced.matches && !CSS.supports("animation-timeline: view()")) {
           const isService = element.hasAttribute("data-service-card");
           const delay = isService ? Math.min(serviceOrder++, 3) * 95 : 0;
           const animation = element.animate([
@@ -464,12 +375,14 @@ export function HomePage() {
   return (
     <div className="aurevio-original bg-[var(--bg-main)]">
       <div ref={progressRef} className="studio-reading-progress" aria-hidden="true" />
+      <ScrollFlight>
       <section className="studio-hero">
         <div className="studio-scenes" aria-hidden="true">
           {["studio", "mobile", "restaurant"].map((scene, index) => (
             <Image key={scene} src={`/images/home/hero-${scene}.webp`} alt="" fill
               sizes="100vw" priority={index === 0} className="studio-scene" />
           ))}
+          <FlightSpace />
           <HeroMotion />
         </div>
         <header className="relative z-10 mx-auto flex w-full max-w-[1240px] items-center justify-between px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-6 lg:px-10">
@@ -499,16 +412,7 @@ export function HomePage() {
             </a>
           </div>
 
-          <div className="relative md:hidden">
-            <button
-              type="button"
-              onClick={() => (isMobileMenuOpen ? closeMobileMenu() : openMobileMenu())}
-              aria-expanded={isMobileMenuOpen}
-              className="rounded-md border border-white/25 bg-black/35 px-3 py-1.5 text-[0.74rem] font-semibold uppercase tracking-[0.12em] text-white"
-            >
-              {copy.nav.menu}
-            </button>
-          </div>
+          <MobileNavigation nav={copy.nav} locale={lang} />
         </header>
 
         <div className="studio-frame">
@@ -526,6 +430,7 @@ export function HomePage() {
         </div>
       </section>
       <HeroStats labels={copy.hero.stats} />
+      </ScrollFlight>
       <div className="homepage-help">
         <QuickHelpWidget key={lang} copy={copy.quickHelp} contact={copy.contact} locale={lang} />
       </div>
@@ -613,7 +518,7 @@ export function HomePage() {
             <div
               ref={workScrollerRef}
               onScroll={updateActiveWorkSlide}
-              className="flex touch-pan-x snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 pr-4 lg:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 pr-4 lg:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {copy.work.items.map((work) => (
                 <div
@@ -627,7 +532,7 @@ export function HomePage() {
               ))}
             </div>
 
-            <div className="mt-2.5 flex items-center justify-center gap-1.5 sm:hidden">
+            <div className="work-dots flex items-center justify-center sm:hidden">
               {copy.work.items.map((work, index) => (
                 <button
                   key={`${work.title}-dot`}
@@ -639,10 +544,9 @@ export function HomePage() {
                     const slideWidth = getWorkSlideWidth();
                     scroller.scrollTo({ left: slideWidth * index, behavior: "smooth" });
                   }}
-                  className={`h-1.5 rounded-full transition ${
-                    index === activeWorkSlide ? "w-5 bg-[var(--accent)]" : "w-2 bg-[var(--line-strong)]"
-                  }`}
-                />
+                  className="work-dot"
+                  aria-current={index === activeWorkSlide ? "true" : undefined}
+                ><span aria-hidden="true" /></button>
               ))}
             </div>
           </div>
@@ -751,7 +655,7 @@ export function HomePage() {
               {contactFormState.status === "loading" ? formCopy.sending : formCopy.submit}
             </button>
           </form>
-          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="contact-ctas mt-7 flex flex-wrap justify-center gap-3">
             <a
               href={strategyCallHref}
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#70664d] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)]"
@@ -784,7 +688,6 @@ export function HomePage() {
         </div>
       </footer>
 
-      <MobileMenuOverlay open={isMobileMenuOpen} close={closeMobileMenu} copy={copy} lang={lang} />
     </div>
   );
 }
