@@ -68,13 +68,13 @@ export function AIConsultant({locale,contact}:{locale:Locale;contact:HomeTransla
   setSending(false);if(result.success)setSent(true);else setError(t.leadFail);
  }
  return <>
-  <button ref={launcher} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(open){close();return;}setOpen(true);window.dispatchEvent(new CustomEvent("aureviopro:overlay-change",{detail:{source:"ai-consultant",open:true}}));}} className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#7194c8] bg-[linear-gradient(135deg,#365d93,#203b62)] px-4 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5">
+  <button ref={launcher} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(open){close();return;}setOpen(true);window.dispatchEvent(new CustomEvent("aureviopro:overlay-change",{detail:{source:"ai-consultant",open:true}}));}} className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#b9a480] bg-[linear-gradient(135deg,#786d51,#4d4635)] px-4 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5">
    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg>{t.title}
   </button>
   {open&&createPortal(<div className="fixed inset-0 z-[180]">
    <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={close} aria-hidden="true"/>
    <section ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="ai-consultant-title" className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] flex h-[min(740px,90dvh)] flex-col overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-main)] text-[var(--text-main)] shadow-2xl outline-none sm:inset-x-auto sm:right-4 sm:w-[420px]">
-    <header className="bg-[linear-gradient(135deg,#365d93,#182e4e)] p-4 text-white">
+    <header className="bg-[linear-gradient(135deg,#786d51,#37382e)] p-4 text-white">
      <div className="flex items-start justify-between gap-2"><div><p className="text-xs font-semibold tracking-[0.16em] text-blue-100">AUREVIOPRO</p><h2 id="ai-consultant-title" className="mt-1 text-xl font-semibold">{t.title}</h2></div><button onClick={close} aria-label={t.close} className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/30 text-2xl">×</button></div>
      <p className="mt-2 text-sm text-blue-100">{t.subtitle}</p>
     </header>
@@ -86,17 +86,17 @@ export function AIConsultant({locale,contact}:{locale:Locale;contact:HomeTransla
       <label className="block text-sm">{t.brief}<textarea required rows={5} maxLength={1800} value={brief} onChange={e=>setBrief(e.target.value)} className={field+" mt-1"}/></label>
       <input name="company_url" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true"/>
       <label className="flex gap-2 text-sm leading-6"><input name="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0"/><span>{t.consent}</span></label>
-      <button disabled={sending} className="min-h-12 w-full rounded-xl bg-[#315581] px-4 font-semibold text-white disabled:opacity-50">{sending?t.thinking:t.submit}</button>
+      <button disabled={sending} className="min-h-12 w-full rounded-xl bg-[#6a6048] px-4 font-semibold text-white disabled:opacity-50">{sending?t.thinking:t.submit}</button>
      </form>}</> : <>
       <div className="rounded-2xl rounded-tl-sm border border-[var(--line-soft)] bg-[var(--surface-subtle)] p-4 text-base leading-7">{t.hello}</div>
       {!messages.length&&<div className="mt-4 grid gap-2">{t.prompts.map(p=><button key={p} disabled={busy} onClick={()=>ask(p)} className="min-h-11 rounded-xl border border-[var(--line-strong)] px-3 py-2 text-left text-sm transition hover:bg-[var(--surface-subtle)]">{p}</button>)}</div>}
-      <div role="log" aria-live="polite" aria-relevant="additions" className="mt-4 space-y-3">{messages.map((m,i)=><div key={i} className={m.role==="user"?"ml-7 rounded-2xl rounded-tr-sm bg-[#315581] p-3.5 text-white":"mr-3 rounded-2xl rounded-tl-sm border border-[var(--line-soft)] bg-[var(--surface-subtle)] p-3.5"}><p className="whitespace-pre-wrap break-words text-base leading-7">{m.content}</p></div>)}</div>
+      <div role="log" aria-live="polite" aria-relevant="additions" className="mt-4 space-y-3">{messages.map((m,i)=><div key={i} className={m.role==="user"?"ml-7 rounded-2xl rounded-tr-sm bg-[#6a6048] p-3.5 text-white":"mr-3 rounded-2xl rounded-tl-sm border border-[var(--line-soft)] bg-[var(--surface-subtle)] p-3.5"}><p className="whitespace-pre-wrap break-words text-base leading-7">{m.content}</p></div>)}</div>
       {busy&&<p role="status" className="mt-4 text-sm text-[var(--text-muted)]">{t.thinking}</p>}<div ref={end}/>
      </>}
      {error&&<p role="alert" className="mt-4 rounded-xl border border-[var(--line-strong)] p-3 text-sm leading-6">{error}</p>}
     </div>
     {!lead&&<form onSubmit={e=>{e.preventDefault();void ask(draft);}} className="border-t border-[var(--line-soft)] p-3">
-     <div className="flex items-end gap-2"><textarea aria-label={t.placeholder} placeholder={t.placeholder} rows={2} maxLength={1800} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void ask(draft);}}} className={field+" resize-none"}/><button disabled={busy||!draft.trim()} className="min-h-12 rounded-xl bg-[#315581] px-3 text-sm font-semibold text-white disabled:opacity-40">{t.send}</button></div>
+     <div className="flex items-end gap-2"><textarea aria-label={t.placeholder} placeholder={t.placeholder} rows={2} maxLength={1800} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void ask(draft);}}} className={field+" resize-none"}/><button disabled={busy||!draft.trim()} className="min-h-12 rounded-xl bg-[#6a6048] px-3 text-sm font-semibold text-white disabled:opacity-40">{t.send}</button></div>
      <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">{t.privacy}</p>
     </form>}
     <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] p-3 text-sm">

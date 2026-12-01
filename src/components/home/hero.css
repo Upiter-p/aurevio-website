@@ -1,17 +1,17 @@
 /* Keep AurevioPro's studio palette consistent in both device appearance modes. */
 :root:has(.aurevio-original) {
   color-scheme: dark;
-  --background: #142337;
-  --foreground: #f2f7ff;
-  --bg-main: #142337;
-  --surface-main: #1c3048;
-  --surface-subtle: #203650;
-  --text-main: #f2f7ff;
-  --text-muted: #b9cde1;
-  --line-soft: #344d67;
-  --line-strong: #587594;
-  --accent: #adcff7;
-  --accent-soft: #253e5c;
+  --background: #282922;
+  --foreground: #fbf9f6;
+  --bg-main: #282922;
+  --surface-main: #36372d;
+  --surface-subtle: #3c3d33;
+  --text-main: #fbf9f6;
+  --text-muted: #dad0c0;
+  --line-soft: #5c543f;
+  --line-strong: #8c8060;
+  --accent: #e4d7c0;
+  --accent-soft: #4d4634;
 }
 .studio-reading-progress {
   position: fixed;
@@ -21,13 +21,13 @@
   pointer-events: none;
   transform: scaleX(0);
   transform-origin: left;
-  background: linear-gradient(90deg, #6396d3, #b7e3ff);
+  background: linear-gradient(90deg, #bfa477, #e9dfcd);
 }
 @media (prefers-reduced-motion: reduce) {
   .studio-reading-progress { display: none; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [data-service-card]:hover { box-shadow: 0 12px 32px -14px #75b8ff45; }
+  [data-service-card]:hover { box-shadow: 0 12px 32px -14px #d6c19e45; }
   [data-service-card] article span span { transition: transform .24s ease; }
   [data-service-card]:hover article span span { transform: translateX(4px); }
 }
@@ -38,7 +38,7 @@
   flex-direction: column;
   min-height: clamp(560px, 83svh, 900px);
   color: white;
-  background: #0b1628;
+  background: #1c1c17;
 }
 .studio-scenes, .studio-scenes::after { position: absolute; inset: 0; }
 .studio-scenes { overflow: hidden; z-index: -1; }
@@ -56,7 +56,7 @@
 }
 .studio-scenes::after {
   content: "";
-  background: linear-gradient(90deg,rgba(6,15,32,.79),rgba(6,15,32,.43) 48%,rgba(6,15,32,.14)), linear-gradient(0deg,rgba(7,16,32,.82),transparent 44%);
+  background: linear-gradient(90deg,rgba(24,24,18,.79),rgba(24,24,18,.43) 48%,rgba(24,24,18,.14)), linear-gradient(0deg,rgba(22,23,17,.82),transparent 44%);
 }
 .studio-frame {
   position: relative;
@@ -71,7 +71,7 @@
 .studio-eyebrow {
   display: flex; align-items: center; gap: 12px;
   font-size: .7rem; font-weight: 650; letter-spacing: .18em;
-  text-transform: uppercase; color: #c9ddfa;
+  text-transform: uppercase; color: #ede5d6;
 }
 .studio-eyebrow::before { content: ""; width: 32px; height: 1px; background: currentColor; }
 .studio-intro h1 {
@@ -79,15 +79,15 @@
   font-size: clamp(3.35rem,5.8vw,5.8rem);
   line-height: .99; letter-spacing: -.055em; font-weight: 540; max-width: 15ch;
 }
-.studio-intro h1 em { display: block; font-family: Georgia,serif; font-weight: 400; color: #c4dbff; }
+.studio-intro h1 em { display: block; font-family: Georgia,serif; font-weight: 400; color: #ede5d6; }
 .studio-actions { margin-top: auto; padding-top: clamp(36px,7vh,96px); }
 .studio-ctas { display: flex; gap: 12px; }
 .studio-ctas a {
   display: grid; place-items: center; text-align: center; min-height: 46px;
   min-width: 156px; padding: 9px 19px; border-radius: 12px; border: 1px solid #ffffff8a;
-  color: white; background: #101d31b8; font-size: .95rem; line-height: 1.2; font-weight: 600;
+  color: white; background: #23241db8; font-size: .95rem; line-height: 1.2; font-weight: 600;
 }
-.studio-ctas a:first-child { background: #bcd6fe; color: #10203a; border-color: #bcd6fe; }
+.studio-ctas a:first-child { background: #ebe1cf; color: #282921; border-color: #ebe1cf; }
 .studio-ctas a:hover { filter: brightness(1.14); }
 .studio-ctas a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .studio-actions .hero-socials { display: flex; gap: 1.35rem; padding: 0; margin-top: 10px; border-top: 1px solid #ffffff36; }
@@ -96,12 +96,12 @@
 .studio-stats {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0;
   padding: 19px max(18px,calc((100% - 1160px) / 2)); border-block: 1px solid #ffffff26;
-  background: #111e33; color: #f0f5ff;
+  background: #25251f; color: #fbf8f4;
 }
 .studio-stats > div { display: grid; grid-template-rows: auto 1fr; justify-items: center; align-items: start; gap: 5px; padding: 0 6px; text-align: center; }
 .studio-stats > div + div { border-left: 1px solid #ffffff25; }
 .studio-stats dt { grid-row: 2; font-size: .9rem; line-height: 1.22; }
-.studio-stats dd { grid-row: 1; font-size: clamp(1.75rem,3vw,2.9rem); color: #bcd6fe; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.studio-stats dd { grid-row: 1; font-size: clamp(1.75rem,3vw,2.9rem); color: #ebe1cf; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
 .homepage-help .help-launchers { pointer-events: none; }
 .homepage-help .help-launchers > * { pointer-events: auto; }
 @media(max-width: 767px) {
@@ -125,3 +125,17 @@
 @media(prefers-reduced-motion: reduce) {
   .studio-scene:not(:first-child) { animation: none; }
 }
+
+/* Grade only the original hero photos, keeping brand colours in client work. */
+.studio-scenes .studio-scene, .studio-motion-layer {
+  filter: grayscale(.82) sepia(.42) saturate(.82) brightness(1.25);
+}
+.studio-motion-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) { .studio-motion-layer { display: none; } }

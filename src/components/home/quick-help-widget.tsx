@@ -297,7 +297,7 @@ export function QuickHelpWidget({
                     <a
                       href="#contact"
                       onClick={closeWidget}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#365d93_0%,#28456c_100%)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-20px_rgba(33,54,89,0.8)]"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#786d51_0%,#58503c_100%)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-20px_rgba(33,54,89,0.8)]"
                     >
                       {copy.actionGetRecommendation}
                     </a>
@@ -363,7 +363,7 @@ export function QuickHelpWidget({
                       <button
                         type="submit"
                         disabled={submitState.status === "loading" || submitState.status === "success"}
-                        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#365d93_0%,#28456c_100%)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-20px_rgba(33,54,89,0.8)] disabled:opacity-65"
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#786d51_0%,#58503c_100%)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-20px_rgba(33,54,89,0.8)] disabled:opacity-65"
                       >
                         {submitState.status === "loading" ? leadCopy.sending : copy.actionSubmit}
                       </button>
@@ -457,7 +457,7 @@ export function QuickHelpWidget({
                     <a
                       href="#contact"
                       onClick={closeWidget}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#365d93_0%,#28456c_100%)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-20px_rgba(33,54,89,0.8)]"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#786d51_0%,#58503c_100%)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-20px_rgba(33,54,89,0.8)]"
                     >
                       {copy.actionGetRecommendation}
                     </a>
@@ -523,7 +523,7 @@ export function QuickHelpWidget({
                       <button
                         type="submit"
                         disabled={submitState.status === "loading" || submitState.status === "success"}
-                        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#365d93_0%,#28456c_100%)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-20px_rgba(33,54,89,0.8)] disabled:opacity-65"
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[linear-gradient(180deg,#786d51_0%,#58503c_100%)] px-5 text-sm font-semibold text-white shadow-[0_14px_30px_-20px_rgba(33,54,89,0.8)] disabled:opacity-65"
                       >
                         {submitState.status === "loading" ? leadCopy.sending : copy.actionSubmit}
                       </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { HeroMotion } from "./hero-motion";
 import { HeroStats } from "./hero-stats";
 import "./hero.css";
 import { SocialLinks } from "./social-links";
@@ -125,7 +126,7 @@ function LanguageSwitcher({ lang, ariaLabel, compact = false, onDark = false, on
             aria-current={lang === locale ? "page" : undefined}
             className={`inline-flex min-h-7.5 min-w-9 items-center justify-center rounded-sm px-2 text-[0.67rem] font-semibold uppercase tracking-[0.12em] transition ${
               lang === locale
-                ? "bg-[#345b89] text-white shadow-[0_8px_14px_-10px_rgba(33,54,89,0.82)]"
+                ? "bg-[#70664d] text-white shadow-[0_8px_14px_-10px_rgba(33,54,89,0.82)]"
                 : onDark
                   ? "text-white/72 hover:bg-white/10 hover:text-white"
                   : "text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]"
@@ -150,13 +151,13 @@ function WorkCard({
   if (work.kind === "intake") {
     return (
       <article className={cardClass}>
-        <div className="grid aspect-[16/10] place-items-center border-b border-[var(--line-soft)] bg-[#162b45] px-4 py-3">
-          <div className="w-full max-w-80 rounded-xl border border-[#476581] bg-[#1d3550] px-4 py-3 text-[#edf5ff] shadow-lg sm:px-5">
-            <p className="mb-2 text-xs font-semibold tracking-wide text-[#c2dcff]">{work.sample}</p>
-            <dl className="divide-y divide-[#405873] text-xs sm:text-sm">
+        <div className="grid aspect-[16/10] place-items-center border-b border-[var(--line-soft)] bg-[#313229] px-4 py-3">
+          <div className="w-full max-w-80 rounded-xl border border-[#776c51] bg-[#3b3c31] px-4 py-3 text-[#faf7f2] shadow-lg sm:px-5">
+            <p className="mb-2 text-xs font-semibold tracking-wide text-[#ede4d4]">{work.sample}</p>
+            <dl className="divide-y divide-[#6b6148] text-xs sm:text-sm">
               {work.fields.map(([label, value]) => (
                 <div key={label} className="flex items-baseline justify-between gap-2 py-1.5">
-                  <dt className="text-[#b6c9de]">{label}</dt>
+                  <dt className="text-[#d7cdbd]">{label}</dt>
                   <dd className="text-right font-medium">{value}</dd>
                 </div>
               ))}
@@ -178,7 +179,7 @@ function WorkCard({
   return (
     <a href={work.href} target="_blank" rel="noopener noreferrer" aria-label={work.title} className={cardClass}>
       {work.kind === "app" ? (
-        <div className={`grid aspect-[16/10] grid-cols-3 items-center gap-1.5 overflow-hidden border-b border-[var(--line-soft)] px-2 py-2 sm:gap-3 sm:px-4 sm:py-3 ${work.id === "dreamy" ? "bg-gradient-to-br from-[#3c345a] to-[#1a1932]" : "bg-gradient-to-br from-[#37556d] to-[#182d40]"}`}>
+        <div className={`grid aspect-[16/10] grid-cols-3 items-center gap-1.5 overflow-hidden border-b border-[var(--line-soft)] px-2 py-2 sm:gap-3 sm:px-4 sm:py-3 ${work.id === "dreamy" ? "bg-gradient-to-br from-[#544d3a] to-[#282922]" : "bg-gradient-to-br from-[#625942] to-[#303028]"}`}>
           {work.screens.map(screen => (
             <div key={screen.file} className="relative h-full min-h-0">
               <Image src={`/images/work/${screen.file}.webp`} alt={screen.label} fill
@@ -236,7 +237,7 @@ function MobileMenuOverlay({ open, close, copy, lang }: MobileMenuOverlayProps) 
         className="absolute inset-0 bg-black/72"
         aria-label={copy.nav.menu}
       />
-      <div className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] w-[min(300px,calc(100vw-1.5rem))] max-h-[72svh] overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-[#0f1622] p-3.5 shadow-[0_28px_56px_-28px_rgba(0,0,0,0.92)]">
+      <div className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] w-[min(300px,calc(100vw-1.5rem))] max-h-[72svh] overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-[#1a1b16] p-3.5 shadow-[0_28px_56px_-28px_rgba(0,0,0,0.92)]">
         <nav className="flex flex-col gap-1.5 text-sm font-medium text-white">
           <a href="#services" onClick={close} className="rounded-lg px-2 py-1.5 hover:bg-white/10">
             {copy.nav.services}
@@ -256,7 +257,7 @@ function MobileMenuOverlay({ open, close, copy, lang }: MobileMenuOverlayProps) 
           <a
             href="#contact"
             onClick={close}
-            className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-md bg-[linear-gradient(180deg,#3c659e_0%,#2a4770_100%)] px-4 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white"
+            className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-md bg-[linear-gradient(180deg,#827658_0%,#5c533e_100%)] px-4 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white"
           >
             {copy.nav.bookCall}
           </a>
@@ -469,6 +470,7 @@ export function HomePage() {
             <Image key={scene} src={`/images/home/hero-${scene}.webp`} alt="" fill
               sizes="100vw" priority={index === 0} className="studio-scene" />
           ))}
+          <HeroMotion />
         </div>
         <header className="relative z-10 mx-auto flex w-full max-w-[1240px] items-center justify-between px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-6 lg:px-10">
           <p className="text-base font-semibold tracking-[-0.01em] text-white">{copy.brand}</p>
@@ -491,7 +493,7 @@ export function HomePage() {
             <LanguageSwitcher lang={lang} ariaLabel={copy.nav.languageSwitcherAriaLabel} onDark />
             <a
               href="#contact"
-              className="inline-flex min-h-10 items-center justify-center rounded-md bg-[linear-gradient(180deg,#3c659e_0%,#2a4770_100%)] px-4 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_16px_30px_-20px_rgba(28,47,74,0.92)]"
+              className="inline-flex min-h-10 items-center justify-center rounded-md bg-[linear-gradient(180deg,#827658_0%,#5c533e_100%)] px-4 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_16px_30px_-20px_rgba(28,47,74,0.92)]"
             >
               {copy.nav.bookCall}
             </a>
@@ -744,7 +746,7 @@ export function HomePage() {
             <button
               type="submit"
               disabled={contactFormState.status === "loading"}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#345b89] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)] disabled:opacity-65"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#70664d] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)] disabled:opacity-65"
             >
               {contactFormState.status === "loading" ? formCopy.sending : formCopy.submit}
             </button>
@@ -752,7 +754,7 @@ export function HomePage() {
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <a
               href={strategyCallHref}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#345b89] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)]"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#70664d] px-6 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(33,54,89,0.82)]"
             >
               {copy.finalCta.primaryCta}
             </a>
