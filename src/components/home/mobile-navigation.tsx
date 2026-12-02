@@ -9,8 +9,8 @@ export function MobileNavigation({ nav, locale, slug }: {
   locale: Locale;
   slug?: string;
 }) {
-  const panel = useRef<HTMLDivElement>(null);
-  const close = () => panel.current?.hidePopover();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const close = () => { if (menu.current) menu.current.open = false; };
   useEffect(() => {
     const wide = matchMedia("(min-width: 768px)");
     const onResize = () => { if (wide.matches) close(); };
@@ -18,29 +18,36 @@ export function MobileNavigation({ nav, locale, slug }: {
       const detail = (event as CustomEvent).detail;
       if (detail?.open && detail.source !== "menu") close();
     };
-    wide.addEventListener("change", onResize);
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && menu.current?.open) {
+        close();
+        menu.current.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("keydown", onEscape);
+    wide.addListener(onResize);
     window.addEventListener("hashchange", close);
     window.addEventListener("aureviopro:overlay-change", onOverlay);
     return () => {
-      wide.removeEventListener("change", onResize);
+      wide.removeListener(onResize);
+      document.removeEventListener("keydown", onEscape);
       window.removeEventListener("hashchange", close);
       window.removeEventListener("aureviopro:overlay-change", onOverlay);
     };
   }, []);
   const home = slug ? `/?lang=${locale}` : "";
   const closeLabel = {ua:"Закрити меню",en:"Close menu",ru:"Закрыть меню"}[locale];
-  return <div className="studio-mobile-nav md:hidden">
-    <button type="button" className="studio-menu-trigger" popoverTarget="studio-menu">
-      <i aria-hidden="true" />{nav.menu}
-    </button>
-    <div id="studio-menu" className="studio-menu-panel" popover="auto" ref={panel}
-      onToggle={event => {
-        if (event.currentTarget.matches(":popover-open"))
-          window.dispatchEvent(new CustomEvent("aureviopro:overlay-change", {detail:{source:"menu",open:true}}));
-      }}>
-      <div className="studio-menu-top"><span>{nav.menu}</span>
-        <button type="button" className="studio-menu-close" popoverTarget="studio-menu" popoverTargetAction="hide" aria-label={closeLabel}>×</button>
-      </div>
+  return <details ref={menu} className="studio-mobile-nav md:hidden" onToggle={event => {
+    if (event.currentTarget.open)
+      window.dispatchEvent(new CustomEvent("aureviopro:overlay-change", {detail:{source:"menu",open:true}}));
+  }}>
+    <summary className="studio-menu-trigger">
+      <i aria-hidden="true" /><span>{nav.menu}</span>
+      <span className="studio-close-label"><span aria-hidden="true">×</span><span className="sr-only">{closeLabel}</span></span>
+    </summary>
+    <button type="button" tabIndex={-1} aria-label={closeLabel} className="studio-menu-dismiss" onClick={close} />
+    <div id="studio-menu" className="studio-menu-panel">
+      <div className="studio-menu-top"><span>{nav.menu}</span></div>
       <nav aria-label={nav.menu}>{(["services","work","pricing","contact"] as const).map(key =>
         <Link key={key} href={home+"#"+key} onClick={close}>{nav[key]}</Link>)}</nav>
       <div className="studio-menu-foot">
@@ -49,5 +56,5 @@ export function MobileNavigation({ nav, locale, slug }: {
         <Link className="studio-menu-cta" href={home+"#contact"} onClick={close}>{nav.bookCall}</Link>
       </div>
     </div>
-  </div>;
+  </details>;
 }

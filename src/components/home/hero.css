@@ -443,3 +443,11 @@
   .service-page .flight-track,.service-page .flight-track[data-scroll-fallback] {height:auto}
   .service-page .flight-sticky {position:relative}
 }
+
+.studio-menu-trigger::-webkit-details-marker {display:none}
+.studio-mobile-nav:not([open]) > :not(summary),.studio-close-label {display:none}
+.studio-mobile-nav[open] > summary {position:fixed;inset:max(20px,env(safe-area-inset-top)) max(30px,env(safe-area-inset-right)) auto auto;z-index:4;width:44px;padding:0;background:transparent;color:#302e28;border:0}
+.studio-mobile-nav[open] > summary > :not(.studio-close-label) {display:none}
+.studio-mobile-nav[open] .studio-close-label {display:inline;font-size:1.6rem}
+.studio-menu-dismiss {position:fixed;inset:0;width:100%;height:100%;background:#19171166;z-index:1}
+.studio-mobile-nav .studio-menu-top {min-height:44px}
