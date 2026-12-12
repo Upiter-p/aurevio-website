@@ -7,6 +7,7 @@ import "./hero.css";
 import { SocialLinks } from "./social-links";
 import Image from "next/image";
 import { BuildShowcase } from "./build-showcase";
+import { WorldFilm } from "./world-film";
 import { Founders } from "./founders";
 import "./motion.css";
 import Link from "next/link";
@@ -551,6 +552,8 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        <WorldFilm lang={lang} />
 
         <Pricing key={lang} locale={lang} />
 
