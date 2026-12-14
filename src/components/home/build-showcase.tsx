@@ -66,13 +66,12 @@ export function BuildShowcase({ lang }: { lang: Locale }) {
           <video ref={player} className="design-video" src="/videos/all-around-the-world.mp4"
             poster="/images/home/world-film-poster.jpg" aria-label="AurevioPro — All Around the World"
             muted={muted} autoPlay loop playsInline disablePictureInPicture preload="metadata" />
-          <button type="button" onClick={toggleSound}
-            className="absolute right-3 bottom-3 z-10 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/80 px-4 text-sm font-semibold text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-5 sm:bottom-5">
+          <button type="button" onClick={toggleSound} aria-label={muted ? t.unmute : t.mute}
+            className="absolute right-3 bottom-3 z-10 inline-flex size-11 items-center justify-center rounded-full bg-black/80 p-0 text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-5 sm:bottom-5">
             <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M11 5 6 9H3v6h3l5 4z" />
               {muted ? <path d="m16 9 6 6m0-6-6 6" /> : <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />}
             </svg>
-            {muted ? t.unmute : t.mute}
           </button>
         </div>
       </div>

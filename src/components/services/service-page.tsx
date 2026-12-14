@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { BrandLogo } from "@/components/brand-logo";
 import { MobileNavigation } from "@/components/home/mobile-navigation";
 import { HeroMotion } from "@/components/home/hero-motion";
 import { ScrollFlight, FlightSpace } from "@/components/home/scroll-flight";
@@ -93,7 +94,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
         <div className="service-hero-layout relative z-10 mx-auto flex min-h-[78svh] w-full max-w-[1240px] flex-col px-4 py-6 sm:px-6 lg:px-10">
           <header className="flex items-center justify-between gap-4">
             <Link href={homeHref} className="text-base font-semibold tracking-[-0.01em] text-white">
-              AurevioPro
+              <BrandLogo />
             </Link>
 
             <div className="hidden items-center gap-6 md:flex">

@@ -6,6 +6,7 @@ import { HeroStats } from "./hero-stats";
 import "./hero.css";
 import { SocialLinks } from "./social-links";
 import Image from "next/image";
+import { BrandLogo } from "@/components/brand-logo";
 import { BuildShowcase } from "./build-showcase";
 import { Founders } from "./founders";
 import "./motion.css";
@@ -386,7 +387,7 @@ export function HomePage() {
           <HeroMotion />
         </div>
         <header className="relative z-10 mx-auto flex w-full max-w-[1240px] items-center justify-between px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-6 lg:px-10">
-          <p className="text-base font-semibold tracking-[-0.01em] text-white">{copy.brand}</p>
+          <BrandLogo />
 
           <div className="hidden items-center gap-6 md:flex">
             <nav className="flex items-center gap-6 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white/72">
