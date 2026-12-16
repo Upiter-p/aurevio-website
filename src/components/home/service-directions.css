@@ -7,6 +7,9 @@
 .direction-card {scroll-margin-top:24px;min-width:0;display:flex;flex-direction:column;background:#fcfaf5;border:1px solid #cabfae;border-radius:18px;overflow:hidden;box-shadow:0 20px 35px -32px #29251e70;}
 .direction-media {position:relative;isolation:isolate;min-height:200px;display:flex;align-items:flex-end;padding:22px;overflow:hidden;background:#292720;}
 .direction-image {object-fit:cover;object-position:center;filter:saturate(.90) url(#direction-hero-grade) brightness(2.05) contrast(.95);transition:transform .5s ease;}
+/* Warm only the existing upper-left light spill; retain the photograph's luminance and color elsewhere. */
+.direction-media::before {content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 86% 85% at 3% 3%,#edcb88d9 0%,#e4ba73a6 22%,#cca15a44 44%,transparent 76%);mix-blend-mode:color;}
+.direction-media::after {content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 64% 70% at 0% 0%,#e8bf7820 0%,#e8bf780c 40%,transparent 80%);mix-blend-mode:screen;}
 .direction-media-tint {position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 51%,#201d171a 70%,#201d1799 100%);z-index:1;}
 .direction-media h3 {position:relative;z-index:2;color:#fff9ed;max-width:100%;font-size:clamp(1.3rem,2.2vw,1.85rem);line-height:1.13;letter-spacing:-.035em;font-weight:600;text-wrap:balance;text-shadow:0 2px 8px #1c180ee6,0 1px 2px #1c180e;}
 .direction-content {display:flex;flex:1;flex-direction:column;min-width:0;padding:22px;}
