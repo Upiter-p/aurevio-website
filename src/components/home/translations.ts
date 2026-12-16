@@ -71,7 +71,7 @@ export type HomeTranslations = {
       title: string;
       result: string;
     } & (
-      | { kind?: "website"; image: string; href: string }
+      | { kind?: "website"; id: "systemdoors" | "qwave" | "rospro" | "cdh"; image: string; mobileImage: string; href: string }
       | { kind: "app"; id: "lifehelper" | "dreamy"; image: string; href: string; screens: { file: string; label: string }[] }
       | { kind: "intake"; sample: string; fields: [string, string][]; action: string }
     )>;
@@ -181,7 +181,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
     },
     work: {
       eyebrow: "Selected Work",
-      title: "Proof of execution.",
+      title: "Built for real businesses.",
       viewDetails: "View Details",
       imageAltSuffix: "case study preview",
       previousSlideAriaLabel: "Previous work slide",
@@ -190,23 +190,38 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Website",
           title: "SystemDoorsPro",
-          image: "/images/home/systemdoors-en.png",
+          id: "systemdoors",
+          image: "/images/work/systemdoors-desktop.webp",
+          mobileImage: "/images/work/systemdoors-mobile.webp",
           href: "https://systemdoorspro.com/en",
           result: "A multilingual catalogue for door systems, entrance automation and hospitality equipment.",
         },
         {
           category: "Website",
           title: "QWave Hospitality",
-          image: "/images/home/case-qwave.png",
+          id: "qwave",
+          image: "/images/work/qwave-desktop.webp",
+          mobileImage: "/images/work/qwave-mobile.webp",
           href: "https://qwave.com.ua/",
-          result: "Sharper positioning and enquiry flow for hospitality-focused procurement.",
+          result: "A hospitality access-control website with a searchable catalogue and project enquiry tools.",
         },
         {
           category: "Website",
           title: "RosPro Interiors",
-          image: "/images/home/rospro-interiors-home-en.webp",
+          id: "rospro",
+          image: "/images/work/rospro-desktop.webp",
+          mobileImage: "/images/work/rospro-mobile.webp",
           href: "https://rosprointeriors.com/",
           result: "A website showcasing bespoke kitchens, wardrobes and interiors.",
+        },
+        {
+          category: "Website",
+          title: "CDH Canada",
+          id: "cdh",
+          image: "/images/work/cdh-desktop.webp",
+          mobileImage: "/images/work/cdh-mobile.webp",
+          href: "https://cdhcanada.com/",
+          result: "A bilingual commercial door hardware catalogue for the Canadian Prairies, with product guidance and sales enquiries.",
         },
         {
           category: "Mobile App",
@@ -437,7 +452,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
     },
     work: {
       eyebrow: "Обрані роботи",
-      title: "Підтверджені результати.",
+      title: "Реальні проєкти для бізнесу.",
       viewDetails: "Детальніше",
       imageAltSuffix: "превʼю кейсу",
       previousSlideAriaLabel: "Попередній слайд робіт",
@@ -446,23 +461,38 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Вебсайт",
           title: "SystemDoorsPro",
-          image: "/images/home/systemdoors-en.png",
+          id: "systemdoors",
+          image: "/images/work/systemdoors-desktop.webp",
+          mobileImage: "/images/work/systemdoors-mobile.webp",
           href: "https://systemdoorspro.com/en",
           result: "Багатомовний каталог дверних систем, автоматики входу та готельного обладнання.",
         },
         {
           category: "Сайт",
           title: "QWave Hospitality",
-          image: "/images/home/case-qwave.png",
+          id: "qwave",
+          image: "/images/work/qwave-desktop.webp",
+          mobileImage: "/images/work/qwave-mobile.webp",
           href: "https://qwave.com.ua/",
-          result: "Точніше позиціонування та кращий потік заявок для готельного закупівельного сегмента.",
+          result: "Сайт систем доступу для готелів із каталогом та інструментами для запитів щодо проєктів.",
         },
         {
           category: "Сайт",
           title: "RosPro Interiors",
-          image: "/images/home/rospro-interiors-home-en.webp",
+          id: "rospro",
+          image: "/images/work/rospro-desktop.webp",
+          mobileImage: "/images/work/rospro-mobile.webp",
           href: "https://rosprointeriors.com/",
           result: "Сайт із портфоліо кухонь, шаф та інтер’єрів на замовлення.",
+        },
+        {
+          category: "Вебсайт",
+          title: "CDH Canada",
+          id: "cdh",
+          image: "/images/work/cdh-desktop.webp",
+          mobileImage: "/images/work/cdh-mobile.webp",
+          href: "https://cdhcanada.com/",
+          result: "Двомовний каталог комерційної дверної фурнітури для канадських прерій із підбором продукції та запитами від клієнтів.",
         },
         {
           category: "Мобільний додаток",
@@ -693,7 +723,7 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
     },
     work: {
       eyebrow: "Избранные проекты",
-      title: "Подтверждённые результаты.",
+      title: "Реальные проекты для бизнеса.",
       viewDetails: "Подробнее",
       imageAltSuffix: "превью кейса",
       previousSlideAriaLabel: "Предыдущий слайд работ",
@@ -702,23 +732,38 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
         {
           category: "Веб-сайт",
           title: "SystemDoorsPro",
-          image: "/images/home/systemdoors-en.png",
+          id: "systemdoors",
+          image: "/images/work/systemdoors-desktop.webp",
+          mobileImage: "/images/work/systemdoors-mobile.webp",
           href: "https://systemdoorspro.com/en",
           result: "Многоязычный каталог дверных систем, входной автоматики и гостиничного оборудования.",
         },
         {
           category: "Сайт",
           title: "QWave Hospitality",
-          image: "/images/home/case-qwave.png",
+          id: "qwave",
+          image: "/images/work/qwave-desktop.webp",
+          mobileImage: "/images/work/qwave-mobile.webp",
           href: "https://qwave.com.ua/",
-          result: "Более точное позиционирование и сильнее поток заявок для гостиничного закупочного сегмента.",
+          result: "Сайт систем доступа для гостиниц с каталогом и инструментами для проектных запросов.",
         },
         {
           category: "Сайт",
           title: "RosPro Interiors",
-          image: "/images/home/rospro-interiors-home-en.webp",
+          id: "rospro",
+          image: "/images/work/rospro-desktop.webp",
+          mobileImage: "/images/work/rospro-mobile.webp",
           href: "https://rosprointeriors.com/",
           result: "Сайт с портфолио кухонь, шкафов и интерьеров на заказ.",
+        },
+        {
+          category: "Веб-сайт",
+          title: "CDH Canada",
+          id: "cdh",
+          image: "/images/work/cdh-desktop.webp",
+          mobileImage: "/images/work/cdh-mobile.webp",
+          href: "https://cdhcanada.com/",
+          result: "Двуязычный каталог коммерческой дверной фурнитуры для канадских прерий с подбором продукции и запросами клиентов.",
         },
         {
           category: "Мобильное приложение",

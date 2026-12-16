@@ -15,13 +15,12 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { MobileNavigation } from "./mobile-navigation";
 import { DesktopNavigation } from "./desktop-navigation";
 import { QuickHelpWidget } from "@/components/home/quick-help-widget";
-import { LOCALES, getHomeTranslations, type HomeTranslations, type Locale } from "@/components/home/translations";
+import { LOCALES, getHomeTranslations, type Locale } from "@/components/home/translations";
 import { Pricing } from "./pricing";
 import { ServiceDirections } from "./service-directions";
 import { BusinessSolutions } from "./business-solutions";
+import { Portfolio } from "./portfolio";
 import { submitLead } from "@/lib/lead-submit";
-
-type WorkItem = HomeTranslations["work"]["items"][number];
 
 const contactFormOptions: Record<Locale, string[]> = {
   en: ["Website / landing page", "SEO / local visibility", "AI agent / automation", "Business automation", "Not sure yet"],
@@ -128,92 +127,10 @@ function LanguageSwitcher({ lang, ariaLabel, compact = false, onDark = false, on
   );
 }
 
-function WorkCard({
-  work,
-  imageAltSuffix,
-}: {
-  work: WorkItem;
-  imageAltSuffix: string;
-}) {
-  const cardClass = "focus-visible:outline-2 focus-visible:outline-[var(--accent)] group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] shadow-[0_22px_50px_-38px_rgba(14,19,28,0.82)]";
-  if (work.kind === "intake") {
-    return (
-      <article className={cardClass}>
-        <div className="grid aspect-[16/10] place-items-center border-b border-[var(--line-soft)] bg-[#313229] px-4 py-3">
-          <div className="w-full max-w-80 rounded-xl border border-[#776c51] bg-[#3b3c31] px-4 py-3 text-[#faf7f2] shadow-lg sm:px-5">
-            <p className="mb-2 text-xs font-semibold tracking-wide text-[#ede4d4]">{work.sample}</p>
-            <dl className="divide-y divide-[#6b6148] text-xs sm:text-sm">
-              {work.fields.map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-2 py-1.5">
-                  <dt className="text-[#d7cdbd]">{label}</dt>
-                  <dd className="text-right font-medium">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-        <div className="flex flex-1 flex-col items-start gap-2.5 p-6">
-          <p className="text-[0.66rem] font-semibold uppercase tracking-[0.15em] text-[var(--text-muted)]">{work.category}</p>
-          <h3 className="text-[1.28rem] font-semibold text-[var(--text-main)]">{work.title}</h3>
-          <p className="text-[0.97rem] leading-7 text-[var(--text-muted)]">{work.result}</p>
-          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aurevio:open-assistant"))}
-            className="mt-auto min-h-11 cursor-pointer text-left text-sm font-semibold text-[var(--accent)] underline underline-offset-4 hover:no-underline">
-            {work.action} <span aria-hidden="true">↗</span>
-          </button>
-        </div>
-      </article>
-    );
-  }
-  return (
-    <a href={work.href} target="_blank" rel="noopener noreferrer" aria-label={work.title} className={cardClass}>
-      {work.kind === "app" ? (
-        <div className={`grid aspect-[16/10] grid-cols-3 items-center gap-1.5 overflow-hidden border-b border-[var(--line-soft)] px-2 py-2 sm:gap-3 sm:px-4 sm:py-3 ${work.id === "dreamy" ? "bg-gradient-to-br from-[#544d3a] to-[#282922]" : "bg-gradient-to-br from-[#625942] to-[#303028]"}`}>
-          {work.screens.map(screen => (
-            <div key={screen.file} className="relative h-full min-h-0">
-              <Image src={`/images/work/${screen.file}.webp`} alt={screen.label} fill
-                sizes="(max-width: 639px) 27vw, (max-width: 1023px) 24vw, 180px"
-                className="object-contain drop-shadow-md" />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--line-soft)] bg-[var(--surface-subtle)] p-3 sm:p-4">
-          <div className="relative h-full w-full overflow-hidden rounded-lg border border-[var(--line-soft)] bg-white/90">
-            <div className="absolute inset-x-0 top-0 h-8 border-b border-[var(--line-soft)] bg-[var(--surface-subtle)]" />
-            <div className="absolute left-3 top-3 z-10 flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-zinc-300" />
-              <span className="h-2 w-2 rounded-full bg-zinc-300" />
-              <span className="h-2 w-2 rounded-full bg-zinc-300" />
-            </div>
-            <Image
-              src={work.image}
-              alt={`${work.title} ${imageAltSuffix}`}
-              fill
-              className="object-contain object-center p-2 pt-10 sm:p-3 sm:pt-11"
-              sizes="(max-width: 1024px) 100vw, 48vw"
-            />
-          </div>
-        </div>
-      )}
-      <div className="flex flex-1 flex-col space-y-2.5 p-6">
-        <p className="text-[0.66rem] font-semibold uppercase tracking-[0.15em] text-[var(--text-muted)]">{work.category}</p>
-        <h3 className="flex items-center gap-2 text-[1.28rem] font-semibold tracking-[-0.015em] text-[var(--text-main)]">
-          {work.kind === "app" && <Image src={work.image} alt="" width={28} height={28} className="h-7 w-7 rounded-md object-contain" />}
-          {work.title}
-        </h3>
-        <p className="min-h-[5.25rem] text-[0.97rem] leading-7 text-[var(--text-muted)]">{work.result}</p>
-      </div>
-    </a>
-  );
-}
-
 export function HomePage() {
   const searchParams = useSearchParams();
   const { locale: lang, copy } = getHomeTranslations(searchParams.get("lang"));
-  const [workSlideState, setWorkSlideState] = useState<{ lang: Locale; index: number }>({ lang, index: 0 });
-  const activeWorkSlide = workSlideState.lang === lang ? workSlideState.index : 0;
   const progressRef = useRef<HTMLDivElement>(null);
-  const workScrollerRef = useRef<HTMLDivElement | null>(null);
   const strategyCallHref = `mailto:${copy.contact.email}?subject=${encodeURIComponent(copy.contact.strategyCallSubject)}`;
   const whatsappHref = `https://wa.me/${copy.contact.whatsappNumber}?text=${encodeURIComponent(
     "Hi AurevioPro, I’m interested in discussing a website, SEO, AI agent or automation project. I came from the AurevioPro homepage."
@@ -282,54 +199,6 @@ export function HomePage() {
     reduced.addEventListener("change", stop);
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); portraits.forEach(p => p.style.removeProperty("--portrait-shift")); document.documentElement.style.scrollBehavior = previousScroll; observer.disconnect(); animations.forEach(a => a.cancel()); reduced.removeEventListener("change", stop); };
   }, [lang]);
-
-  useEffect(() => {
-    function showLinkedWork() {
-      const slide = document.getElementById(window.location.hash.slice(1));
-      if (slide?.hasAttribute("data-work-slide") && workScrollerRef.current?.contains(slide)) {
-        slide.scrollIntoView({ behavior: "instant", block: "center", inline: "start" });
-      }
-    }
-
-    const frame = requestAnimationFrame(showLinkedWork);
-    window.addEventListener("hashchange", showLinkedWork);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("hashchange", showLinkedWork);
-    };
-  }, []);
-
-  function getWorkSlideWidth() {
-    const scroller = workScrollerRef.current;
-    if (!scroller) return 0;
-
-    const firstSlide = scroller.querySelector<HTMLElement>("[data-work-slide]");
-    if (!firstSlide) return scroller.clientWidth;
-
-    const styles = window.getComputedStyle(scroller);
-    const gap = Number.parseFloat(styles.columnGap || styles.gap || "0") || 0;
-    return firstSlide.getBoundingClientRect().width + gap;
-  }
-
-  function updateActiveWorkSlide() {
-    const scroller = workScrollerRef.current;
-    if (!scroller) return;
-
-    const slideWidth = getWorkSlideWidth();
-    if (slideWidth <= 0) return;
-
-    const nextIndex = Math.round(scroller.scrollLeft / slideWidth);
-    setWorkSlideState({ lang, index: Math.max(0, Math.min(copy.work.items.length - 1, nextIndex)) });
-  }
-
-  function scrollWork(direction: -1 | 1) {
-    const scroller = workScrollerRef.current;
-    if (!scroller) return;
-
-    const slideWidth = getWorkSlideWidth();
-    const delta = slideWidth > 0 ? slideWidth * direction : scroller.clientWidth * 0.9 * direction;
-    scroller.scrollBy({ left: delta, behavior: "smooth" });
-  }
 
   async function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -418,74 +287,7 @@ export function HomePage() {
 
         <BuildShowcase lang={lang} />
 
-        <section id="work" className="mt-12 space-y-6">
-          <header className="flex items-end justify-between gap-4">
-            <div className="space-y-2">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">{copy.work.eyebrow}</p>
-              <h2 className="text-[1.8rem] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--text-main)] sm:text-[2.3rem]">
-                {copy.work.title}
-              </h2>
-            </div>
-            <div className="hidden items-center gap-2 lg:flex">
-              <button
-                type="button"
-                onClick={() => scrollWork(-1)}
-                aria-label={copy.work.previousSlideAriaLabel}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-soft)] bg-[var(--surface-main)] text-[var(--text-main)] shadow-[0_12px_22px_-18px_rgba(14,19,28,0.72)] transition hover:border-[var(--line-strong)]"
-              >
-                <span aria-hidden>←</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollWork(1)}
-                aria-label={copy.work.nextSlideAriaLabel}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-soft)] bg-[var(--surface-main)] text-[var(--text-main)] shadow-[0_12px_22px_-18px_rgba(14,19,28,0.72)] transition hover:border-[var(--line-strong)]"
-              >
-                <span aria-hidden>→</span>
-              </button>
-            </div>
-          </header>
-
-          <div className="relative">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-8 bg-gradient-to-r from-[var(--bg-main)] to-transparent lg:block" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-8 bg-gradient-to-l from-[var(--bg-main)] to-transparent lg:block" />
-
-            <div
-              ref={workScrollerRef}
-              onScroll={updateActiveWorkSlide}
-              className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 pr-4 lg:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {copy.work.items.map((work) => (
-                <div
-                  key={work.title}
-                  data-work-slide
-                  id={work.kind === "app" ? `work-${work.id}` : work.kind === "intake" ? "work-automation" : undefined}
-                  className="min-w-0 shrink-0 basis-[88%] snap-start sm:basis-[74%] lg:basis-[calc(50%-0.625rem)]"
-                >
-                  <WorkCard work={work} imageAltSuffix={copy.work.imageAltSuffix} />
-                </div>
-              ))}
-            </div>
-
-            <div className="work-dots flex items-center justify-center sm:hidden">
-              {copy.work.items.map((work, index) => (
-                <button
-                  key={`${work.title}-dot`}
-                  type="button"
-                  aria-label={`${index + 1}`}
-                  onClick={() => {
-                    const scroller = workScrollerRef.current;
-                    if (!scroller) return;
-                    const slideWidth = getWorkSlideWidth();
-                    scroller.scrollTo({ left: slideWidth * index, behavior: "smooth" });
-                  }}
-                  className="work-dot"
-                  aria-current={index === activeWorkSlide ? "true" : undefined}
-                ><span aria-hidden="true" /></button>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Portfolio key={`portfolio-${lang}`} locale={lang} copy={copy.work} />
 
         <Pricing key={lang} locale={lang} />
 
