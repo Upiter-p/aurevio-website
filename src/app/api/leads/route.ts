@@ -247,6 +247,7 @@ async function deliverEmailFallback(lead: ValidatedLead) {
 }
 
 export async function POST(request: NextRequest) {
+  if (process.env.VERCEL_ENV === "preview") return Response.json({ error: "Preview only", message: "Preview only — live submissions are disabled." }, { status: 503 });
   if (isRateLimited(request)) {
     return jsonError("Too many enquiries were sent. Please try again later or use WhatsApp.", "rate_limited", 429);
   }

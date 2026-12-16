@@ -14,6 +14,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { MobileNavigation } from "./mobile-navigation";
+import { DesktopNavigation } from "./desktop-navigation";
 import { QuickHelpWidget } from "@/components/home/quick-help-widget";
 import { LOCALES, getHomeTranslations, type HomeTranslations, type Locale } from "@/components/home/translations";
 import { Pricing } from "./pricing";
@@ -389,21 +390,8 @@ export function HomePage() {
         <header className="relative z-10 mx-auto flex w-full max-w-[1240px] items-center justify-between px-4 pb-3 pt-5 sm:px-6 sm:pb-4 sm:pt-6 lg:px-10">
           <BrandLogo />
 
-          <div className="hidden items-center gap-6 md:flex">
-            <nav className="flex items-center gap-6 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white/72">
-              <a href="#services" className="hover:text-white">
-                {copy.nav.services}
-              </a>
-              <a href="#work" className="hover:text-white">
-                {copy.nav.work}
-              </a>
-              <a href="#pricing" className="hover:text-white">
-                {copy.nav.pricing}
-              </a>
-              <a href="#contact" className="hover:text-white">
-                {copy.nav.contact}
-              </a>
-            </nav>
+          <div className="hidden items-center gap-3 xl:flex">
+            <DesktopNavigation locale={lang} />
             <LanguageSwitcher lang={lang} ariaLabel={copy.nav.languageSwitcherAriaLabel} onDark />
             <a
               href="#contact"

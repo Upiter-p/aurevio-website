@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { navigationItems } from "./navigation-items";
 import { useEffect, useRef } from "react";
 import { LOCALES, type HomeTranslations, type Locale } from "./translations";
 
@@ -12,7 +13,7 @@ export function MobileNavigation({ nav, locale, slug }: {
   const menu = useRef<HTMLDetailsElement>(null);
   const close = () => { if (menu.current) menu.current.open = false; };
   useEffect(() => {
-    const wide = matchMedia("(min-width: 768px)");
+    const wide = matchMedia("(min-width: 1280px)");
     const onResize = () => { if (wide.matches) close(); };
     const onOverlay = (event: Event) => {
       const detail = (event as CustomEvent).detail;
@@ -37,7 +38,7 @@ export function MobileNavigation({ nav, locale, slug }: {
   }, []);
   const home = slug ? `/?lang=${locale}` : "";
   const closeLabel = {ua:"Закрити меню",en:"Close menu",ru:"Закрыть меню"}[locale];
-  return <details ref={menu} className="studio-mobile-nav md:hidden" onToggle={event => {
+  return <details ref={menu} className="studio-mobile-nav xl:hidden" onToggle={event => {
     if (event.currentTarget.open)
       window.dispatchEvent(new CustomEvent("aureviopro:overlay-change", {detail:{source:"menu",open:true}}));
   }}>
@@ -48,8 +49,13 @@ export function MobileNavigation({ nav, locale, slug }: {
     <button type="button" tabIndex={-1} aria-label={closeLabel} className="studio-menu-dismiss" onClick={close} />
     <div id="studio-menu" className="studio-menu-panel">
       <div className="studio-menu-top"><span>{nav.menu}</span></div>
-      <nav aria-label={nav.menu}>{(["services","work","pricing","contact"] as const).map(key =>
-        <Link key={key} href={home+"#"+key} onClick={close}>{nav[key]}</Link>)}</nav>
+      <nav aria-label={nav.menu}>{navigationItems(locale, !!slug).map(item => item.children ?
+        <details key={item.label} className="av-preview-mobile-group">
+          <summary>{item.label}<span aria-hidden="true">⌄</span></summary>
+          {item.children.map(child => <Link key={child.href} href={child.href} onClick={close}>{child.label}</Link>)}
+        </details> : <Link key={item.href} href={item.href} onClick={close}>{item.label}</Link>)}
+        <Link href={home+"#contact"} onClick={close}>{nav.contact}</Link>
+      </nav>
       <div className="studio-menu-foot">
         <div className="studio-menu-langs" role="group" aria-label={nav.languageSwitcherAriaLabel}>{LOCALES.map(lang =>
           <Link key={lang} href={(slug ? "/services/"+slug : "/")+"?lang="+lang} aria-current={lang===locale?"page":undefined} onClick={close}>{lang.toUpperCase()}</Link>)}</div>

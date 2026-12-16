@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo } from "@/components/brand-logo";
 import { MobileNavigation } from "@/components/home/mobile-navigation";
+import { DesktopNavigation } from "@/components/home/desktop-navigation";
 import { HeroMotion } from "@/components/home/hero-motion";
 import { ScrollFlight, FlightSpace } from "@/components/home/scroll-flight";
 import "@/components/home/hero.css";
@@ -38,9 +39,6 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
   const heroSecondaryLabel = hero?.secondaryLabel ?? content.cta.secondaryLabel;
   const homeHref = `/?lang=${locale}`;
   const contactHref = `${homeHref}#contact`;
-  const serviceHref = `${homeHref}#services`;
-  const workHref = `${homeHref}#work`;
-  const pricingHref = `${homeHref}#pricing`;
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     `Hi AurevioPro, I would like to discuss ${page.title}.`
   )}`;
@@ -97,27 +95,14 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
               <BrandLogo />
             </Link>
 
-            <div className="hidden items-center gap-6 md:flex">
-              <nav className="flex items-center gap-6 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white/72">
-                <Link href={serviceHref} className="hover:text-white">
-                  {chrome.nav.services}
-                </Link>
-                <Link href={workHref} className="hover:text-white">
-                  {chrome.nav.work}
-                </Link>
-                <Link href={pricingHref} className="hover:text-white">
-                  {chrome.nav.pricing}
-                </Link>
-                <Link href={contactHref} className="hover:text-white">
-                  {chrome.nav.contact}
-                </Link>
-              </nav>
+            <div className="hidden items-center gap-3 xl:flex">
+              <DesktopNavigation locale={locale} inner />
               <LanguageSwitcher pageSlug={page.slug} locale={locale} ariaLabel={chrome.nav.languageSwitcherAriaLabel} />
               <Link
                 href={contactHref}
                 className="inline-flex min-h-10 items-center justify-center rounded-md bg-[linear-gradient(180deg,#72634f_0%,#514938_100%)] px-4 text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_16px_30px_-20px_rgba(28,47,74,0.92)]"
               >
-                {chrome.nav.bookCall}
+                {homeCopy.nav.bookCall}
               </Link>
             </div>
 

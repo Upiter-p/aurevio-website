@@ -16,6 +16,7 @@ const knowledge = JSON.stringify({
   portfolio: homeTranslations.en.work.items.map(({title, result}) => ({title, description: result})),
 });
 export async function POST(req: NextRequest) {
+  if (process.env.VERCEL_ENV === "preview") return Response.json({ error: "Preview only", message: "Preview only — live submissions are disabled." }, { status: 503 });
   const origin = req.headers.get("origin");
   const allowed = new Set(["https://aurevio.pro", "https://www.aurevio.pro"]);
   if (process.env.VERCEL_URL) allowed.add("https://" + process.env.VERCEL_URL);
