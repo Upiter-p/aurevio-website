@@ -9,10 +9,10 @@ import "./service-directions.css";
 
 type Direction = { id: string; category: Category; image: string; pages: number[]; offers: number[] };
 const directions: Direction[] = [
-  {id:"automation", category:"automation", image:"hero-ai-agents.png", pages:[3,4], offers:[0]},
-  {id:"web", category:"web", image:"hero-website-design.png", pages:[0,1], offers:[]},
-  {id:"marketing", category:"marketing", image:"hero-seo-landing-pages.png", pages:[2], offers:[0,1,2,3]},
-  {id:"software", category:"products", image:"hero-mobile-apps.png", pages:[5,6], offers:[1,2]},
+  {id:"automation", category:"automation", image:"direction-automation-premium.webp", pages:[3,4], offers:[0]},
+  {id:"web", category:"web", image:"direction-web-premium.webp", pages:[0,1], offers:[]},
+  {id:"marketing", category:"marketing", image:"direction-marketing-premium.webp", pages:[2], offers:[0,1,2,3]},
+  {id:"software", category:"products", image:"direction-software-premium.webp", pages:[5,6], offers:[1,2]},
 ];
 const pagePaths = ["website-design","lead-generation-websites","seo-landing-pages","ai-agents","business-automation","mobile-apps","qr-menu-restaurant-payments"];
 const content = {
@@ -77,20 +77,6 @@ export function ServiceDirections({locale,copy}:{locale:Locale;copy:HomeTranslat
   const text=content[locale];
   const hrefFor=(idx:number)=>"/services/"+pagePaths[idx]+(locale==="en"?"":"?lang="+locale);
   return <section id="services" className="service-directions" aria-labelledby="directions-heading">
-    {/* Same sRGB color matrix as the photograph() shader in hero-motion.tsx:
-        75% warm luminance (.28R + .59G + .13B), 25% original color.
-        Exposure is adjusted separately in CSS for the smaller cards. */}
-    <svg aria-hidden="true" width="0" height="0" style={{position:"absolute",pointerEvents:"none"}}>
-      <defs>
-        <filter id="direction-hero-grade" colorInterpolationFilters="sRGB">
-          <feColorMatrix type="matrix" values="
-            .481 .48675 .10725 0 0
-            .21315 .6991375 .0989625 0 0
-            .1848 .3894 .3358 0 0
-            0 0 0 1 0" />
-        </filter>
-      </defs>
-    </svg>
     <header className="directions-heading">
       <h2 id="directions-heading">{text.heading}</h2>
       <a href="#contact" className="directions-consult">{copy.solutions.cta} <Arrow /></a>
@@ -101,7 +87,7 @@ export function ServiceDirections({locale,copy}:{locale:Locale;copy:HomeTranslat
         const offers=offersFor(locale,item.category);
         return <article key={item.id} id={"solutions-"+item.id} className={"direction-card"+(featured?" direction-featured":"")} aria-labelledby={"direction-"+item.id}>
           <div className="direction-media">
-            <Image src={"/images/services/"+item.image} alt="" fill sizes={featured?"(min-width: 1000px) 480px, 100vw":"(min-width: 1000px) 380px, (min-width: 700px) 50vw, 100vw"} className="direction-image"/>
+            <Image src={"/images/services/"+item.image} alt="" fill sizes={featured?"(min-width: 1000px) 820px, (min-width: 691px) 720px, 100vw":"(min-width: 1000px) 380px, (min-width: 700px) 50vw, 100vw"} className="direction-image"/>
             <div className="direction-media-tint"/>
             <h3 id={"direction-"+item.id}>{text.title[index]}</h3>
           </div>
