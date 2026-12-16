@@ -77,6 +77,20 @@ export function ServiceDirections({locale,copy}:{locale:Locale;copy:HomeTranslat
   const text=content[locale];
   const hrefFor=(idx:number)=>"/services/"+pagePaths[idx]+(locale==="en"?"":"?lang="+locale);
   return <section id="services" className="service-directions" aria-labelledby="directions-heading">
+    {/* Same sRGB color matrix as the photograph() shader in hero-motion.tsx:
+        75% warm luminance (.28R + .59G + .13B), 25% original color.
+        Exposure is adjusted separately in CSS for the smaller cards. */}
+    <svg aria-hidden="true" width="0" height="0" style={{position:"absolute",pointerEvents:"none"}}>
+      <defs>
+        <filter id="direction-hero-grade" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="
+            .481 .48675 .10725 0 0
+            .21315 .6991375 .0989625 0 0
+            .1848 .3894 .3358 0 0
+            0 0 0 1 0" />
+        </filter>
+      </defs>
+    </svg>
     <header className="directions-heading">
       <h2 id="directions-heading">{text.heading}</h2>
       <a href="#contact" className="directions-consult">{copy.solutions.cta} <Arrow /></a>
