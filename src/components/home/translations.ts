@@ -230,9 +230,9 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
           id: "lifehelper",
           image: "/images/home/lifehelper-global.png",
           screens: [
-            { file: "lifehelper-home", label: "Home dashboard" },
-            { file: "lifehelper-templates", label: "Letter templates" },
-            { file: "lifehelper-translator", label: "Document translation" },
+            { file: "lifehelper-menu-210", label: "Home menu" },
+            { file: "lifehelper-english-210", label: "English AI Coach" },
+            { file: "lifehelper-move-210", label: "Relocation planner" },
           ],
           href: "https://linktr.ee/lifehelper.uk",
           result:
@@ -501,9 +501,9 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
           id: "lifehelper",
           image: "/images/home/lifehelper-global.png",
           screens: [
-            { file: "lifehelper-home", label: "Головний екран" },
-            { file: "lifehelper-templates", label: "Шаблони листів" },
-            { file: "lifehelper-translator", label: "Переклад документів" },
+            { file: "lifehelper-menu-210", label: "Головне меню" },
+            { file: "lifehelper-english-210", label: "Англійська з AI" },
+            { file: "lifehelper-move-210", label: "План переїзду" },
           ],
           href: "https://linktr.ee/lifehelper.uk",
           result:
@@ -772,9 +772,9 @@ export const homeTranslations: Record<Locale, HomeTranslations> = {
           id: "lifehelper",
           image: "/images/home/lifehelper-global.png",
           screens: [
-            { file: "lifehelper-home", label: "Главный экран" },
-            { file: "lifehelper-templates", label: "Шаблоны писем" },
-            { file: "lifehelper-translator", label: "Перевод документов" },
+            { file: "lifehelper-menu-210", label: "Главное меню" },
+            { file: "lifehelper-english-210", label: "Английский с AI" },
+            { file: "lifehelper-move-210", label: "План переезда" },
           ],
           href: "https://linktr.ee/lifehelper.uk",
           result:
