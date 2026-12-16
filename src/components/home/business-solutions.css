@@ -1,0 +1,17 @@
+.business-solutions {scroll-margin-top:24px;margin-block:32px 0;padding:clamp(20px,3.2vw,38px);border:1px solid #59554b;border-radius:20px;background:linear-gradient(145deg,#36342e,#282722 65%);color:#fbf9f6}
+.business-solutions-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.business-solutions-heading h2 {font-size:clamp(1.6rem,3vw,2.65rem);font-weight:600;letter-spacing:-.045em;line-height:1.1;color:#fbf9f6}
+.business-solutions-heading p {font-size:.92rem;line-height:1.55;color:#d9d1c5;max-width:44rem;margin-top:7px}
+.business-solutions-pricing {display:inline-flex;align-items:center;gap:.65rem;min-height:44px;color:#ead8b6;font-size:.83rem;font-weight:600;white-space:nowrap}
+.business-solutions-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.business-solutions-grid li {min-width:0;display:flex}
+.business-solutions-card {flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#393730;border:1px solid #665e50;border-radius:12px;padding:15px 16px;min-height:92px}
+.business-solutions-copy {display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.business-solutions-name {font-size:1rem;line-height:1.2;font-weight:650;color:#f7f0e5;overflow-wrap:anywhere}
+.business-solutions-description {font-size:.83rem;line-height:1.4;color:#d6cdc0}
+.business-solutions-arrow-box {flex:0 0 34px;width:34px;height:34px;border:1px solid #83745a;border-radius:50%;display:grid;place-items:center;color:#e8d6b5}
+.business-solutions-arrow {display:inline-block;width:10px;height:10px;flex-shrink:0;color:inherit;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;background:linear-gradient(-45deg,transparent 43%,currentColor 47% 53%,transparent 57%)}
+.business-solutions-card:hover {background:#454138;border-color:#b6a17b}
+.business-solutions-card:focus-visible,.business-solutions-pricing:focus-visible {outline:2px solid #e4d7c0;outline-offset:3px}
+@media(max-width:1000px){.business-solutions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){.business-solutions{padding:18px 14px;margin-top:24px;border-radius:16px}.business-solutions-heading{display:block;margin-bottom:12px}.business-solutions-heading p{font-size:.88rem}.business-solutions-pricing{min-height:40px;white-space:normal}.business-solutions-grid{grid-template-columns:1fr;gap:7px}.business-solutions-card{padding:11px 12px;min-height:82px}.business-solutions-name{font-size:.96rem}.business-solutions-description{font-size:.79rem}}

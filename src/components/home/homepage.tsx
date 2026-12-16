@@ -18,6 +18,7 @@ import { QuickHelpWidget } from "@/components/home/quick-help-widget";
 import { LOCALES, getHomeTranslations, type HomeTranslations, type Locale } from "@/components/home/translations";
 import { Pricing } from "./pricing";
 import { ServiceDirections } from "./service-directions";
+import { BusinessSolutions } from "./business-solutions";
 import { submitLead } from "@/lib/lead-submit";
 
 type WorkItem = HomeTranslations["work"]["items"][number];
@@ -412,6 +413,8 @@ export function HomePage() {
 
       <main className="mx-auto w-full max-w-[1240px] px-4 pb-14 pt-4 sm:px-6 sm:pb-16 sm:pt-6 lg:px-10">
         <ServiceDirections locale={lang} copy={copy} />
+
+        <BusinessSolutions locale={lang} />
 
         <BuildShowcase lang={lang} />
 
