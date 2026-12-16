@@ -71,7 +71,7 @@ const content = {
 function choosePricing(category: Category) {
   window.dispatchEvent(new CustomEvent("aurevio:select-pricing", {detail:category}));
 }
-function Arrow() {return <span className="direction-arrow" aria-hidden="true">↗</span>;}
+function Arrow() {return <span className="direction-arrow" aria-hidden="true" />;}
 
 export function ServiceDirections({locale,copy}:{locale:Locale;copy:HomeTranslations}) {
   const text=content[locale];
