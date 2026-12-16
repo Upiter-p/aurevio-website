@@ -10,7 +10,6 @@ import { BrandLogo } from "@/components/brand-logo";
 import { BuildShowcase } from "./build-showcase";
 import { Founders } from "./founders";
 import "./motion.css";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { MobileNavigation } from "./mobile-navigation";
@@ -18,18 +17,11 @@ import { DesktopNavigation } from "./desktop-navigation";
 import { QuickHelpWidget } from "@/components/home/quick-help-widget";
 import { LOCALES, getHomeTranslations, type HomeTranslations, type Locale } from "@/components/home/translations";
 import { Pricing } from "./pricing";
+import { ServiceDirections } from "./service-directions";
 import { submitLead } from "@/lib/lead-submit";
 
 type WorkItem = HomeTranslations["work"]["items"][number];
-const solutionLinksByIndex = [
-  "/services/website-design",
-  "/services/lead-generation-websites",
-  "/services/seo-landing-pages",
-  "/services/ai-agents",
-  "/services/business-automation",
-  "/services/mobile-apps",
-  "/services/qr-menu-restaurant-payments",
-];
+
 const contactFormOptions: Record<Locale, string[]> = {
   en: ["Website / landing page", "SEO / local visibility", "AI agent / automation", "Business automation", "Not sure yet"],
   ua: ["Сайт / лендінг", "SEO / локальна видимість", "AI-агент / автоматизація", "Автоматизація бізнесу", "Поки не впевнений"],
@@ -77,13 +69,7 @@ const contactFormCopy = {
   },
 };
 
-function localizeHref(href: string, lang: Locale) {
-  if (lang === "en") return href;
 
-  const [path, hash = ""] = href.split("#");
-  const separator = path.includes("?") ? "&" : "?";
-  return `${path}${separator}lang=${lang}${hash ? `#${hash}` : ""}`;
-}
 
 type LanguageSwitcherProps = {
   lang: Locale;
@@ -425,50 +411,7 @@ export function HomePage() {
       </div>
 
       <main className="mx-auto w-full max-w-[1240px] px-4 pb-14 pt-4 sm:px-6 sm:pb-16 sm:pt-6 lg:px-10">
-        <section id="services" className="space-y-6">
-          <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-2">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                {copy.solutions.eyebrow}
-              </p>
-              <h2 className="text-[1.8rem] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--text-main)] sm:text-[2.3rem]">
-                {copy.solutions.title}
-              </h2>
-            </div>
-            <a href="#contact" className="text-sm font-semibold text-[var(--accent)]">
-              {copy.solutions.cta} <span aria-hidden>→</span>
-            </a>
-          </header>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {copy.solutions.items.map((item, index) => {
-              const href = localizeHref(solutionLinksByIndex[index] ?? "/#contact", lang);
-
-              return (
-                <Link
-                  key={item.title}
-                  data-service-card
-                  href={href}
-                  className={`group block rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-main)] p-5 shadow-[0_18px_40px_-35px_rgba(14,19,28,0.7)] transition hover:-translate-y-0.5 hover:border-[var(--line-strong)] ${
-                    copy.solutions.items.length % 3 === 1 && index === copy.solutions.items.length - 1
-                      ? "lg:col-start-2"
-                      : ""
-                  }`}
-                >
-                  <article>
-                    <h3 className="text-[1.12rem] font-semibold tracking-[-0.012em] text-[var(--text-main)]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-[0.94rem] leading-7 text-[var(--text-muted)]">{item.summary}</p>
-                    <span className="mt-4 inline-flex text-sm font-semibold text-[var(--accent)] group-hover:underline">
-                      {copy.solutions.cardCta} <span aria-hidden>→</span>
-                    </span>
-                  </article>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+        <ServiceDirections locale={lang} copy={copy} />
 
         <BuildShowcase lang={lang} />
 

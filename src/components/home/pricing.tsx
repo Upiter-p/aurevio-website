@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ServiceAssistantButton } from "@/components/services/service-assistant-button";
 import { categories, offersFor, pricingLabels, type Category, type Offer } from "./pricing-catalog";
@@ -17,6 +17,14 @@ export function Pricing({ locale }: { locale: Locale }) {
     flushSync(() => setSelected(offer));
     dialog.current?.showModal();
   }
+  useEffect(() => {
+    function selectGroup(event: Event) {
+      const group = (event as CustomEvent<Category>).detail;
+      if (categories.includes(group)) setCategory(group);
+    }
+    window.addEventListener("aurevio:select-pricing", selectGroup);
+    return () => window.removeEventListener("aurevio:select-pricing", selectGroup);
+  }, []);
   const groupName = labels.groups[categories.indexOf(category)];
   return (
     <section id="pricing" className="price-section mt-12" aria-labelledby="price-title">
