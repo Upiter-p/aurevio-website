@@ -79,9 +79,9 @@
 .studio-ctas a:first-child { background: #ebe1cf; color: #282921; border-color: #ebe1cf; }
 .studio-ctas a:hover { filter: brightness(1.14); }
 .studio-ctas a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-.studio-actions .hero-socials { display: flex; gap: 1.35rem; padding: 0; margin-top: 10px; border-top: 1px solid #ffffff36; }
-.studio-actions .hero-social-link { min-height: 44px; }
-.studio-actions .hero-social-link svg { width: 20px; height: 20px; }
+.studio-actions .hero-socials { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; gap: 8px; width: 100%; padding: 0; margin-top: 10px; border-top: 1px solid #ffffff36; }
+.studio-actions .hero-social-link { display: flex; justify-content: center; align-items: center; min-width: 0; min-height: 48px; gap: 9px; white-space: nowrap; }
+.studio-actions .hero-social-link svg { width: 22px; height: 22px; flex-shrink: 0; }
 .studio-stats {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0;
   padding: 19px max(18px,calc((100% - 1160px) / 2)); border-block: 1px solid #ffffff26;
@@ -99,8 +99,9 @@
   .studio-intro h1 { font-size: clamp(2.45rem,10.5vw,4.6rem); max-width: 17ch; }
   .studio-ctas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; width: clamp(min(100%, 19rem), 88%, 22rem); margin-inline: auto; }
   .studio-ctas a { min-width: 0; min-height: 44px; padding: 6px 8px; font-size: .85rem; }
-  .studio-actions .hero-socials { justify-content: space-around; gap: 0; }
-  .studio-actions .hero-social-link { flex: 1; }
+  .studio-actions .hero-socials { gap: 2px; }
+  .studio-actions .hero-social-link { min-height: 48px; gap: 0; }
+  .studio-actions .hero-social-link svg { width: 24px; height: 24px; }
   .studio-stats { padding: 10px 8px; }
   .studio-stats dd { font-size: 1.5rem; }
   .studio-stats > div { gap: 3px; }
