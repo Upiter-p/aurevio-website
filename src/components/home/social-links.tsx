@@ -1,4 +1,4 @@
-const socials = [
+export const socials = [
  {name:"Facebook",url:"https://www.facebook.com/1401167439754761",path:"M14 21v-8h3l.5-4H14V7c0-1 .3-2 2-2h2V1.5A24 24 0 0 0 15 1c-3 0-5 2-5 5v3H7v4h3v8z"},
  {name:"Instagram",url:"https://www.instagram.com/aureviopro/",path:"M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"},
  {name:"TikTok",url:"https://www.tiktok.com/@aureviopro",path:"M15 2h3c.3 2.5 1.8 4 4 4.5v3a9 9 0 0 1-4-1.5v8a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"},

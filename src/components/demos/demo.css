@@ -51,3 +51,7 @@
 .demo-faq summary{cursor:pointer;color:#f4efe3;font-weight:600;padding:3px 0}
 .demo-faq details p{padding:12px 0 5px;max-width:850px}
 @media(max-width:740px){.demo-about{margin-top:44px}.demo-about-grid{grid-template-columns:1fr}.demo-primary.demo-live-button,.demo-simulation-button{width:100%;justify-content:center}}
+
+.demo-fallback-notice{margin:0 0 20px;padding:12px 15px;border:1px solid #a58f64;border-radius:10px;color:#f1dfbe;background:#272922;line-height:1.5}
+.demo-result-cta{margin-top:18px;justify-content:center}
+@media(max-width:740px){.demo-result-cta{width:100%}}

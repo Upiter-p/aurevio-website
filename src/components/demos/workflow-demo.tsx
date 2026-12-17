@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { localePath } from "@/lib/seo";
 import type { SiteLocale } from "@/lib/seo";
 import type { DemoOutput } from "@/lib/demo-agent";
 import { demoCopy } from "./copy";
@@ -31,22 +33,30 @@ export function WorkflowDemo({ locale, liveEnabled = false }: { locale: SiteLoca
     const controller = new AbortController();
     pending.current=controller; setBusy(true); setNotice(""); setResult(null);
     scrollToResult();
+    // The server also has a bounded timeout; never leave the demo spinner stuck.
+    const timeout = setTimeout(() => controller.abort(), 32000);
+    function fallback(message: string) {
+      if (pending.current !== controller) return;
+      setNotice(message);
+      setResult({scenario});
+    }
     try {
       const res=await fetch("/api/demo-agent",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({locale,industry,scenario}),signal:controller.signal,
       });
       if (!res.ok) {
-        if (pending.current===controller) setNotice(res.status===429?live.limit:live.failed);
+        fallback(res.status===429?live.limit:live.failed);
         return;
       }
       const data=await res.json() as {result?:DemoOutput};
       if (pending.current!==controller) return;
-      if (typeof data.result?.reply!=="string" || typeof data.result.nextStep!=="string") { setNotice(live.failed); return; }
+      if (typeof data.result?.reply!=="string" || typeof data.result.nextStep!=="string") { fallback(live.failed); return; }
       setResult({scenario,generated:data.result});
     } catch {
-      if (!controller.signal.aborted && pending.current===controller) setNotice(live.failed);
+      fallback(live.failed);
     } finally {
+      clearTimeout(timeout);
       if (pending.current===controller) { pending.current=null; setBusy(false); }
     }
   }
@@ -79,11 +89,13 @@ export function WorkflowDemo({ locale, liveEnabled = false }: { locale: SiteLoca
       </section>
       <section ref={resultPanel} className="demo-panel demo-result" aria-live="polite" aria-atomic="true" aria-busy={busy}>
         <h2>{t.output}</h2>
-        {busy ? <p className="demo-loading" role="status">{live.working}</p> : notice ? <p className="demo-empty" role="status">{notice}</p> : result === null ? <p className="demo-empty">{t.initial}</p> : <>
+        {notice && <p className="demo-fallback-notice" role="status">{notice}</p>}
+        {busy ? <p className="demo-loading" role="status">{live.working}</p> : result === null ? <p className="demo-empty">{t.initial}</p> : <>
           <ol>
             {items.map((value,i) => <li key={t.stages[i]}><span className="demo-check" aria-hidden="true">✓</span><div><h3>{t.stages[i]}</h3><p>{value}</p></div></li>)}
           </ol>
           <p className="demo-complete">{result.generated?live.generated:t.noAction}</p>
+          <Link className="demo-primary demo-result-cta" href={localePath("/",locale)+"#contact"}>{t.contact}</Link>
         </>}
       </section>
     </div>

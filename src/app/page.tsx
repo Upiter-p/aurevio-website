@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getHomeTranslations } from "@/components/home/translations";
 import { HomePage } from "@/components/home/homepage";
 import { seoAlternates, localePath, socialLocale } from "@/lib/seo";
+import { socials } from "@/components/home/social-links";
+import { DocumentLanguage } from "@/components/document-language";
 
 const siteUrl = "https://aurevio.pro";
 const pageTitle = "Lead-Generation Websites, AI Agents & SEO Pages for Small Businesses";
@@ -17,12 +19,14 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["Organization", "ProfessionalService"],
+      "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
       name: "AurevioPro",
       url: siteUrl,
       email: "aureviodig@gmail.com",
-      telephone: "+447388772715",
+      logo: { "@type": "ImageObject", url: siteUrl + "/images/home/aureviopro-gold.webp" },
+      sameAs: socials.map(s => s.url),
+      contactPoint: { "@type":"ContactPoint", contactType:"sales", email:"aureviodig@gmail.com", url:"https://wa.me/447388772715", availableLanguage:["English","Ukrainian","Russian"] },
       description:
         "AurevioPro builds lead-generation websites, SEO landing pages, AI agents, WhatsApp lead capture flows, and business automation systems for small and local businesses.",
       areaServed: ["United Kingdom", "Europe", "United States", "Canada"],
@@ -88,14 +92,16 @@ export async function generateMetadata(request: HomeRequest): Promise<Metadata> 
 export default async function Page(request: HomeRequest) {
   const { locale } = await getPageLocale(request);
   const language = locale === "ua" ? "uk" : locale;
+  const pageMetadata = await generateMetadata(request);
   const schema = {
     ...structuredData,
-    "@graph": structuredData["@graph"].map(node =>
-      node["@type"] === "WebSite" ? { ...node, inLanguage: language } : node
-    ),
+    "@graph": [...structuredData["@graph"].map(node =>
+      node["@type"] === "WebSite" ? { ...node, inLanguage: ["en","uk","ru"] } : node
+    ), { "@type":"WebPage", "@id":new URL(localePath("/",locale),siteUrl).href+"#page", url:new URL(localePath("/",locale),siteUrl).href, name:pageMetadata.title, description:pageMetadata.description, inLanguage:language, isPartOf:{"@id":siteUrl+"/#website"}, about:{"@id":siteUrl+"/#organization"} }],
   };
   return (
     <div lang={language}>
+      <DocumentLanguage locale={locale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}

@@ -3,8 +3,8 @@ export const liveDemoCopy = {
     mode:"Sales workflow demo", run:"Generate AI reply", working:"Generating AI reply…", simulation:"Run simulation", 
     explanation:"Live AI writes a reply and suggests the next step. Routing remains rule-based. Only the fictional enquiry is sent to the model; no customer contacts, calls, messages or CRM updates are made. A daily pseudonymous identifier limits abuse; old identifiers are pruned during subsequent quota reservations.",
     generated:"AI-generated reply and suggested next step. No external action was taken.",
-    limit:"The live-demo limit has been reached. You can still run the simulation.",
-    failed:"Live AI is temporarily unavailable. Please try the simulation.",
+    limit:"The live-demo limit has been reached. A rule-based simulation is shown below instead.",
+    failed:"Live AI is temporarily unavailable. A rule-based simulation is shown below instead.",
     aboutTitle:"What can an AI sales agent do for your business?",
     aboutIntro:"An AI sales assistant can clarify a customer’s requirements, answer from approved business knowledge and prepare a useful enquiry brief. Automation can route that enquiry to the appropriate team, while people retain control over prices, quotes and commitments.",
     cards:[
@@ -24,8 +24,8 @@ export const liveDemoCopy = {
     mode:"Демо процесу продажів", run:"Згенерувати AI-відповідь", working:"Генеруємо AI-відповідь…", simulation:"Запустити симуляцію",
     explanation:"AI створює відповідь і пропонує наступний крок. Маршрутизація працює за правилами. Моделі надсилається лише вигадана заявка; контакти клієнтів, дзвінки, повідомлення та записи CRM не обробляються. Для запобігання зловживанням використовується щоденний псевдонімізований ідентифікатор; застарілі ідентифікатори видаляються під час наступних перевірок лімітів.",
     generated:"AI згенерував відповідь і запропонував наступний крок. Жодних зовнішніх дій не виконано.",
-    limit:"Ліміт живого демо вичерпано. Ви все ще можете запустити симуляцію.",
-    failed:"Живий AI тимчасово недоступний. Спробуйте симуляцію.",
+    limit:"Ліміт живого демо вичерпано. Нижче показано симуляцію на основі бізнес-правил.",
+    failed:"Живий AI тимчасово недоступний. Нижче показано симуляцію на основі бізнес-правил.",
     aboutTitle:"Що AI-агент із продажів може зробити для вашого бізнесу?",
     aboutIntro:"AI-помічник із продажів може уточнити потреби клієнта, відповісти на основі підтвердженої інформації та підготувати корисний опис заявки. Автоматизація може спрямувати заявку відповідальній команді, а рішення щодо цін, пропозицій і зобов’язань залишаються за людьми.",
     cards:[
@@ -45,8 +45,8 @@ export const liveDemoCopy = {
     mode:"Демо процесса продаж", run:"Сгенерировать AI-ответ", working:"Генерируем AI-ответ…", simulation:"Запустить симуляцию",
     explanation:"AI создаёт ответ и предлагает следующий шаг. Маршрутизация работает по правилам. Модель получает только вымышленную заявку; контакты клиентов, звонки, сообщения и записи CRM не обрабатываются. Для предотвращения злоупотреблений используется ежедневный псевдонимизированный идентификатор; устаревшие идентификаторы удаляются при следующих проверках лимитов.",
     generated:"AI сгенерировал ответ и предложил следующий шаг. Внешних действий не выполнено.",
-    limit:"Лимит живого демо исчерпан. Вы всё ещё можете запустить симуляцию.",
-    failed:"Живой AI временно недоступен. Попробуйте симуляцию.",
+    limit:"Лимит живого демо исчерпан. Ниже показана симуляция на основе бизнес-правил.",
+    failed:"Живой AI временно недоступен. Ниже показана симуляция на основе бизнес-правил.",
     aboutTitle:"Что AI-агент по продажам может сделать для вашего бизнеса?",
     aboutIntro:"AI-помощник по продажам уточняет требования клиента, отвечает на основе проверенной информации и готовит полезное описание заявки. Автоматизация может направить заявку ответственной команде, а решения о ценах, предложениях и обязательствах остаются за людьми.",
     cards:[

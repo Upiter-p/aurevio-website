@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { localePath, languageCode } from "@/lib/seo";
+import { DocumentLanguage } from "@/components/document-language";
 import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo } from "@/components/brand-logo";
@@ -48,6 +49,11 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      { "@type":"WebPage", "@id":pageUrl+"#page", url:pageUrl, name:heroTitle, description:heroIntro, inLanguage:languageCode(locale), isPartOf:{"@id":siteUrl+"/#website"}, mainEntity:{"@id":pageUrl+"#service"}, breadcrumb:{"@id":pageUrl+"#breadcrumbs"} },
+      { "@type":"BreadcrumbList", "@id":pageUrl+"#breadcrumbs", itemListElement:[
+        {"@type":"ListItem",position:1,name:({en:"Home",ua:"Головна",ru:"Главная"})[locale],item:siteUrl+homeHref},
+        {"@type":"ListItem",position:2,name:heroTitle,item:pageUrl},
+      ] },
       {
         "@type": "Service",
         "@id": `${pageUrl}#service`,
@@ -81,6 +87,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
 
   return (
     <main lang={locale === "ua" ? "uk" : locale} className="service-page bg-[var(--bg-main)]">
+      <DocumentLanguage locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
 
       <ScrollFlight>

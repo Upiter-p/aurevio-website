@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { DocumentLanguage } from "@/components/document-language";
 import { DesktopNavigation } from "@/components/home/desktop-navigation";
 import { MobileNavigation } from "@/components/home/mobile-navigation";
 import { getHomeTranslations } from "@/components/home/translations";
@@ -33,7 +34,9 @@ export default async function DemoPage(request: Request) {
   const live = liveDemoCopy[locale];
   const canonical = new URL(localePath("/demos",locale),"https://aurevio.pro").href;
   const data = {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":canonical+"#page",url:canonical,name:t.title,description:t.intro,inLanguage:languageCode(locale),isPartOf:{"@id":"https://aurevio.pro/#website"}},{"@type":"BreadcrumbList","@id":canonical+"#breadcrumbs",itemListElement:[{"@type":"ListItem",position:1,name:t.home,item:new URL(localePath("/",locale),"https://aurevio.pro").href},{"@type":"ListItem",position:2,name:t.title,item:canonical}] }]};
+  const contact = getHomeTranslations(locale).copy.contact;
   return <main lang={languageCode(locale)} className="demo-page">
+    <DocumentLanguage locale={locale} />
     <div className="demo-shell">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}}/>
       <header className="demo-header">
@@ -60,6 +63,8 @@ export default async function DemoPage(request: Request) {
         <Link href={localePath("/",locale)}>{t.home}</Link>
         <Link href={localePath("/services/ai-agents",locale)}>{t.ai}</Link>
         <Link className="demo-primary" href={localePath("/",locale)+"#contact"}>{t.contact}</Link>
+        <a href={`https://wa.me/${contact.whatsappNumber}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href={`mailto:${contact.email}`}>Email</a>
       </div>
     </div>
   </main>;

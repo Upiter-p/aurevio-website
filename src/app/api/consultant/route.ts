@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHash } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
+import { isIP } from "node:net";
 import { categories, offersFor } from "@/components/home/pricing-catalog";
 import { homeTranslations } from "@/components/home/translations";
 import { servicePages } from "@/components/services/service-pages";
@@ -8,12 +9,13 @@ import { businessSolutionsCopy } from "@/components/home/business-solutions-copy
 export const runtime = "nodejs";
 export const maxDuration = 40;
 const buckets = new Map<string, { count: number; until: number }>();
+const instanceSalt = randomBytes(32);
 const reply = (data: object, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const knowledge = JSON.stringify({
   agency: "AurevioPro, founded by Yuriy and Roman Prodeus",
   contact: homeTranslations.en.contact,
   businessSolutions: businessSolutionsCopy.en.items.map(([title, description]) => ({title, description})),
-  demoCentre: "The demo centre can illustrate a fictional enquiry, suggested response, routing and next step with predefined business rules. It does not use a live model or send calls, emails, leads or CRM records.",
+  demoCentre: "The demo centre illustrates fictional enquiries, responses, routing and next steps using business rules. An optional live reply mode may be available, subject to configuration and quota. Neither mode sends calls, emails, leads or CRM records.",
   services: servicePages.map(s => ({ title: s.title, description: s.description, delivers: s.delivers, faqs: s.faqs })),
   packages: categories.flatMap(category => offersFor("en", category).map(offer => ({ category, ...offer }))),
   portfolio: homeTranslations.en.work.items.map(({title, result}) => ({title, description: result})),
@@ -24,11 +26,13 @@ export async function POST(req: NextRequest) {
   const allowed = new Set(["https://aurevio.pro", "https://www.aurevio.pro"]);
   if (process.env.VERCEL_URL) allowed.add("https://" + process.env.VERCEL_URL);
   if (process.env.NODE_ENV !== "production") allowed.add(req.nextUrl.origin);
-  if (!origin || !allowed.has(origin)) return reply({ error: "invalid_origin" }, 403);
-  if (!req.headers.get("content-type")?.includes("application/json")) return reply({ error: "invalid_type" }, 415);
+  if (!origin || !allowed.has(origin) || req.headers.get("sec-fetch-site") === "cross-site") return reply({ error: "invalid_origin" }, 403);
+  if (req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return reply({ error: "invalid_type" }, 415);
   if (Number(req.headers.get("content-length") || 0) > 32000) return reply({ error: "too_large" }, 413);
-  // In-instance guard complements platform limits; raw IPs are never retained.
-  const key = createHash("sha256").update(req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown").digest("hex");
+  // Best-effort in-instance guard; Vercel overwrites X-Forwarded-For at ingress.
+  // Salted HMAC prevents offline guessing of visitor identifiers. No persistent DB dependency.
+  const incoming = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "";
+  const key = createHmac("sha256",instanceSalt).update(isIP(incoming) ? incoming : "unknown").digest("hex");
   const now = Date.now();
   for (const [k,v] of buckets) if (v.until < now) buckets.delete(k);
   const bucket = buckets.get(key) || { count: 0, until: now + 600000 };
@@ -59,14 +63,14 @@ export async function POST(req: NextRequest) {
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(30000), cache: "no-store", redirect: "error",
       body: JSON.stringify({
         model: "gpt-6-luna", reasoning_effort: "low", max_completion_tokens: 2000, store: false,
         messages: [{ role: "system", content: `You are AurevioPro's AI sales consultant, clearly an AI, not a human. Default language hint: ${language}. Explicit language requests and the actual language of the latest visitor message take precedence over this hint.
 Provide a useful professional discovery consultation for websites, landing pages, apps, AI assistants, automation, SEO and paid marketing.
 Answer the actual question first, then ask ONE focused question. Usually 60–130 words, plain text, short paragraphs or bullets, no markdown headings or links.
 Learn their business, customers/country, current website/process, bottleneck, desired outcome, budget and timing naturally, without interrogation or repeating known answers.
-Recommend the smallest suitable solution, explain why and a concrete next step. No irrelevant upselling. Handle objections honestly, offer phased scope. Distinguish an AI receptionist, AI sales agent, and connected automation by their actual business roles. For voice calls, CRM connections and automations, explain dependencies and scope as proposed capabilities, not already connected systems. The demo centre is a rule-based simulation only, not a live voice or AI call. Use relevant portfolio examples without inventing metrics.
+Recommend the smallest suitable solution, explain why and a concrete next step. No irrelevant upselling. Handle objections honestly, offer phased scope. Distinguish an AI receptionist, AI sales agent, and connected automation by their actual business roles. For voice calls, CRM connections and automations, explain dependencies and scope as proposed capabilities, not already connected systems. The demo centre has a rule-based simulation and may offer a live model-generated text reply when available. It never places real calls or sends real contacts. Use relevant portfolio examples without inventing metrics.
 Only verified knowledge below establishes agency facts. Quote published prices exactly including starting/range and recurring qualifiers. Final scope, VAT, timelines, availability, discounts and contracts require team confirmation. Never promise rankings, leads, revenue or guaranteed results. Never invent certifications or partnerships.
 You cannot inspect websites, browse, send messages, book calls, change systems or access customer records. Given a URL, ask for a description; never claim an audit.
 When visitor is ready, summarize a proposed brief and invite them to use the visible "Request proposal" button (localized) to review it and give contact consent, or WhatsApp. Never claim a lead was sent or appointment confirmed.
