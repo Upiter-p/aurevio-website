@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     description: defaultDescription,
     images: ["/twitter-image"],
   },
-  robots: {
+  robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : {
     index: true,
     follow: true,
     googleBot: {

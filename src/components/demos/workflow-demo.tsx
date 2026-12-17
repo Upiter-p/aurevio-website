@@ -1,47 +1,89 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SiteLocale } from "@/lib/seo";
+import type { DemoOutput } from "@/lib/demo-agent";
 import { demoCopy } from "./copy";
+import { liveDemoCopy } from "./live-copy";
 
-export function WorkflowDemo({ locale }: { locale: SiteLocale }) {
-  const t = demoCopy[locale];
+type Result = { scenario: number; generated?: DemoOutput };
+export function WorkflowDemo({ locale, liveEnabled = false }: { locale: SiteLocale; liveEnabled?: boolean }) {
+  const t = demoCopy[locale], live = liveDemoCopy[locale];
   const [industry, setIndustry] = useState(0);
   const [scenario, setScenario] = useState(0);
-  const [result, setResult] = useState<number | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
   const resultPanel = useRef<HTMLElement>(null);
-  function run() {
-    setResult(scenario);
-    if (window.matchMedia("(max-width: 740px)").matches) resultPanel.current?.scrollIntoView({block: "start", behavior: "instant"});
+  const pending = useRef<AbortController | null>(null);
+  useEffect(()=>()=>pending.current?.abort(),[]);
+  function scrollToResult() {
+    if (window.matchMedia("(max-width: 740px)").matches) resultPanel.current?.scrollIntoView({block:"start",behavior:"instant"});
   }
-  function reset() { setIndustry(0); setScenario(0); setResult(null); }
-  const items = result === null ? [] : [t.intents[result], t.responses[result], t.routing[result], t.next[result]];
+  function clear() {
+    pending.current?.abort(); pending.current=null; setBusy(false); setNotice(""); setResult(null);
+  }
+  function run() {
+    clear(); setResult({scenario}); scrollToResult();
+  }
+  async function runLive() {
+    if (!liveEnabled || pending.current) return;
+    const controller = new AbortController();
+    pending.current=controller; setBusy(true); setNotice(""); setResult(null);
+    scrollToResult();
+    try {
+      const res=await fetch("/api/demo-agent",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({locale,industry,scenario}),signal:controller.signal,
+      });
+      if (!res.ok) {
+        if (pending.current===controller) setNotice(res.status===429?live.limit:live.failed);
+        return;
+      }
+      const data=await res.json() as {result?:DemoOutput};
+      if (pending.current!==controller) return;
+      if (typeof data.result?.reply!=="string" || typeof data.result.nextStep!=="string") { setNotice(live.failed); return; }
+      setResult({scenario,generated:data.result});
+    } catch {
+      if (!controller.signal.aborted && pending.current===controller) setNotice(live.failed);
+    } finally {
+      if (pending.current===controller) { pending.current=null; setBusy(false); }
+    }
+  }
+  function reset() { clear(); setIndustry(0); setScenario(0); }
+  const items = result === null ? [] : [
+    t.intents[result.scenario],
+    result.generated?.reply ?? t.responses[result.scenario],
+    t.routing[result.scenario],
+    result.generated?.nextStep ?? t.next[result.scenario],
+  ];
   return (
     <div className="demo-workbench">
-      <section className="demo-panel" aria-label={t.mode}>
-        <h2>{t.mode}</h2>
+      <section className="demo-panel" aria-label={liveEnabled?live.mode:t.mode}>
+        <h2>{liveEnabled?live.mode:t.mode}</h2>
         <label htmlFor="demo-business">{t.business}</label>
-        <select id="demo-business" value={industry} onChange={e => {setIndustry(Number(e.target.value)); setResult(null);}}>
+        <select id="demo-business" value={industry} onChange={e => {clear();setIndustry(Number(e.target.value));}}>
           {t.industries.map((name,i) => <option key={name} value={i}>{name}</option>)}
         </select>
         <label htmlFor="demo-scenario">{t.scenario}</label>
-        <select id="demo-scenario" value={scenario} onChange={e => {setScenario(Number(e.target.value)); setResult(null);}}>
+        <select id="demo-scenario" value={scenario} onChange={e => {clear();setScenario(Number(e.target.value));}}>
           {t.scenarios.map((name,i) => <option key={name} value={i}>{name}</option>)}
         </select>
         <div className="demo-message"><span>{t.input}</span><p>{t.examples[industry][scenario]}</p></div>
         <div className="demo-actions">
-          <button className="demo-primary" type="button" onClick={run}>{t.run} <span aria-hidden="true">→</span></button>
+          {liveEnabled && <button className="demo-primary demo-live-button" type="button" disabled={busy} onClick={runLive}>{busy?live.working:live.run} <span aria-hidden="true">→</span></button>}
+          <button className={liveEnabled?"demo-simulation-button":"demo-primary"} type="button" onClick={run}>{liveEnabled?live.simulation:t.run} {!liveEnabled&&<span aria-hidden="true">→</span>}</button>
           <button className="demo-reset" type="button" onClick={reset}>{t.reset}</button>
         </div>
-        <p className="demo-disclaimer">{t.disclaimer}</p>
+        <p className="demo-disclaimer">{liveEnabled?live.explanation:t.disclaimer}</p>
       </section>
-      <section ref={resultPanel} className="demo-panel demo-result" aria-live="polite" aria-atomic="true">
+      <section ref={resultPanel} className="demo-panel demo-result" aria-live="polite" aria-atomic="true" aria-busy={busy}>
         <h2>{t.output}</h2>
-        {result === null ? <p className="demo-empty">{t.initial}</p> : <>
+        {busy ? <p className="demo-loading" role="status">{live.working}</p> : notice ? <p className="demo-empty" role="status">{notice}</p> : result === null ? <p className="demo-empty">{t.initial}</p> : <>
           <ol>
             {items.map((value,i) => <li key={t.stages[i]}><span className="demo-check" aria-hidden="true">✓</span><div><h3>{t.stages[i]}</h3><p>{value}</p></div></li>)}
           </ol>
-          <p className="demo-complete">{t.noAction}</p>
+          <p className="demo-complete">{result.generated?live.generated:t.noAction}</p>
         </>}
       </section>
     </div>

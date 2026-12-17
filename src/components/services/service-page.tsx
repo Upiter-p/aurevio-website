@@ -11,6 +11,7 @@ import "@/components/home/hero.css";
 import { getHomeTranslations } from "@/components/home/translations";
 import { QuickHelpWidget } from "@/components/home/quick-help-widget";
 import { ServiceAssistantButton } from "@/components/services/service-assistant-button";
+import { DemoTeaser } from "@/components/demos/demo-teaser";
 import {
   contactEmail,
   getLocalizedServiceContent,
@@ -203,6 +204,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
           </div>
         </section>
 
+        {["ai-agents","business-automation"].includes(page.slug) && <DemoTeaser locale={locale}/>}
         <section className="mt-12 rounded-[1.8rem] border border-[var(--line-soft)] bg-[var(--surface-main)] px-6 py-10 text-center shadow-[0_26px_58px_-42px_rgba(14,19,28,0.85)] sm:px-8">
           <h2 className="mx-auto max-w-3xl text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-[var(--text-main)] sm:text-[2.6rem]">
             {content.cta.title}
