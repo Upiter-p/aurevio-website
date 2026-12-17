@@ -1,6 +1,6 @@
 export const demoCopy = {
   en: {
-    link: "Try our demos", teaser: "See how automation handles an enquiry, routes it and prepares the next step.",
+    link: "Try our demos", teaser: "Try an AI sales conversation, a simulated receptionist call and an automated lead workflow.",
     title: "AI & automation demo centre", intro: "Explore how a sales and customer-service workflow could work for your business.",
     mode: "Guided workflow simulation", disclaimer: "This interactive demo uses fictional enquiries and predefined business rules, not a live AI model. No personal data, calls, messages or CRM records are sent.",
     business: "Business type", industries: ["Interiors & kitchens", "Construction services", "Hotels & hospitality"],
@@ -19,7 +19,7 @@ export const demoCopy = {
     routingLabel: "Suggested team", nextLabel: "Next action", noAction: "Simulation complete — nothing was sent.", home: "Home", ai: "Explore AI agents", contact: "Discuss your own workflow",
   },
   ua: {
-    link: "Спробувати демо", teaser: "Подивіться, як автоматизація обробляє заявку, визначає відповідального та готує наступний крок.",
+    link: "Спробувати демо", teaser: "Спробуйте діалог з AI-менеджером, симуляцію дзвінка адміністратору та автоматичну обробку заявки.",
     title: "Демо-центр AI та автоматизації", intro: "Дізнайтеся, як може працювати процес продажів та обслуговування клієнтів у вашому бізнесі.",
     mode: "Інтерактивна симуляція процесу", disclaimer: "Демо використовує вигадані заявки та заздалегідь визначені бізнес-правила, а не живу AI-модель. Особисті дані, дзвінки, повідомлення та записи в CRM не надсилаються.",
     business: "Тип бізнесу", industries: ["Інтер’єри та кухні", "Будівельні послуги", "Готелі та гостинність"],
@@ -38,7 +38,7 @@ export const demoCopy = {
     routingLabel: "Рекомендований відділ", nextLabel: "Наступна дія", noAction: "Симуляцію завершено — нічого не надіслано.", home: "Головна", ai: "Детальніше про AI-агентів", contact: "Обговорити власний процес",
   },
   ru: {
-    link: "Попробовать демо", teaser: "Посмотрите, как автоматизация обрабатывает заявку, определяет ответственного и готовит следующий шаг.",
+    link: "Попробовать демо", teaser: "Попробуйте диалог с AI-менеджером, симуляцию звонка администратору и автоматическую обработку заявки.",
     title: "Демо-центр AI и автоматизации", intro: "Узнайте, как может работать процесс продаж и обслуживания клиентов в вашем бизнесе.",
     mode: "Интерактивная симуляция процесса", disclaimer: "Демо использует вымышленные заявки и заданные бизнес-правила, а не живую AI-модель. Личные данные, звонки, сообщения и записи в CRM не отправляются.",
     business: "Тип бизнеса", industries: ["Интерьеры и кухни", "Строительные услуги", "Отели и гостеприимство"],

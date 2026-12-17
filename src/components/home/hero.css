@@ -319,7 +319,7 @@
 :is(.studio-ctas,.service-ctas) a:focus-visible {outline:2px solid #ffe4a2;outline-offset:3px}
 .service-hero .studio-scenes::after {background:linear-gradient(100deg,#111410e8,#17191391 50%,#17191324),linear-gradient(0deg,#111510bd,transparent 40%)}
 .service-hero .studio-scene {object-position:center}
-.service-content :is(article,section.rounded-2xl,section.text-center) {
+.service-content :is(article,section.rounded-2xl) {
   border-color:#75685285;background:linear-gradient(125deg,#3a3b31,#303229);
 }
 @media(max-width:767px){
@@ -331,7 +331,7 @@
 @media(prefers-reduced-motion:no-preference) {
   @supports(animation-timeline:view()) {
     .service-page .flight-track {height:170svh}
-    .service-content :is(article,section.rounded-2xl,section.text-center) {
+    .service-content :is(article,section.rounded-2xl) {
       animation:service-arrive linear both;animation-timeline:view();
       animation-range:entry 0% entry 94%;
     }
@@ -420,7 +420,7 @@
 }
 
 .aurevio-original main > :is([id$="services"],[id$="work"],.founders-section),
-.service-content > section:nth-child(odd) {
+.service-content > section:nth-child(odd):not(.demo-teaser,.service-final-cta) {
   color-scheme:light;--surface-main:#fcfaf5;--surface-subtle:#e4ded2;
   --text-main:#2c3029;--text-muted:#55584d;--accent:#4c6046;
   --line-soft:#cfc9bb;--line-strong:#928e7e;--accent-soft:#d9dfd0;
@@ -429,7 +429,7 @@
   padding-block:clamp(32px,5vw,64px);
 }
 .aurevio-original main > [id$="work"] {background-color:#e4e6dc;box-shadow:0 0 0 100vmax #e4e6dc}
-.service-content > section:nth-child(odd) :is(section.rounded-2xl,article) {
+.service-content > section:nth-child(odd):not(.demo-teaser,.service-final-cta) :is(section.rounded-2xl,article) {
   background:var(--surface-main);border-color:var(--line-soft)
 }
 
@@ -469,3 +469,24 @@
 .av-preview-mobile-group summary {min-height:48px;border-top:1px solid #d8d0c3;display:flex;justify-content:space-between;font-size:1.12rem;cursor:pointer}
 .studio-menu-panel nav .av-preview-mobile-group a {font-size:.94rem;min-height:42px;padding-left:14px;color:#625b50}
 @media(max-width:360px){.studio-intro h1{font-size:clamp(1.72rem,7.8vw,2rem)}.studio-eyebrow{letter-spacing:.09em}}
+
+/* Explicit CTA palette: it must not inherit the light alternating-section tokens. */
+.service-content > section.service-final-cta {
+  color-scheme: dark;
+  --surface-main:#34362e; --surface-subtle:#41423a;
+  --text-main:#fffaf1; --text-muted:#e2dcd0;
+  --accent:#ead5ad; --accent-soft:#514735;
+  --line-soft:#726c5e; --line-strong:#a49a87;
+  color:var(--text-main);background:linear-gradient(125deg,#3a3b31,#303229);
+  border-color:var(--line-soft);box-shadow:0 18px 36px -28px #0008;clip-path:none;
+}
+.service-final-cta h2,.service-final-cta p {opacity:1}
+.service-final-cta .service-ctas a {min-height:44px;text-align:center}
+@media(max-width:480px) {
+  .service-final-cta .service-ctas {display:grid;grid-template-columns:1fr;width:100%;gap:10px}
+  .service-final-cta .service-ctas a {width:100%;justify-content:center;white-space:normal;line-height:1.35}
+}
+@media(max-width:767px) {
+  .service-final-cta .service-ctas a {font-size:.9rem;padding:10px 15px}
+  .service-content {padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}

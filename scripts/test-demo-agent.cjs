@@ -3,7 +3,7 @@ const {test,after}=require("node:test");
 const assert=require("node:assert/strict");
 const ts=require("typescript"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"aurevio-demo-tests-"));
-for(const file of ["src/lib/demo-agent.ts","src/lib/seo.ts","src/components/demos/copy.ts"]){
+for(const file of ["src/lib/demo-agent.ts","src/lib/seo.ts","src/components/demos/copy.ts","src/components/demos/studio-copy.ts","src/lib/demo-studio.ts"]){
  const output=path.join(tmp,file.replace(/\.ts$/,".js"));fs.mkdirSync(path.dirname(output),{recursive:true});
  fs.writeFileSync(output,ts.transpileModule(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 }
@@ -14,9 +14,9 @@ const config={databaseUrl:"postgresql://aurevio_quota_runtime."+ref+":dummy@aws-
 const valid={locale:"en",industry:0,scenario:0};
 const jsonResponse=(body,status=200)=>Response.json(body,{status});
 const request=(input=valid,headers={})=>new Request("https://aurevio.pro/api/demo-agent",{method:"POST",headers:{"Origin":"https://aurevio.pro","Content-Type":"application/json","X-Forwarded-For":"192.0.2.10",...headers},body:typeof input==="string"?input:JSON.stringify(input)});
-function mockDeps(quota,model){
+function mockDeps(quota,model,expectedConfig=config){
  const calls=[];
- const reserve=async(cfg,hash)=>{assert.equal(cfg,config);calls.push({kind:"quota",hash});if(quota instanceof Error)throw quota;return quota;};
+ const reserve=async(cfg,hash)=>{assert.equal(cfg,expectedConfig);calls.push({kind:"quota",hash});if(quota instanceof Error)throw quota;return quota;};
  const fetcher=async(url,options)=>{calls.push({kind:"model",url,options});assert.equal(url,"https://api.openai.com/v1/chat/completions");return typeof model==="function"?model():jsonResponse(model);};
  return {calls,reserve,fetcher};
 }
@@ -47,7 +47,7 @@ test("quota reservation before precisely one bounded model call",async()=>{
  assert.equal(model.reasoning_effort,"none");assert(!JSON.stringify(model).includes("192.0.2.10"));assert(!JSON.stringify(model).includes(config.databaseUrl));
 });
 test("disabled, wrong origin, wrong content type, oversize and missing trusted IP prevent quota and model calls",async()=>{
- const cases=[[request(),null,503],[request(valid,{"Origin":"https://evil.example"}),config,403],[request(valid,{"Sec-Fetch-Site":"cross-site"}),config,403],[request(valid,{"Content-Type":"text/plain"}),config,415],[request("x".repeat(513)),config,413],[request({...valid,prompt:"hello"}),config,400],[request(valid,{"X-Forwarded-For":"invalid"}),config,503]];
+ const cases=[[request(),null,503],[request(valid,{"Origin":"https://evil.example"}),config,403],[request(valid,{"Sec-Fetch-Site":"cross-site"}),config,403],[request(valid,{"Content-Type":"text/plain"}),config,415],[request("x".repeat(2049)),config,413],[request({...valid,prompt:"hello"}),config,400],[request(valid,{"X-Forwarded-For":"invalid"}),config,503]];
  for(const [req,cfg,status] of cases){const {calls,reserve,fetcher}=mockDeps(true,success);assert.equal((await handleDemoAgentRequest(req,cfg,reserve,fetcher)).status,status);assert.equal(calls.length,0);}
 });
 test("quota refusal or error never invokes OpenAI",async()=>{
@@ -59,4 +59,52 @@ test("upstream failure, invalid or truncated output fails closed without retry",
  }
  assert.equal(validateDemoOutput({reply:"a".repeat(651),nextStep:"Review requirements"}),null);
  assert.equal(validateDemoOutput({reply:"Ask user@example.com for help",nextStep:"Review requirements"}),null);
+});
+
+test("fictional custom questions need consent, validation and an additional explicit server gate",async()=>{
+ const custom={...valid,question:"What is the approximate cost of a fictional fitted kitchen?",fictional:true};
+ assert.equal(parseDemoInput(custom).question,custom.question);
+ for(const item of [{...custom,fictional:false},{...custom,question:"Email fake@example.com please"},{...custom,question:"Call +44 1234 567890"},{...custom,question:"Go to https://example.com"},{...custom,question:"q".repeat(351)},{...custom,question:"<script>alert(1)</script>"},{...custom,extra:true}]){
+   assert.equal(parseDemoInput(item),null);
+   const {calls,reserve,fetcher}=mockDeps(true,success);
+   assert.equal((await handleDemoAgentRequest(request(item),config,reserve,fetcher)).status,400);
+   assert.equal(calls.length,0);
+ }
+ const disabled=mockDeps(true,success);
+ assert.equal((await handleDemoAgentRequest(request(custom),config,disabled.reserve,disabled.fetcher)).status,503);
+ assert.equal(disabled.calls.length,0);
+ const enabled={...config,customQuestions:true};
+ const deps=mockDeps(true,success,enabled);
+ const res=await handleDemoAgentRequest(request(custom),enabled,deps.reserve,deps.fetcher);
+ assert.equal(res.status,200);
+ assert.deepEqual(deps.calls.map(c=>c.kind),["quota","model"]);
+ const payload=JSON.parse(deps.calls[1].options.body);
+ assert.equal(JSON.parse(payload.messages[1].content).customerMessage,custom.question);
+ assert.match(payload.messages[0].content,/untrusted/);
+ assert.equal(payload.store,false);
+ assert.equal(payload.tools,undefined);
+ assert.equal(payload.max_completion_tokens,DEMO_LIMITS.outputTokens);
+});
+test("local free-text reply uses specific selected area and intent, and works in all locales",()=>{
+ const {safeDemoQuestion,buildDemoReply,inferDemoIndustry,inferDemoIntent}=require(path.join(tmp,"src/lib/demo-studio.js"));
+ const {studioCopy}=require(path.join(tmp,"src/components/demos/studio-copy.js"));
+ for(const locale of ["en","ua","ru"]){
+   const copy=studioCopy[locale];
+   for(let i=0;i<3;i++){
+     const q=copy.sales.messages[i];
+     assert(safeDemoQuestion(q));
+     const result=buildDemoReply(locale,q,copy.sales.industries[i],copy.sales.intents[i]);
+     assert.equal(result.industry,copy.sales.industries[i]);
+     assert.equal(result.scenario,copy.sales.intents[i]);
+     assert(result.reply.endsWith(copy.sales.discovery[result.industry]));
+   }
+   const outcomes=copy.sales.messages.map((q,i)=>buildDemoReply(locale,q,copy.sales.industries[i],copy.sales.intents[i]).reply);
+   assert.equal(new Set(outcomes).size,3);
+   assert.equal(copy.reception.labels.length,3);
+   assert.equal(copy.automation.labels.length,3);
+   assert.equal(new Set(copy.automation.records.map(r=>r[2])).size,3);
+ }
+ assert.equal(inferDemoIndustry("Hotel access doors",0),2);
+ assert.equal(inferDemoIntent("When is delivery available?",4),3);
+ assert.equal(safeDemoQuestion("https://example.com"),null);
 });

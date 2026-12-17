@@ -7,7 +7,8 @@ import { MobileNavigation } from "@/components/home/mobile-navigation";
 import { getHomeTranslations } from "@/components/home/translations";
 import "@/components/home/hero.css";
 import { demoCopy } from "@/components/demos/copy";
-import { WorkflowDemo } from "@/components/demos/workflow-demo";
+import { DemoStudio } from "@/components/demos/demo-studio";
+import { studioCopy } from "@/components/demos/studio-copy";
 import { liveDemoCopy } from "@/components/demos/live-copy";
 import { getDemoLiveConfig } from "@/lib/demo-agent";
 import { localePath, siteLocales, seoAlternates, socialLocale, languageCode, type SiteLocale } from "@/lib/seo";
@@ -21,11 +22,12 @@ async function getLocale({ searchParams }: Request): Promise<SiteLocale> {
 export async function generateMetadata(request: Request): Promise<Metadata> {
   const locale = await getLocale(request);
   const t = demoCopy[locale];
+  const description=studioCopy[locale].intro;
   return {
-    title: t.title, description: t.intro,
+    title: t.title, description,
     alternates: seoAlternates("/demos", locale),
-    openGraph: { type: "website", title:t.title, description:t.intro, url: localePath("/demos",locale), siteName:"AurevioPro", ...socialLocale(locale), images:["/opengraph-image"] },
-    twitter: {card:"summary_large_image",title:t.title,description:t.intro,images:["/twitter-image"]},
+    openGraph: { type: "website", title:t.title, description, url: localePath("/demos",locale), siteName:"AurevioPro", ...socialLocale(locale), images:["/opengraph-image"] },
+    twitter: {card:"summary_large_image",title:t.title,description,images:["/twitter-image"]},
   };
 }
 export default async function DemoPage(request: Request) {
@@ -33,7 +35,7 @@ export default async function DemoPage(request: Request) {
   const t = demoCopy[locale];
   const live = liveDemoCopy[locale];
   const canonical = new URL(localePath("/demos",locale),"https://aurevio.pro").href;
-  const data = {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":canonical+"#page",url:canonical,name:t.title,description:t.intro,inLanguage:languageCode(locale),isPartOf:{"@id":"https://aurevio.pro/#website"}},{"@type":"BreadcrumbList","@id":canonical+"#breadcrumbs",itemListElement:[{"@type":"ListItem",position:1,name:t.home,item:new URL(localePath("/",locale),"https://aurevio.pro").href},{"@type":"ListItem",position:2,name:t.title,item:canonical}] }]};
+  const data = {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":canonical+"#page",url:canonical,name:t.title,description:studioCopy[locale].intro,inLanguage:languageCode(locale),isPartOf:{"@id":"https://aurevio.pro/#website"}},{"@type":"BreadcrumbList","@id":canonical+"#breadcrumbs",itemListElement:[{"@type":"ListItem",position:1,name:t.home,item:new URL(localePath("/",locale),"https://aurevio.pro").href},{"@type":"ListItem",position:2,name:t.title,item:canonical}] }]};
   const contact = getHomeTranslations(locale).copy.contact;
   return <main lang={languageCode(locale)} className="demo-page">
     <DocumentLanguage locale={locale} />
@@ -48,8 +50,8 @@ export default async function DemoPage(request: Request) {
         <MobileNavigation nav={getHomeTranslations(locale).copy.nav} locale={locale} pagePath="/demos" />
       </header>
       <h1>{t.title}</h1>
-      <p className="demo-intro">{t.intro}</p>
-      <WorkflowDemo key={locale} locale={locale} liveEnabled={Boolean(getDemoLiveConfig())}/>
+      <p className="demo-intro">{studioCopy[locale].intro}</p>
+      <DemoStudio key={locale} locale={locale} liveEnabled={Boolean(getDemoLiveConfig()?.customQuestions)}/>
       <section className="demo-about" aria-labelledby="demo-about-title">
         <h2 id="demo-about-title">{live.aboutTitle}</h2><p>{live.aboutIntro}</p>
         <div className="demo-about-grid">{live.cards.map(([title,body])=><article className="demo-panel" key={title}><h3>{title}</h3><p>{body}</p></article>)}</div>

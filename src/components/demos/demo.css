@@ -55,3 +55,67 @@
 .demo-fallback-notice{margin:0 0 20px;padding:12px 15px;border:1px solid #a58f64;border-radius:10px;color:#f1dfbe;background:#272922;line-height:1.5}
 .demo-result-cta{margin-top:18px;justify-content:center}
 @media(max-width:740px){.demo-result-cta{width:100%}}
+
+/* Three task-focused, responsive demo modules. */
+.studio-demo-selector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;scroll-margin-top:20px}
+.studio-demo-card{display:flex;gap:13px;align-items:center;min-width:0;min-height:112px;text-align:left;padding:16px;background:#30322b;color:#f5efe3;border:1px solid #68665b;border-radius:18px;cursor:pointer}
+.studio-demo-card[aria-pressed="true"]{border:2px solid #e8d3ad;padding:15px;background:#403d32}
+.studio-demo-card:hover{border-color:#e8d3ad}
+.studio-mode-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:13px;background:#4c4637;color:#f5deb4}
+.studio-mode-text{display:grid;gap:6px;min-width:0}
+.studio-mode-text strong{font-size:1.02rem;line-height:1.3}
+.studio-mode-text>span{font-size:.88rem;line-height:1.4;color:#dfd8cb}
+.studio-mode-arrow{margin-left:auto;flex:0 0 auto;color:#e8d3ad;font-size:1.25rem}
+.studio-demo-active{margin-top:30px;scroll-margin-top:16px}
+.studio-demo-active-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+.studio-demo-active-header h2{font-weight:700;font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.15}
+.studio-demo-active-header p{color:#ddd7ca;margin-top:8px;line-height:1.5}
+.studio-demo-active-header button{flex:none}
+.studio-workbench{align-items:start}
+.studio-workbench h3{font-size:1.24rem;line-height:1.25;font-weight:650;margin:0 0 18px}
+.studio-scenarios{display:grid;gap:8px;margin-bottom:18px}
+.studio-scenarios button{min-height:46px;padding:11px 14px;border-radius:11px;text-align:left;white-space:normal;line-height:1.35;border:1px solid #7f7b6b;color:#f5efe3;background:#292b25;font-size:.94rem;cursor:pointer}
+.studio-scenarios button[aria-pressed="true"]{border:2px solid #e8d3ad;padding:10px 13px;background:#4d4637;color:#fff5e2;font-weight:650}
+.studio-scenarios button:hover{border-color:#eddbb9}
+.studio-input-panel textarea{display:block;width:100%;resize:vertical;min-height:112px;font:inherit;font-size:1rem;line-height:1.5;padding:13px;background:#252720;color:#fbf7ed;border:1px solid #928b7a;border-radius:10px;overflow-wrap:anywhere}
+.studio-input-panel textarea::placeholder{color:#bbb5a5}
+.studio-hint,.studio-mode-notice,.studio-demo-boundary{font-size:.87rem;color:#ded7ca;line-height:1.6;margin-top:12px}
+.studio-demo-boundary{margin-top:18px}
+.studio-error{color:#ffcfbe;line-height:1.5;margin:10px 0}
+.studio-input-panel label.studio-consent{display:flex;align-items:flex-start;gap:10px;margin-top:16px;line-height:1.5;cursor:pointer}
+.studio-consent input{flex:0 0 19px;width:19px;height:19px;margin:3px 0 0;accent-color:#e8d3ad}
+.studio-actions-row{margin-top:16px;align-items:stretch}
+.studio-actions-row>:is(button,a){justify-content:center;text-align:center;min-height:48px;line-height:1.35;white-space:normal}
+.studio-demo button:disabled{opacity:.65;cursor:not-allowed}
+.studio-result-panel{scroll-margin-top:16px;}
+.studio-transcript{display:grid;gap:13px}
+.studio-exchange{display:grid;gap:10px}
+.studio-bubble{min-width:0;background:#282b25;border:1px solid #625e52;padding:14px 15px;border-radius:13px;margin:8px 0;overflow-wrap:anywhere}
+.studio-transcript .studio-bubble{margin:0}
+.studio-bubble-customer{background:#484236;border-color:#83745a}
+.studio-bubble strong,.studio-outcome strong{display:block;color:#edd8b0;font-size:.87rem;font-weight:650;margin-bottom:6px}
+.studio-bubble p,.studio-outcome p{font-size:1rem;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#f6f1e5}
+.studio-outcome{border-left:3px solid #b9ca9c;padding:12px 14px;background:#292e25;border-radius:0 10px 10px 0;margin:12px 0;min-width:0}
+.studio-outcome small{display:block;margin-top:8px;font-size:.84rem;color:#d6decb;line-height:1.5;overflow-wrap:anywhere}
+.demo-page a.studio-contact{width:100%;justify-content:space-between;line-height:1.35;margin-top:18px}
+.studio-voice-button{display:block;width:100%;margin-top:16px;line-height:1.4}
+.studio-choice-heading{font-weight:650;font-size:.96rem;margin:18px 0 10px;color:#f5efe3}
+.studio-flow{display:grid;gap:0;list-style:none;padding:0;margin:0}
+.studio-flow li{position:relative;display:flex;gap:13px;padding:0 0 22px;min-height:54px;color:#c5c0b3}
+.studio-flow li:not(:last-child)::after{content:"";position:absolute;left:15px;top:33px;bottom:0;width:2px;background:#706c62}
+.studio-flow li.is-complete{color:#f5efe3}
+.studio-flow li.is-running{color:#f3ddb0}
+.studio-flow li.is-complete:not(:last-child)::after{background:#b9ca9c}
+.studio-step-mark{display:grid;place-items:center;flex:0 0 32px;height:32px;border:1px solid #8d8779;border-radius:50%;font-size:.9rem}
+.is-complete .studio-step-mark{background:#3f5133;color:#e5f4d6;border-color:#b9ca9c;font-weight:700}
+.is-running .studio-step-mark{border-color:#e8d3ad;background:#4d4637}
+.studio-flow strong{display:block;font-size:.94rem;line-height:1.45}
+.studio-flow p{font-size:.9rem;line-height:1.5;margin:5px 0 0;color:#ded7ca}
+.studio-crm{padding:17px;border:1px solid #7f796b;border-radius:13px;background:#282b25;margin:16px 0}
+.studio-crm h4{font-weight:650;color:#edd8b0;margin:0 0 13px}
+.studio-crm dl{margin:0;display:grid;gap:10px}
+.studio-crm dl>div{display:grid;gap:3px;border-top:1px solid #625e52;padding-top:9px}
+.studio-crm dt{font-size:.8rem;color:#cfc8ba}.studio-crm dd{margin:0;color:#fff7e7;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:900px){.studio-demo-selector{grid-template-columns:1fr}.studio-demo-card{min-height:78px;padding:12px}.studio-demo-card[aria-pressed="true"]{padding:11px}}
+@media(max-width:740px){.studio-demo-active-header{align-items:flex-start;flex-direction:column;gap:4px}.studio-demo-active-header button{padding-left:0}.studio-actions-row>.demo-primary,.studio-actions-row>.demo-simulation-button{width:100%}.studio-actions-row>.demo-reset{width:100%}.studio-demo-active{margin-top:22px}.studio-workbench .demo-panel{padding:18px}.studio-mode-text>span{font-size:.84rem}.studio-mode-icon{flex-basis:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.studio-demo *{scroll-behavior:auto!important}}

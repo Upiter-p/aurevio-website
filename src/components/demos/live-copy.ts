@@ -14,7 +14,7 @@ export const liveDemoCopy = {
     ],
     faqTitle:"Questions about AI demos",
     faqs:[
-      ["Does the demo send a real enquiry?","No. The selectable examples are fictional. Neither the simulation nor the live reply mode sends an enquiry, places a call, books an appointment or updates a CRM."],
+      ["Does the demo send a real enquiry?","No. The examples and custom questions must be fictional. A live reply, when enabled and explicitly selected, sends the question to OpenAI. No mode sends an actual enquiry, places a call, books an appointment or updates a CRM."],
       ["Can I connect an AI agent to my own business?","Yes, we can assess your existing website, business knowledge and systems, agree which steps should be automated, and design a suitable integration. Scope and cost are confirmed separately."],
       ["Is an AI sales agent the same as workflow automation?","No. AI helps interpret enquiries and draft relevant answers; workflow automation follows defined rules for routing and actions. They can work together with human review."],
     ],
@@ -35,7 +35,7 @@ export const liveDemoCopy = {
     ],
     faqTitle:"Запитання про AI-демо",
     faqs:[
-      ["Чи надсилає демо реальну заявку?","Ні. Усі приклади вигадані. Симуляція та режим живої відповіді не надсилають заявок, не здійснюють дзвінків, не бронюють зустрічей і не оновлюють CRM."],
+      ["Чи надсилає демо реальну заявку?","Ні. Приклади та власні запити мають бути вигаданими. Жива відповідь, якщо її увімкнено та явно вибрано, надсилає питання до OpenAI. Жоден режим не надсилає реальних заявок, не здійснює дзвінків, не бронює зустрічей і не оновлює CRM."],
       ["Чи можна підключити AI-агента до мого бізнесу?","Так. Ми можемо оцінити ваш сайт, інформацію про бізнес і системи, погодити кроки для автоматизації та спроєктувати інтеграцію. Обсяг та вартість погоджуються окремо."],
       ["AI-агент із продажів та автоматизація — це те саме?","Ні. AI допомагає зрозуміти запит і підготувати відповідь, а автоматизація спрямовує заявки та виконує дії за визначеними правилами. Вони можуть працювати разом під контролем людини."],
     ],
@@ -56,7 +56,7 @@ export const liveDemoCopy = {
     ],
     faqTitle:"Вопросы об AI-демо",
     faqs:[
-      ["Отправляет ли демо реальную заявку?","Нет. Все примеры вымышлены. Симуляция и режим живого ответа не отправляют заявки, не совершают звонки, не бронируют встречи и не обновляют CRM."],
+      ["Отправляет ли демо реальную заявку?","Нет. Примеры и собственные вопросы должны быть вымышленными. Живой ответ, если он включён и явно выбран, отправляет вопрос в OpenAI. Ни один режим не отправляет реальные заявки, не звонит, не бронирует встречи и не обновляет CRM."],
       ["Можно ли подключить AI-агента к моему бизнесу?","Да. Мы можем оценить ваш сайт, информацию о бизнесе и системы, согласовать шаги для автоматизации и спроектировать интеграцию. Объём и стоимость согласуются отдельно."],
       ["AI-агент по продажам и автоматизация — одно и то же?","Нет. AI помогает понять запрос и составить ответ, а автоматизация направляет заявки и выполняет действия по правилам. Они могут работать вместе под контролем человека."],
     ],

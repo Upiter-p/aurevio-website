@@ -560,7 +560,7 @@ export const servicePages: ServicePage[] = [
       },
     ],
     cta: {
-      title: "Ready to make lead handling less manual?",
+      title: "Ready to automate enquiry handling?",
       text: "Share the steps you repeat today, and we will help identify where automation can safely support your team.",
       primaryLabel: "Discuss Automation",
       secondaryLabel: "Message on WhatsApp",
@@ -1282,7 +1282,7 @@ const serviceBodyTranslations: Partial<Record<string, Partial<Record<ServiceLoca
         },
       ],
       cta: {
-        title: "Готові зробити обробку лідів менш ручною?",
+        title: "Готові автоматизувати обробку заявок?",
         text: "Поділіться кроками, які повторюєте сьогодні, і ми підкажемо, де автоматизація може допомогти.",
         primaryLabel: "Обговорити автоматизацію",
         secondaryLabel: "Написати у WhatsApp",
@@ -1330,7 +1330,7 @@ const serviceBodyTranslations: Partial<Record<string, Partial<Record<ServiceLoca
         },
       ],
       cta: {
-        title: "Готовы сделать обработку лидов менее ручной?",
+        title: "Готовы автоматизировать обработку заявок?",
         text: "Поделитесь шагами, которые повторяете сегодня, и мы подскажем, где автоматизация может помочь.",
         primaryLabel: "Обсудить автоматизацию",
         secondaryLabel: "Написать в WhatsApp",
