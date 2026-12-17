@@ -96,7 +96,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
         "--service-film-portrait": `var(--av-${page.slug}-portrait, url('/images/services/motion/${page.slug}-portrait.webp'))`,
       } as CSSProperties}>
         <div className="studio-scenes" aria-hidden="true">
-          {heroImage && <Image src={heroImage} alt="" className="studio-scene" fill priority sizes="100vw" />}
+          {heroImage && <Image src={heroImage} alt="" className="studio-scene" fill priority fetchPriority="high" sizes="100vw" />}
           {heroImage && <><FlightSpace /><HeroMotion /></>}
         </div>
         <div className="service-hero-layout relative z-10 mx-auto flex min-h-[78svh] w-full max-w-[1240px] flex-col px-4 py-6 sm:px-6 lg:px-10">

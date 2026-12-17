@@ -51,16 +51,28 @@
       to { transform: translateY(0); clip-path: inset(0); }
     }
     @keyframes surface-left {
-      from { transform: perspective(950px) translateX(-5%) translateY(30px) rotateY(-8deg) scale(.94); opacity:.5; }
+      from { transform: perspective(950px) translateX(-5%) translateY(30px) rotateY(-8deg) scale(.94); }
       to { transform: none; opacity:1; }
     }
     @keyframes surface-right {
-      from { transform: perspective(950px) translateX(5%) translateY(30px) rotateY(8deg) scale(.94); opacity:.5; }
+      from { transform: perspective(950px) translateX(5%) translateY(30px) rotateY(8deg) scale(.94); }
       to { transform: none; opacity:1; }
     }
     @keyframes screen-approach {
       from { transform: perspective(1000px) rotateX(8deg) scale(.87); clip-path:inset(2% 5% round 18px); }
       to { transform: none; clip-path:inset(0 round 0); }
+    }
+  }
+}
+
+/* Movement must not fade readable card text against the light page canvas. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .aurevio-original .founder-card { animation-name: founder-approach; }
+    .aurevio-original .founder-card:nth-child(even) { animation-name: founder-approach; }
+    @keyframes founder-approach {
+      from { transform: translateY(22px) scale(.975); }
+      to { transform: none; }
     }
   }
 }

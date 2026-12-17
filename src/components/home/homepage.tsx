@@ -172,7 +172,7 @@ export function HomePage() {
           const isService = element.hasAttribute("data-service-card");
           const delay = isService ? Math.min(serviceOrder++, 3) * 95 : 0;
           const animation = element.animate([
-            { opacity: 0, transform: isService ? "translateY(25px)" : "translateY(64px) scale(.96)" },
+            { opacity: 1, transform: isService ? "translateY(25px)" : "translateY(64px) scale(.96)" },
             { opacity: 1, transform: "translateY(0)" },
           ], { duration: isService ? 680 : 1100, delay, fill: "backwards", easing: "cubic-bezier(.16,1,.3,1)" });
           animations.add(animation);
@@ -243,7 +243,7 @@ export function HomePage() {
         <div className="studio-scenes" aria-hidden="true">
           {["studio", "mobile", "restaurant"].map((scene, index) => (
             <Image key={scene} src={`/images/home/hero-${scene}.webp`} alt="" fill
-              sizes="100vw" priority={index === 0} className="studio-scene" />
+              sizes="100vw" priority={index === 0} fetchPriority={index === 0 ? "high" : "low"} className="studio-scene" />
           ))}
           <FlightSpace />
           <HeroMotion />

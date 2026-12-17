@@ -29,26 +29,38 @@ export function BuildShowcase({ lang }: { lang: Locale }) {
   useEffect(() => {
     const video = player.current;
     if (!video) return;
-    function resume() {
-      if (video?.paused && document.visibilityState === "visible") {
-        void video.play().catch(() => {});
+    // Load and play the film only when the visitor reaches it.
+    const film = video;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
+    function syncPlayback() {
+      if (!inView || document.visibilityState !== "visible" || reduced.matches) {
+        film.pause();
+        return;
       }
+      if (!film.getAttribute("src")) film.src = "/videos/all-around-the-world.mp4";
+      if (film.paused) void film.play().catch(() => {});
     }
     const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) resume();
-    });
-    observer?.observe(video);
-    document.addEventListener("visibilitychange", resume);
-    resume();
+      inView = entry.isIntersecting;
+      syncPlayback();
+    }, { threshold: 0.15 });
+    if (observer) observer.observe(film);
+    else { inView = true; syncPlayback(); }
+    document.addEventListener("visibilitychange", syncPlayback);
+    reduced.addEventListener("change", syncPlayback);
     return () => {
       observer?.disconnect();
-      document.removeEventListener("visibilitychange", resume);
+      film.pause();
+      document.removeEventListener("visibilitychange", syncPlayback);
+      reduced.removeEventListener("change", syncPlayback);
     };
   }, []);
 
   function toggleSound() {
     const video = player.current;
     if (!video) return;
+    if (!video.getAttribute("src")) video.src = "/videos/all-around-the-world.mp4";
     video.muted = !video.muted;
     setMuted(video.muted);
     if (video.paused) void video.play().catch(() => {});
@@ -63,9 +75,9 @@ export function BuildShowcase({ lang }: { lang: Locale }) {
       </header>
       <div className="video-shell">
         <div className="relative">
-          <video ref={player} className="design-video" src="/videos/all-around-the-world.mp4"
+          <video ref={player} className="design-video"
             poster="/images/home/world-film-poster.jpg" aria-label="AurevioPro — All Around the World"
-            muted={muted} autoPlay loop playsInline disablePictureInPicture preload="metadata" />
+            muted={muted} loop playsInline disablePictureInPicture preload="none" />
           <button type="button" onClick={toggleSound} aria-label={muted ? t.unmute : t.mute}
             className="absolute right-3 bottom-3 z-10 inline-flex size-11 items-center justify-center rounded-full bg-black/80 p-0 text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-5 sm:bottom-5">
             <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
