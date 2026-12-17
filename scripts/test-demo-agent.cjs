@@ -212,7 +212,7 @@ test("voice validates duration, consent, schema and strict quota before generati
 
 test("voice REST pipeline uses recognized caller speech and context to generate its own bounded audio reply",async()=>{
  const {generateVoiceOutput,pcmWav,VOICE_MODEL,VOICE_OUTPUT_TOKENS}=require(path.join(tmp,"src/lib/demo-voice.js"));
- const pcm=Buffer.alloc(24000,4),wav=pcmWav(Buffer.alloc(48000,7)).toString("base64");
+ const pcm=Buffer.alloc(24000,4),outputPcm=Buffer.alloc(48000,7),wav=pcmWav(outputPcm).toString("base64");
  const input={locale:"ua",scenario:3,business:"Шиномонтаж",audio:pcm.toString("base64"),history:[{question:"Потрібна заміна коліс",reply:"Який діаметр коліс?",generated:true}]};
  let calls=[];
  const transcript="Діаметр сімнадцять",reply="Добре. Уточніть, будь ласка, коли вам зручно?";
@@ -221,23 +221,27 @@ test("voice REST pipeline uses recognized caller speech and context to generate 
   if(calls.length===1){assert.equal(url,"https://api.openai.com/v1/audio/transcriptions");assert.equal(options.body.get("model"),"gpt-transcribe");assert.equal(options.body.get("response_format"),"json");assert.equal(options.body.get("file").type,"audio/wav");return jsonResponse({text:transcript});}
   assert.equal(url,"https://api.openai.com/v1/chat/completions");
   const req=JSON.parse(options.body);
-  assert.equal(req.model,VOICE_MODEL);assert.equal(req.max_completion_tokens,VOICE_OUTPUT_TOKENS);assert.deepEqual(req.modalities,["text","audio"]);assert.equal(req.store,false);assert.equal(req.audio.format,"wav");
+  assert.equal(req.model,VOICE_MODEL);assert.equal(req.max_completion_tokens,VOICE_OUTPUT_TOKENS);assert.deepEqual(req.modalities,["text","audio"]);assert.equal(req.store,false);assert.equal(req.audio.format,"pcm16");
   const context=JSON.parse(req.messages[1].content);assert.equal(context.callerQuestion,transcript);assert.deepEqual(context.recentConversation,input.history);assert.equal(context.business,input.business);
   assert(!options.body.includes(input.audio));assert(!options.body.includes("fake-key"));
-  return jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:reply,data:wav}}}]});
+  return jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:reply,data:outputPcm.toString("base64")}}}]});
  };
  assert.deepEqual(await generateVoiceOutput(input,"fake-key",mock),{transcript,reply,wav});assert.equal(calls.length,2);
 });
 test("voice errors, unsafe transcripts, echoed caller input and invalid audio never fake a reply or retry",async()=>{
  const {generateVoiceOutput,pcmWav}=require(path.join(tmp,"src/lib/demo-voice.js"));
- const pcm=Buffer.alloc(24000,4),wav=pcmWav(Buffer.alloc(48000,7)).toString("base64");
+ const pcm=Buffer.alloc(24000,4),outputPcm=Buffer.alloc(48000,7),wav=pcmWav(outputPcm).toString("base64");
  const input={locale:"en",scenario:0,audio:pcm.toString("base64"),history:[]};
  for(const [first,second,expected] of [
   [jsonResponse({},401),null,1],[jsonResponse({text:""}),null,1],[jsonResponse({text:"email a@example.com"}),null,1],
   [jsonResponse({text:"I need a quote"}),jsonResponse({},429),2],
-  [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:"I need a quote",data:wav}}}]}),2],
+  [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:"I need a quote",data:outputPcm.toString("base64")}}}]}),2],
   [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:"Could you share the dimensions?",data:"aGVsbG8="}}}]}),2],
-  [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"length",message:{audio:{transcript:"Could you share the dimensions?",data:wav}}}]}),2]
+  [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:"Could you share the dimensions?",data:wav}}}]}),2],
+  [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:"Could you share the dimensions?",data:pcm.toString("base64")}}}]}),2],
+  [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:"Could you share the dimensions?",data:Buffer.alloc(48000).toString("base64")}}}]}),2],
+  [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:"Write to test@example.com",data:outputPcm.toString("base64")}}}]}),2],
+  [jsonResponse({text:"I need a quote"}),jsonResponse({choices:[{finish_reason:"length",message:{audio:{transcript:"Could you share the dimensions?",data:outputPcm.toString("base64")}}}]}),2]
  ]){
   let calls=0;const result=await generateVoiceOutput(input,"fake-key",async()=>++calls===1?first:second);
   assert.equal(result,null);assert.equal(calls,expected);
