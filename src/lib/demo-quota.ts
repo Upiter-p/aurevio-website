@@ -21,11 +21,13 @@ function getClient(config: DemoConfig): Client {
 }
 
 export async function reserveQuota(config:DemoConfig, visitorHash:string):Promise<boolean|null> {
-  if (!/^[0-9a-f]{64}$/.test(visitorHash)) return null;
+  if (config.previewTest ? visitorHash!=="" : !/^[0-9a-f]{64}$/.test(visitorHash)) return null;
   const db=getClient(config);
   // Bound the wait even if the remote pooler becomes unreachable. If a reservation
   // commits after a timeout, no OpenAI call occurs, so quotas fail closed.
-  const query=db<{allowed:boolean}[]>`select aurevio_demo.reserve_request(${visitorHash}) as allowed`;
+  const query=config.previewTest
+    ? db<{allowed:boolean}[]>`select aurevio_demo.reserve_preview_request() as allowed`
+    : db<{allowed:boolean}[]>`select aurevio_demo.reserve_request(${visitorHash}) as allowed`;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const rows=await Promise.race([

@@ -29,7 +29,7 @@ function ResultContact({locale,t}:{locale:SiteLocale;t:Copy}) {
   return <Link className="demo-primary studio-contact" href={localePath("/",locale)+"#contact"}>{t.contact}<span aria-hidden="true">→</span></Link>;
 }
 
-export function DemoStudio({locale,liveEnabled=false}:{locale:SiteLocale;liveEnabled?:boolean}) {
+export function DemoStudio({locale,liveEnabled=false,previewTest=false}:{locale:SiteLocale;liveEnabled?:boolean;previewTest?:boolean}) {
   const t=studioCopy[locale];
   const [mode,setMode]=useState<Mode>(0);
   const selector=useRef<HTMLElement>(null);
@@ -50,14 +50,19 @@ export function DemoStudio({locale,liveEnabled=false}:{locale:SiteLocale;liveEna
       <header className="studio-demo-active-header"><div><h2 id="studio-demo-title">{t.modeLabels[mode]}</h2><p>{t.modeBenefits[mode]}</p></div>
         <button className="demo-reset" type="button" onClick={()=>selector.current?.scrollIntoView({block:"start",behavior:"auto"})}>{t.back}</button>
       </header>
-      {mode===0?<SalesDemo locale={locale} t={t} liveEnabled={liveEnabled}/>:mode===1?<ReceptionDemo locale={locale} t={t}/>:<AutomationDemo locale={locale} t={t}/>}
+      {mode===0?<SalesDemo locale={locale} t={t} liveEnabled={liveEnabled} previewTest={previewTest}/>:mode===1?<ReceptionDemo locale={locale} t={t}/>:<AutomationDemo locale={locale} t={t}/>}
       <p className="studio-demo-boundary">{t.demoOnly}</p>
     </section>
   </div>;
 }
 
-function SalesDemo({locale,t,liveEnabled}:{locale:SiteLocale;t:Copy;liveEnabled:boolean}) {
+function SalesDemo({locale,t,liveEnabled,previewTest}:{locale:SiteLocale;t:Copy;liveEnabled:boolean;previewTest:boolean}) {
   const s=t.sales;
+  const trial = {
+    en:{notice:"Private test: 3 live requests total within 24 hours, including failed attempts. Simulation remains free.", consent:"I confirm this is fictional and consent to send this example to OpenAI. The trial stores only a shared request count."},
+    ua:{notice:"Приватний тест: 3 живі запити загалом протягом 24 годин, включно з невдалими спробами. Симуляція залишається безкоштовною.", consent:"Підтверджую, що приклад вигаданий, та погоджуюся на його надсилання до OpenAI. Тест зберігає лише загальний лічильник запитів."},
+    ru:{notice:"Закрытый тест: 3 живых запроса всего за 24 часа, включая неудачные попытки. Симуляция остаётся бесплатной.", consent:"Подтверждаю, что пример вымышленный, и согласен отправить его в OpenAI. Тест хранит только общий счётчик запросов."},
+  }[locale];
   const [selected,setSelected]=useState(0);
   const [draft,setDraft]=useState<string>(s.messages[0]);
   const [history,setHistory]=useState<Exchange[]>([]);
@@ -116,7 +121,8 @@ function SalesDemo({locale,t,liveEnabled}:{locale:SiteLocale;t:Copy;liveEnabled:
         <textarea id="studio-question" maxLength={DEMO_QUESTION_MAX} rows={4} value={draft} placeholder={s.placeholder} disabled={busy} onChange={e=>{setDraft(e.target.value);setConsent(false);setError("");}} aria-describedby="studio-question-hint"/>
         <p className="studio-hint" id="studio-question-hint">{s.hint}</p>
         {error&&<p className="studio-error" role="alert">{error}</p>}
-        {liveEnabled&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/><span>{s.consent}</span></label>}
+        {liveEnabled&&previewTest&&<p className="studio-mode-notice">{trial.notice}</p>}
+        {liveEnabled&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/><span>{previewTest?trial.consent:s.consent}</span></label>}
         <div className="demo-actions studio-actions-row">
           <button className={liveEnabled?"demo-simulation-button":"demo-primary"} type="submit" disabled={busy}>{liveEnabled?s.simulate:s.submit}</button>
           {liveEnabled&&<button type="button" className="demo-primary" disabled={busy||!consent} onClick={liveReply}>{busy?s.working:s.live}</button>}

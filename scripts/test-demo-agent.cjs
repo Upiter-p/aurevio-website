@@ -108,3 +108,22 @@ test("local free-text reply uses specific selected area and intent, and works in
  assert.equal(inferDemoIntent("When is delivery available?",4),3);
  assert.equal(safeDemoQuestion("https://example.com"),null);
 });
+
+test("private preview accepts only exact project branch, host, role and explicit gate",()=>{
+ const env={VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"preview/yuriy8-demo-seo",VERCEL_URL:"aurevio-website-test123-upiter-ps-projects.vercel.app",AUREVIO_DEMO_PREVIEW_ENABLED:"true",AUREVIO_DEMO_PREVIEW_DATABASE_URL:"postgresql://aurevio_preview_runtime.uafvndalblqgpvmkbpmc:dummy@aws-1-eu-west-2.pooler.supabase.com:6543/postgres",OPENAI_API_KEY:"fake-test-key"};
+ const cfg=getDemoLiveConfig(env);assert(cfg.previewTest);assert(cfg.customQuestions);assert.equal(cfg.previewOrigin,"https://"+env.VERCEL_URL);
+ for(const changes of [{VERCEL_ENV:"production"},{VERCEL_GIT_COMMIT_REF:"main"},{VERCEL_URL:"aurevio.pro"},{VERCEL_URL:"aurevio-website-test123-upiter-ps-projects.vercel.app.evil.com"},{AUREVIO_DEMO_PREVIEW_ENABLED:"false"},{AUREVIO_DEMO_PREVIEW_DATABASE_URL:env.AUREVIO_DEMO_PREVIEW_DATABASE_URL.replace("aurevio_preview_runtime","aurevio_quota_runtime")},{OPENAI_API_KEY:""}])assert.equal(getDemoLiveConfig({...env,...changes}),null);
+});
+test("preview uses shared cap, no IP identifier, and no model call for invalid or exhausted trial",async()=>{
+ const origin="https://aurevio-website-test123-upiter-ps-projects.vercel.app";
+ const cfg={...config,previewTest:true,previewOrigin:origin,customQuestions:true};
+ const custom={...valid,question:"Could you estimate the cost of a fictional kitchen?",fictional:true};
+ let used=0,models=0;
+ const reserve=async(c,hash)=>{assert.equal(c,cfg);assert.equal(hash,"");return used<3?(used++,true):false;};
+ const fetcher=async()=>{models++;return jsonResponse(success);};
+ assert.equal((await handleDemoAgentRequest(request(custom),cfg,reserve,fetcher)).status,403);
+ assert.equal((await handleDemoAgentRequest(request(valid,{"Origin":origin}),cfg,reserve,fetcher)).status,400);
+ assert.equal((await handleDemoAgentRequest(request({...custom,fictional:false},{"Origin":origin}),cfg,reserve,fetcher)).status,400);
+ for(let i=0;i<4;i++)assert.equal((await handleDemoAgentRequest(request(custom,{"Origin":origin,"X-Forwarded-For":""}),cfg,reserve,fetcher)).status,i<3?200:429);
+ assert.equal(used,3);assert.equal(models,3);
+});

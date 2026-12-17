@@ -37,6 +37,7 @@ export default async function DemoPage(request: Request) {
   const canonical = new URL(localePath("/demos",locale),"https://aurevio.pro").href;
   const data = {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":canonical+"#page",url:canonical,name:t.title,description:studioCopy[locale].intro,inLanguage:languageCode(locale),isPartOf:{"@id":"https://aurevio.pro/#website"}},{"@type":"BreadcrumbList","@id":canonical+"#breadcrumbs",itemListElement:[{"@type":"ListItem",position:1,name:t.home,item:new URL(localePath("/",locale),"https://aurevio.pro").href},{"@type":"ListItem",position:2,name:t.title,item:canonical}] }]};
   const contact = getHomeTranslations(locale).copy.contact;
+  const config = getDemoLiveConfig();
   return <main lang={languageCode(locale)} className="demo-page">
     <DocumentLanguage locale={locale} />
     <div className="demo-shell">
@@ -51,7 +52,7 @@ export default async function DemoPage(request: Request) {
       </header>
       <h1>{t.title}</h1>
       <p className="demo-intro">{studioCopy[locale].intro}</p>
-      <DemoStudio key={locale} locale={locale} liveEnabled={Boolean(getDemoLiveConfig()?.customQuestions)}/>
+      <DemoStudio key={locale} locale={locale} liveEnabled={Boolean(config?.customQuestions)} previewTest={Boolean(config?.previewTest)}/>
       <section className="demo-about" aria-labelledby="demo-about-title">
         <h2 id="demo-about-title">{live.aboutTitle}</h2><p>{live.aboutIntro}</p>
         <div className="demo-about-grid">{live.cards.map(([title,body])=><article className="demo-panel" key={title}><h3>{title}</h3><p>{body}</p></article>)}</div>
