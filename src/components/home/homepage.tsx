@@ -7,7 +7,7 @@ import "./hero.css";
 import { SocialLinks } from "./social-links";
 import Image from "next/image";
 import Link from "next/link";
-import { localePath, languageCode } from "@/lib/seo";
+import { localePath, languageCode, privacyLinkText } from "@/lib/seo";
 import { BrandLogo } from "@/components/brand-logo";
 import { BuildShowcase } from "./build-showcase";
 import { Founders } from "./founders";
@@ -378,7 +378,7 @@ export function HomePage() {
               />
               <span>{formCopy.consent}</span>
             </label>
-            <p className="text-[0.78rem] leading-5 text-[var(--text-muted)]">{formCopy.privacy}</p>
+            <p className="text-[0.78rem] leading-5 text-[var(--text-muted)]">{formCopy.privacy} <Link className="underline" href={localePath("/privacy",lang)}>{privacyLinkText[lang]}</Link></p>
             {contactFormState.message ? (
               <p
                 className={`rounded-lg border px-3 py-2 text-sm font-medium ${
@@ -422,11 +422,12 @@ export function HomePage() {
             <p>{copy.footer.tagline}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p>{copy.footer.locales}</p>
+            <p>{copy.footer.locales} · {{en:"London, UK · International projects",ua:"Лондон, Велика Британія · Міжнародні проєкти",ru:"Лондон, Великобритания · Международные проекты"}[lang]}</p>
             <a href={`mailto:${copy.contact.email}`} className="font-medium text-[var(--text-main)]">
               {copy.contact.email}
             </a>
           </div>
+          <Link href={localePath("/privacy",lang)} className="underline">{privacyLinkText[lang]}</Link>
           <SocialLinks />
         </div>
       </footer>

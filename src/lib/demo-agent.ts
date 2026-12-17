@@ -5,7 +5,7 @@ import { studioCopy } from "../components/demos/studio-copy";
 import type { SiteLocale } from "./seo";
 import { safeDemoQuestion, safeDemoBusiness, safeDemoText, DEMO_REPLY_MAX, DEMO_HISTORY_MAX, DEMO_BODY_MAX } from "./demo-studio";
 
-export const DEMO_LIMITS = { daily: 30, monthly: 450, perVisitor: 3, outputTokens: 650 } as const;
+export const DEMO_LIMITS = { daily: 100, monthly: 1000, perVisitor: 12, outputTokens: 650 } as const;
 export type DemoHistoryTurn = {question:string; reply:string; generated:boolean};
 export type DemoMode = "reception" | "automation";
 export type DemoInput = { mode?:DemoMode; locale: SiteLocale; industry: number; scenario: number; question?: string; business?:string; history?:DemoHistoryTurn[] };

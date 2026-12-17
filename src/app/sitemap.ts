@@ -3,7 +3,7 @@ import { servicePageSlugs } from "@/components/services/service-pages";
 import { SITE_URL, siteLocales, localePath, languageAlternates } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["/", "/demos", ...servicePageSlugs.map(slug => `/services/${slug}`)];
+  const paths = ["/", "/demos", "/privacy", ...servicePageSlugs.map(slug => `/services/${slug}`)];
   return paths.flatMap(path => siteLocales.map(locale => ({
     url: new URL(localePath(path, locale), SITE_URL).href,
     alternates: { languages: Object.fromEntries(

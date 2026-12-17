@@ -18,3 +18,5 @@ export function socialLocale(locale: SiteLocale) {
   const codes = { en: "en_GB", ua: "uk_UA", ru: "ru_RU" };
   return { locale: codes[locale], alternateLocale: siteLocales.filter(l => l !== locale).map(l => codes[l]) };
 }
+
+export const privacyLinkText={en:"Privacy information",ua:"Конфіденційність",ru:"Конфиденциальность"} as const;

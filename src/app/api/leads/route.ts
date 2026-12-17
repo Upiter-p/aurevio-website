@@ -40,6 +40,7 @@ const MAX_SHORT_FIELD_LENGTH = 180;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const RATE_LIMIT_MAX_KEYS = 1_000;
+export const maxDuration=30;
 const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 
 function jsonError(message: string, reason: string, status = 400) {
@@ -81,6 +82,7 @@ function isRateLimited(request: NextRequest) {
   }
 
   const current = rateLimitStore.get(key);
+  if(!current&&rateLimitStore.size>=RATE_LIMIT_MAX_KEYS)return true;
 
   if (!current || current.resetAt <= now) {
     rateLimitStore.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
@@ -175,7 +177,10 @@ async function deliverWebhook(lead: ValidatedLead) {
   };
 
   try {
-    const response = await fetch(webhookUrl, {
+    const parsed=new URL(webhookUrl);
+    if(parsed.protocol!=="https:"||parsed.username||parsed.password)return {configured:true,ok:false};
+    const response = await fetch(parsed, {
+      signal:AbortSignal.timeout(12000),redirect:"error",cache:"no-store",
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -227,6 +232,7 @@ async function deliverEmailFallback(lead: ValidatedLead) {
 
   try {
     const response = await fetch("https://api.resend.com/emails", {
+      signal:AbortSignal.timeout(10000),redirect:"error",cache:"no-store",
       method: "POST",
       headers: {
         authorization: `Bearer ${apiKey}`,
@@ -248,6 +254,12 @@ async function deliverEmailFallback(lead: ValidatedLead) {
 
 export async function POST(request: NextRequest) {
   if (process.env.VERCEL_ENV === "preview") return Response.json({ error: "Preview only", message: "Preview only — live submissions are disabled." }, { status: 503 });
+  const origin=request.headers.get("origin");
+  const origins=new Set(["https://aurevio.pro","https://www.aurevio.pro"]);
+  if(process.env.NODE_ENV!=="production")origins.add(request.nextUrl.origin);
+  if(!origin||!origins.has(origin)||request.headers.get("sec-fetch-site")==="cross-site")return jsonError("Invalid request origin.","invalid_origin",403);
+  if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json")return jsonError("Invalid request type.","invalid_type",415);
+  if(Number(request.headers.get("content-length")||0)>MAX_BODY_BYTES)return jsonError("This enquiry is too long.","payload_too_large",413);
   if (isRateLimited(request)) {
     return jsonError("Too many enquiries were sent. Please try again later or use WhatsApp.", "rate_limited", 429);
   }
@@ -255,7 +267,11 @@ export async function POST(request: NextRequest) {
   let rawBody = "";
 
   try {
-    rawBody = await request.text();
+    const reader=request.body?.getReader();
+    if(!reader)return jsonError("We could not read this enquiry.","invalid_request",400);
+    const chunks:Uint8Array[]=[];let size=0;
+    while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_BODY_BYTES){await reader.cancel();return jsonError("This enquiry is too long.","payload_too_large",413);}chunks.push(value);}
+    rawBody=new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks,size));
   } catch {
     return jsonError("We could not read this enquiry.", "invalid_request", 400);
   }
@@ -272,6 +288,7 @@ export async function POST(request: NextRequest) {
     return jsonError("Please send a valid enquiry payload.", "invalid_json", 400);
   }
 
+  if(!payload||typeof payload!=="object"||Array.isArray(payload))return jsonError("Please send a valid enquiry payload.","invalid_json",400);
   const validated = validateLead(payload);
   if ("error" in validated) {
     return validated.error;

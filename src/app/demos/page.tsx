@@ -11,7 +11,7 @@ import { DemoStudio } from "@/components/demos/demo-studio";
 import { studioCopy } from "@/components/demos/studio-copy";
 import { liveDemoCopy } from "@/components/demos/live-copy";
 import { getDemoLiveConfig } from "@/lib/demo-agent";
-import { localePath, siteLocales, seoAlternates, socialLocale, languageCode, type SiteLocale } from "@/lib/seo";
+import { localePath, siteLocales, seoAlternates, socialLocale, languageCode, privacyLinkText, type SiteLocale } from "@/lib/seo";
 import "@/components/demos/demo.css";
 
 type Request = { searchParams: Promise<{lang?: string | string[]}> };
@@ -68,6 +68,7 @@ export default async function DemoPage(request: Request) {
         <Link className="demo-primary" href={localePath("/",locale)+"#contact"}>{t.contact}</Link>
         <a href={`https://wa.me/${contact.whatsappNumber}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <a href={`mailto:${contact.email}`}>Email</a>
+        <Link href={localePath("/privacy",locale)}>{privacyLinkText[locale]}</Link>
       </div>
     </div>
   </main>;

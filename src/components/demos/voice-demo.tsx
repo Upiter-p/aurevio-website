@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {localePath,type SiteLocale} from "@/lib/seo";
+import {localePath,privacyLinkText,type SiteLocale} from "@/lib/seo";
 import {safeDemoBusiness,safeDemoText,DEMO_BUSINESS_MAX,DEMO_REPLY_MAX} from "@/lib/demo-studio";
 import {advanceVoiceVAD,boundedVoiceHistory,safeVoiceTranscript,VOICE_RATE,VOICE_SECONDS,VOICE_REPLY_BYTES} from "@/lib/demo-voice-shared";
 import {advancedCopy} from "./advanced-copy";
@@ -203,6 +203,6 @@ export function VoiceDemo({locale,previewTest,onText}:{locale:SiteLocale;preview
     <div className="studio-bubble studio-bubble-customer"><strong>{a.caller}</strong><p>{item.question}</p></div>
     <div className="studio-bubble"><strong>{a.receptionist}</strong><p>{item.reply}</p>{!locked&&<audio className="studio-audio" controls preload="none" src={item.url} aria-label={v.replay}/>}</div>
    </div>)}</div></>}
-  {!locked&&<div className="studio-call-footer">{onText&&<button className="demo-reset" type="button" onClick={onText}>{v.text}</button>}{exhausted&&<Link href={localePath("/",locale)+"#contact"} className="demo-primary studio-contact">{studioCopy[locale].contact}<span aria-hidden="true">→</span></Link>}<details className="studio-call-privacy"><summary>{v.privacy}</summary><p>{v.ai}. {v.detail}</p></details></div>}
+  {!locked&&<div className="studio-call-footer">{onText&&<button className="demo-reset" type="button" onClick={onText}>{v.text}</button>}{exhausted&&<Link href={localePath("/",locale)+"#contact"} className="demo-primary studio-contact">{studioCopy[locale].contact}<span aria-hidden="true">→</span></Link>}<details className="studio-call-privacy"><summary>{v.privacy}</summary><p>{v.ai}. {v.detail} <Link href={localePath("/privacy",locale)} className="underline">{privacyLinkText[locale]}</Link></p></details></div>}
  </section>;
 }

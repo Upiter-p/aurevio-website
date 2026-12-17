@@ -10,4 +10,4 @@ export function proxy(request:NextRequest){
  requestHeaders.set("x-aurevio-page-language",locale);
  return NextResponse.next({request:{headers:requestHeaders}});
 }
-export const config={matcher:["/","/demos","/services/:path*"]};
+export const config={matcher:["/","/demos","/privacy","/services/:path*"]};

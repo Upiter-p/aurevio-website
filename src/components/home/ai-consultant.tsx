@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import type { Locale, HomeTranslations } from "./translations";
 import { submitLead } from "@/lib/lead-submit";
+import {localePath,privacyLinkText} from "@/lib/seo";
 import { buildReviewedBrief } from "@/lib/consultant-brief";
 
 const texts = {
@@ -86,7 +87,7 @@ export function AIConsultant({locale,contact}:{locale:Locale;contact:HomeTransla
       <label className="block text-sm">{t.email}<input name="email" type="email" required maxLength={180} autoComplete="email" className={field+" mt-1"}/></label>
       <label className="block text-sm">{t.brief}<textarea required rows={5} maxLength={1800} value={brief} onChange={e=>setBrief(e.target.value)} className={field+" mt-1"}/></label>
       <input name="company_url" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true"/>
-      <label className="flex gap-2 text-sm leading-6"><input name="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0"/><span>{t.consent}</span></label>
+      <label className="flex gap-2 text-sm leading-6"><input name="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0"/><span>{t.consent} <a href={localePath("/privacy",locale)} target="_blank" rel="noopener noreferrer" className="underline">{privacyLinkText[locale]}</a></span></label>
       <button disabled={sending} className="min-h-12 w-full rounded-xl bg-[#6a6048] px-4 font-semibold text-white disabled:opacity-50">{sending?t.thinking:t.submit}</button>
      </form>}</> : <>
       <div className="rounded-2xl rounded-tl-sm border border-[var(--line-soft)] bg-[var(--surface-subtle)] p-4 text-base leading-7">{t.hello}</div>
@@ -98,7 +99,7 @@ export function AIConsultant({locale,contact}:{locale:Locale;contact:HomeTransla
     </div>
     {!lead&&<form onSubmit={e=>{e.preventDefault();void ask(draft);}} className="border-t border-[var(--line-soft)] p-3">
      <div className="flex items-end gap-2"><textarea disabled={busy} aria-label={t.placeholder} placeholder={t.placeholder} rows={2} maxLength={1800} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void ask(draft);}}} className={field+" resize-none"}/><button disabled={busy||!draft.trim()} className="min-h-12 rounded-xl bg-[#6a6048] px-3 text-sm font-semibold text-white disabled:opacity-40">{t.send}</button></div>
-     <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">{t.privacy}</p>
+     <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">{t.privacy} <a href={localePath("/privacy",locale)} target="_blank" rel="noopener noreferrer" className="underline">{privacyLinkText[locale]}</a></p>
     </form>}
     <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] p-3 text-sm">
      {!lead&&<button onClick={proposal} disabled={busy} className="min-h-10 rounded-lg border border-[var(--line-strong)] px-3 font-semibold">{t.proposal}</button>}
