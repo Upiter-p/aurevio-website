@@ -6,6 +6,8 @@ import { HeroStats } from "./hero-stats";
 import "./hero.css";
 import { SocialLinks } from "./social-links";
 import Image from "next/image";
+import Link from "next/link";
+import { localePath, languageCode } from "@/lib/seo";
 import { BrandLogo } from "@/components/brand-logo";
 import { BuildShowcase } from "./build-showcase";
 import { Founders } from "./founders";
@@ -19,6 +21,7 @@ import { LOCALES, getHomeTranslations, type Locale } from "@/components/home/tra
 import { Pricing } from "./pricing";
 import { ServiceDirections } from "./service-directions";
 import { BusinessSolutions } from "./business-solutions";
+import { DemoTeaser } from "@/components/demos/demo-teaser";
 import { Portfolio } from "./portfolio";
 import { submitLead } from "@/lib/lead-submit";
 
@@ -88,10 +91,11 @@ function LanguageSwitcher({ lang, ariaLabel, compact = false, onDark = false, on
     onSelect?.();
     if (next === lang) return;
     const params = new URLSearchParams(searchParams.toString());
-    params.set("lang", next);
+    if (next === "en") params.delete("lang");
+    else params.set("lang", next);
     const query = params.toString();
     const hash = typeof window !== "undefined" ? window.location.hash : "";
-    router.push(`${pathname}?${query}${hash}`, { scroll: false });
+    router.push(`${pathname}${query ? "?" + query : ""}${hash}`, { scroll: false });
   }
 
   return (
@@ -106,10 +110,11 @@ function LanguageSwitcher({ lang, ariaLabel, compact = false, onDark = false, on
         const label = locale.toUpperCase();
 
         return (
-          <button
+          <Link
             key={locale}
-            type="button"
-            onClick={() => switchLocale(locale)}
+            href={localePath(pathname, locale)}
+            hrefLang={languageCode(locale)}
+            onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); switchLocale(locale); } }}
             aria-current={lang === locale ? "page" : undefined}
             className={`inline-flex min-h-7.5 min-w-9 items-center justify-center rounded-sm px-2 text-[0.67rem] font-semibold uppercase tracking-[0.12em] transition ${
               lang === locale
@@ -120,7 +125,7 @@ function LanguageSwitcher({ lang, ariaLabel, compact = false, onDark = false, on
             }`}
           >
             {label}
-          </button>
+          </Link>
         );
       })}
     </div>
@@ -284,6 +289,7 @@ export function HomePage() {
         <ServiceDirections locale={lang} copy={copy} />
 
         <BusinessSolutions locale={lang} />
+        <DemoTeaser locale={lang} />
 
         <BuildShowcase lang={lang} />
 

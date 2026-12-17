@@ -12,7 +12,7 @@ export function navigationItems(locale: Locale, inner = false): NavEntry[] {
   }[locale];
   const group = {en:["All AI solutions","All web services","All marketing services","All software solutions"],ua:["Усі AI-рішення","Усі вебпослуги","Усі маркетингові послуги","Усі програмні рішення"],ru:["Все AI-решения","Все веб-услуги","Все маркетинговые услуги","Все программные решения"]}[locale];
   return [
-    { label:t[0], href:service("ai-agents"), children:[{label:group[0],href:home("solutions-automation")},{ label:t[1], href:service("ai-agents") },{ label:t[2], href:service("business-automation") }] },
+    { label:t[0], href:service("ai-agents"), children:[{label:group[0],href:home("solutions-automation")},{ label:t[1], href:service("ai-agents") },{ label:t[2], href:service("business-automation") },{label:({en:"Demo centre",ua:"Демо-центр",ru:"Демо-центр"})[locale],href:local("/demos")}] },
     { label:t[3], href:service("website-design"), children:[{label:group[1],href:home("solutions-web")},{ label:t[4], href:service("website-design") },{ label:t[5], href:service("lead-generation-websites") }] },
     { label:t[6], href:service("seo-landing-pages"), children:[{label:group[2],href:home("solutions-marketing")},{label:({en:"SEO Systems",ua:"SEO-системи",ru:"SEO-системы"})[locale],href:service("seo-landing-pages")}] },
     { label:t[7], href:service("mobile-apps"), children:[{label:group[3],href:home("solutions-software")},{ label:t[8], href:service("mobile-apps") },{ label:t[9], href:service("qr-menu-restaurant-payments") }] },

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { seoAlternates, localePath, socialLocale } from "@/lib/seo";
 import { ServicePageView } from "@/components/services/service-page";
 import { getServicePage, resolveServiceLocale, servicePageSlugs } from "@/components/services/service-pages";
 
@@ -33,19 +34,18 @@ export async function generateMetadata({ params, searchParams }: ServicePageProp
 
   const locale = resolveServiceLocale((await searchParams)?.lang);
   const hero = page.hero.copy[locale];
-  const title = locale === "en" ? page.metadataTitle : hero.eyebrow;
+  const title = locale === "en" ? page.metadataTitle : hero.h1;
   const description = locale === "en" ? page.description : hero.intro;
   const path = `/services/${page.slug}`;
 
   return {
     title,
     description,
-    alternates: {
-      canonical: path,
-    },
+    alternates: seoAlternates(path, locale),
     openGraph: {
       type: "website",
-      url: path,
+      url: localePath(path, locale),
+      ...socialLocale(locale),
       siteName: "AurevioPro",
       title,
       description,

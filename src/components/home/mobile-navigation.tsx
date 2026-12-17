@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { navigationItems } from "./navigation-items";
+import { localePath, languageCode } from "@/lib/seo";
 import { useEffect, useRef } from "react";
 import { LOCALES, type HomeTranslations, type Locale } from "./translations";
 
-export function MobileNavigation({ nav, locale, slug }: {
+export function MobileNavigation({ nav, locale, slug, pagePath }: {
   nav: HomeTranslations["nav"];
   locale: Locale;
   slug?: string;
+  pagePath?: string;
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const close = () => { if (menu.current) menu.current.open = false; };
@@ -36,7 +38,9 @@ export function MobileNavigation({ nav, locale, slug }: {
       window.removeEventListener("aureviopro:overlay-change", onOverlay);
     };
   }, []);
-  const home = slug ? `/?lang=${locale}` : "";
+  const path = pagePath || (slug ? "/services/"+slug : "/");
+  const inner = path !== "/";
+  const home = inner ? localePath("/",locale) : "";
   const closeLabel = {ua:"Закрити меню",en:"Close menu",ru:"Закрыть меню"}[locale];
   return <details ref={menu} className="studio-mobile-nav xl:hidden" onToggle={event => {
     if (event.currentTarget.open)
@@ -49,7 +53,7 @@ export function MobileNavigation({ nav, locale, slug }: {
     <button type="button" tabIndex={-1} aria-label={closeLabel} className="studio-menu-dismiss" onClick={close} />
     <div id="studio-menu" className="studio-menu-panel">
       <div className="studio-menu-top"><span>{nav.menu}</span></div>
-      <nav aria-label={nav.menu}>{navigationItems(locale, !!slug).map(item => item.children ?
+      <nav aria-label={nav.menu}>{navigationItems(locale, inner).map(item => item.children ?
         <details key={item.label} className="av-preview-mobile-group">
           <summary>{item.label}<span aria-hidden="true">⌄</span></summary>
           {item.children.map(child => <Link key={child.href} href={child.href} onClick={close}>{child.label}</Link>)}
@@ -58,7 +62,7 @@ export function MobileNavigation({ nav, locale, slug }: {
       </nav>
       <div className="studio-menu-foot">
         <div className="studio-menu-langs" role="group" aria-label={nav.languageSwitcherAriaLabel}>{LOCALES.map(lang =>
-          <Link key={lang} href={(slug ? "/services/"+slug : "/")+"?lang="+lang} aria-current={lang===locale?"page":undefined} onClick={close}>{lang.toUpperCase()}</Link>)}</div>
+          <Link key={lang} href={localePath(path,lang)} hrefLang={languageCode(lang)} aria-current={lang===locale?"page":undefined} onClick={close}>{lang.toUpperCase()}</Link>)}</div>
         <Link className="studio-menu-cta" href={home+"#contact"} onClick={close}>{nav.bookCall}</Link>
       </div>
     </div>

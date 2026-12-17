@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getHomeTranslations } from "@/components/home/translations";
 import { HomePage } from "@/components/home/homepage";
+import { seoAlternates, localePath, socialLocale } from "@/lib/seo";
 
 const siteUrl = "https://aurevio.pro";
 const pageTitle = "Lead-Generation Websites, AI Agents & SEO Pages for Small Businesses";
@@ -65,12 +66,11 @@ export async function generateMetadata(request: HomeRequest): Promise<Metadata> 
   return {
     title,
     description,
-    alternates: {
-      canonical: "/",
-    },
+    alternates: seoAlternates("/", locale),
     openGraph: {
       type: "website",
-      url: "/",
+      url: localePath("/", locale),
+      ...socialLocale(locale),
       siteName: "AurevioPro",
       title,
       description,

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { localePath, languageCode } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo } from "@/components/brand-logo";
@@ -26,7 +27,7 @@ type ServicePageViewProps = {
 };
 
 export function ServicePageView({ page, locale }: ServicePageViewProps) {
-  const pageUrl = `${siteUrl}/services/${page.slug}`;
+  const pageUrl = `${siteUrl}${localePath(`/services/${page.slug}`,locale)}`;
   const hero = page.hero?.copy?.[locale] ?? page.hero?.copy?.en;
   const heroImage = page.hero?.image;
   const content = getLocalizedServiceContent(page, locale);
@@ -37,7 +38,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
   const heroIntro = hero?.intro ?? page.intro ?? page.description;
   const heroPrimaryLabel = hero?.primaryLabel ?? content.cta.primaryLabel;
   const heroSecondaryLabel = hero?.secondaryLabel ?? content.cta.secondaryLabel;
-  const homeHref = `/?lang=${locale}`;
+  const homeHref = localePath("/",locale);
   const contactHref = `${homeHref}#contact`;
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     `Hi AurevioPro, I would like to discuss ${page.title}.`
@@ -49,8 +50,8 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
       {
         "@type": "Service",
         "@id": `${pageUrl}#service`,
-        name: page.title,
-        description: page.description,
+        name: locale === "en" ? page.title : heroTitle,
+        description: locale === "en" ? page.description : heroIntro,
         provider: {
           "@type": "Organization",
           "@id": `${siteUrl}/#organization`,
@@ -58,12 +59,13 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
           url: siteUrl,
         },
         areaServed: ["United Kingdom", "Europe", "United States", "Canada"],
-        serviceType: page.title,
+        serviceType: locale === "en" ? page.title : heroEyebrow,
         url: pageUrl,
       },
       {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
+        inLanguage: languageCode(locale),
         mainEntity: content.faqs.map((faq) => ({
           "@type": "Question",
           name: faq.question,
@@ -275,7 +277,8 @@ function LanguageSwitcher({
       {locales.map((nextLocale) => (
         <Link
           key={nextLocale}
-          href={`/services/${pageSlug}?lang=${nextLocale}`}
+          href={localePath(`/services/${pageSlug}`,nextLocale)}
+          hrefLang={languageCode(nextLocale)}
           aria-current={locale === nextLocale ? "page" : undefined}
           className={`inline-flex min-h-7.5 min-w-9 items-center justify-center rounded-sm px-2 text-[0.67rem] font-semibold uppercase tracking-[0.12em] transition ${
             locale === nextLocale ? "bg-[var(--accent)] text-[#211e18]" : "text-white/72 hover:bg-white/10 hover:text-white"
