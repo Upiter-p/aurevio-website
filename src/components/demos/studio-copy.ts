@@ -1,6 +1,6 @@
 export const studioCopy = {
   en: {
-    intro:"Experience three interactive demos: AI sales conversations, voice reception and business automation. Explore the nine examples or try your own fictional sales question.",
+    intro:"Experience three interactive demos: AI sales conversations, voice reception and business automation. Explore nine prepared examples or create your own fictional business scenario and continue the conversation.",
     modeLabels:["AI Sales Manager","AI Receptionist","Business Automation"],
     modeBenefits:["Turn questions into qualified enquiries","Handle routine requests and hand off to a person","See a lead move from intake to follow-up"],
     choose:"Choose a demo", scenario:"Choose a scenario", reset:"Start again", back:"Choose another demo", contact:"Discuss implementation",
@@ -12,9 +12,9 @@ export const studioCopy = {
       input:"Your fictional customer question", placeholder:"Type your own example question…", submit:"Ask the sales manager", simulate:"Try simulated reply", live:"Generate AI reply", working:"Preparing reply…",
       hint:"Use a fictional question only. Do not enter real names, contact details, addresses or confidential information.",
       localNotice:"Rule-based demonstration, not a live AI answer. You can ask another question.",
-      liveNotice:"Live AI reply; each question is processed independently. No quotation or action is committed.",
+      liveNotice:"Live AI reply using recent conversation context. No quotation or action is committed.",
       consent:"I confirm this is fictional and agree to send this question to OpenAI for a demo response. A daily pseudonymous identifier is used for the demo limit.",
-      invalid:"Please enter a fictional question (5–350 characters) without contact details or links.",
+      invalid:"Enter a fictional question without contacts or links (first message 5–350 characters, follow-up 1–350).",
       unavailable:"Live AI is not available. The simulated reply is shown instead.",
       limited:"The live-demo limit has been reached. The simulated reply is shown instead.",
       customer:"Customer", assistant:"Sales manager", brief:"Suggested next step", empty:"Select an example or type a question, then ask the sales manager.",
@@ -50,7 +50,7 @@ export const studioCopy = {
     },
   },
   ua: {
-    intro:"Три інтерактивні демонстрації: AI-менеджер із продажів, голосовий адміністратор та бізнес-автоматизація. Перегляньте дев’ять прикладів або задайте власне вигадане запитання менеджеру.",
+    intro:"Три інтерактивні демонстрації: AI-менеджер із продажів, голосовий адміністратор та бізнес-автоматизація. Перегляньте дев’ять готових прикладів або створіть власний вигаданий бізнес-сценарій і продовжіть діалог.",
     modeLabels:["AI-менеджер із продажів","AI-адміністратор","Автоматизація бізнесу"],
     modeBenefits:["Перетворює запитання на кваліфіковані заявки","Обробляє типові звернення та передає їх людині","Показує шлях заявки від отримання до наступної дії"],
     choose:"Виберіть демонстрацію", scenario:"Виберіть сценарій", reset:"Почати знову", back:"Вибрати інше демо", contact:"Обговорити впровадження",
@@ -62,9 +62,9 @@ export const studioCopy = {
       input:"Ваше вигадане запитання клієнта", placeholder:"Напишіть власний приклад запитання…", submit:"Запитати менеджера", simulate:"Спробувати симуляцію", live:"Згенерувати AI-відповідь", working:"Готуємо відповідь…",
       hint:"Використовуйте лише вигадані запити. Не вводьте справжні імена, контакти, адреси чи конфіденційні дані.",
       localNotice:"Демонстрація за бізнес-правилами, не жива AI-відповідь. Можна поставити інше питання.",
-      liveNotice:"Жива AI-відповідь; кожен запит обробляється окремо. Ціни та дії не підтверджуються.",
+      liveNotice:"Жива AI-відповідь з урахуванням останніх реплік. Ціни та дії не підтверджуються.",
       consent:"Підтверджую, що запит вигаданий, і погоджуюся на його надсилання до OpenAI для демо-відповіді. Для ліміту демо використовується щоденний псевдонімізований ідентифікатор.",
-      invalid:"Введіть вигадане запитання (5–350 символів) без контактів та посилань.",
+      invalid:"Введіть вигадане запитання без контактів і посилань (перше 5–350 символів, уточнення 1–350).",
       unavailable:"Живий AI недоступний. Нижче показано симуляцію.", limited:"Ліміт живого демо вичерпано. Нижче показано симуляцію.",
       customer:"Клієнт", assistant:"Менеджер із продажів", brief:"Рекомендований наступний крок", empty:"Виберіть приклад або напишіть запитання та запитайте менеджера.",
       replies:[
@@ -99,7 +99,7 @@ export const studioCopy = {
     },
   },
   ru: {
-    intro:"Три интерактивные демонстрации: AI-менеджер продаж, голосовой администратор и бизнес-автоматизация. Посмотрите девять примеров или задайте собственный вымышленный вопрос менеджеру.",
+    intro:"Три интерактивные демонстрации: AI-менеджер продаж, голосовой администратор и бизнес-автоматизация. Посмотрите девять готовых примеров или создайте свой вымышленный бизнес-сценарий и продолжите диалог.",
     modeLabels:["AI-менеджер продаж","AI-администратор","Автоматизация бизнеса"],
     modeBenefits:["Превращает вопросы в квалифицированные заявки","Обрабатывает обычные обращения и передаёт их человеку","Показывает путь заявки от получения до следующего действия"],
     choose:"Выберите демонстрацию", scenario:"Выберите сценарий", reset:"Начать заново", back:"Выбрать другое демо", contact:"Обсудить внедрение",
@@ -111,9 +111,9 @@ export const studioCopy = {
       input:"Ваш вымышленный вопрос клиента", placeholder:"Напишите свой пример вопроса…", submit:"Спросить менеджера", simulate:"Попробовать симуляцию", live:"Сгенерировать AI-ответ", working:"Готовим ответ…",
       hint:"Используйте только вымышленные запросы. Не вводите настоящие имена, контакты, адреса или конфиденциальные данные.",
       localNotice:"Демонстрация по бизнес-правилам, не живой AI-ответ. Можно задать другой вопрос.",
-      liveNotice:"Живой AI-ответ; каждый вопрос обрабатывается отдельно. Цены и действия не подтверждаются.",
+      liveNotice:"Живой AI-ответ с учётом последних реплик. Цены и действия не подтверждаются.",
       consent:"Подтверждаю, что вопрос вымышленный, и соглашаюсь отправить его в OpenAI для демо-ответа. Для лимита демо используется ежедневный псевдонимизированный идентификатор.",
-      invalid:"Введите вымышленный вопрос (5–350 символов) без контактов и ссылок.",
+      invalid:"Введите вымышленный вопрос без контактов и ссылок (первый 5–350 символов, уточнение 1–350).",
       unavailable:"Живой AI недоступен. Ниже показана симуляция.", limited:"Лимит живого демо исчерпан. Ниже показана симуляция.",
       customer:"Клиент", assistant:"Менеджер продаж", brief:"Рекомендуемый следующий шаг", empty:"Выберите пример или напишите вопрос и спросите менеджера.",
       replies:[

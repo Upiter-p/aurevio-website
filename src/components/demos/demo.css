@@ -119,3 +119,24 @@
 @media(max-width:900px){.studio-demo-selector{grid-template-columns:1fr}.studio-demo-card{min-height:78px;padding:12px}.studio-demo-card[aria-pressed="true"]{padding:11px}}
 @media(max-width:740px){.studio-demo-active-header{align-items:flex-start;flex-direction:column;gap:4px}.studio-demo-active-header button{padding-left:0}.studio-actions-row>.demo-primary,.studio-actions-row>.demo-simulation-button{width:100%}.studio-actions-row>.demo-reset{width:100%}.studio-demo-active{margin-top:22px}.studio-workbench .demo-panel{padding:18px}.studio-mode-text>span{font-size:.84rem}.studio-mode-icon{flex-basis:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){.studio-demo *{scroll-behavior:auto!important}}
+
+/* Scenario context stays separate from the conversation; follow-ups are composed beneath replies. */
+.studio-sales-workbench{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.studio-context-panel .studio-scenarios{margin-bottom:0}
+.studio-scenario-intro{font-size:.92rem;line-height:1.55;color:#ded7ca;margin:-6px 0 14px}
+.studio-context-panel .studio-scenarios button:last-child:not([aria-pressed="true"]){border-color:#e8d3ad;color:#f6e1bc;font-weight:650}
+.studio-context-panel input[type="text"]{width:100%;background:#252720;color:#fbf7ed;border:1px solid #928b7a;border-radius:10px;padding:12px;font:inherit;font-size:1rem;min-height:48px}
+.studio-context-panel input::placeholder{color:#bbb5a5}
+.studio-context-panel input:disabled{opacity:.8}
+.studio-new-chat{margin-top:7px}
+.studio-chat-transcript{gap:17px}
+.studio-chat-transcript .studio-bubble-customer{margin-left:clamp(15px,5%,42px)}
+.studio-chat-transcript .studio-bubble:not(.studio-bubble-customer){margin-right:clamp(15px,5%,42px)}
+.studio-chat-source{margin:6px 0 0;font-size:.83rem;color:#e5d6b7;line-height:1.45}
+.studio-chat-source.is-live{color:#c7e0b0}
+.studio-chat-composer{margin-top:18px;border-top:1px solid #65635a;padding-top:4px}
+.studio-chat-composer textarea{min-height:88px}
+.studio-chat-composer .studio-actions-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.studio-chat-composer .studio-actions-row>button:only-child{grid-column:1/-1}
+.studio-chat-composer .studio-actions-row>button{font-size:.94rem;min-width:0;overflow-wrap:anywhere}
+@media(max-width:740px){.studio-sales-workbench{grid-template-columns:1fr}.studio-chat-composer .studio-actions-row{grid-template-columns:1fr}.studio-context-panel .studio-scenarios{gap:7px}.studio-chat-panel .studio-chat-transcript{gap:12px}}

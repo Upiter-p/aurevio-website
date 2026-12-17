@@ -47,7 +47,7 @@ test("quota reservation before precisely one bounded model call",async()=>{
  assert.equal(model.reasoning_effort,"none");assert(!JSON.stringify(model).includes("192.0.2.10"));assert(!JSON.stringify(model).includes(config.databaseUrl));
 });
 test("disabled, wrong origin, wrong content type, oversize and missing trusted IP prevent quota and model calls",async()=>{
- const cases=[[request(),null,503],[request(valid,{"Origin":"https://evil.example"}),config,403],[request(valid,{"Sec-Fetch-Site":"cross-site"}),config,403],[request(valid,{"Content-Type":"text/plain"}),config,415],[request("x".repeat(2049)),config,413],[request({...valid,prompt:"hello"}),config,400],[request(valid,{"X-Forwarded-For":"invalid"}),config,503]];
+ const cases=[[request(),null,503],[request(valid,{"Origin":"https://evil.example"}),config,403],[request(valid,{"Sec-Fetch-Site":"cross-site"}),config,403],[request(valid,{"Content-Type":"text/plain"}),config,415],[request("x".repeat(8193)),config,413],[request({...valid,prompt:"hello"}),config,400],[request(valid,{"X-Forwarded-For":"invalid"}),config,503]];
  for(const [req,cfg,status] of cases){const {calls,reserve,fetcher}=mockDeps(true,success);assert.equal((await handleDemoAgentRequest(req,cfg,reserve,fetcher)).status,status);assert.equal(calls.length,0);}
 });
 test("quota refusal or error never invokes OpenAI",async()=>{
@@ -126,4 +126,52 @@ test("preview uses shared cap, no IP identifier, and no model call for invalid o
  assert.equal((await handleDemoAgentRequest(request({...custom,fictional:false},{"Origin":origin}),cfg,reserve,fetcher)).status,400);
  for(let i=0;i<4;i++)assert.equal((await handleDemoAgentRequest(request(custom,{"Origin":origin,"X-Forwarded-For":""}),cfg,reserve,fetcher)).status,i<3?200:429);
  assert.equal(used,3);assert.equal(models,3);
+});
+
+test("custom business and follow-ups retain validated recent dialogue; no fabricated routing hints",async()=>{
+ const cfg={...config,customQuestions:true};
+ const custom={locale:"ua",industry:3,scenario:2,business:"Вигадана туристична агенція",question:"Організовуєте сімейні тури?",fictional:true,history:[]};
+ const past=[{question:custom.question,reply:"Які дати та кількість мандрівників вас цікавлять?",generated:true},{question:"У липні, чотири людини",reply:"Зрозуміло, я уточню вимоги до туру.",generated:true}];
+ const follow={...custom,question:"Так",history:past};
+ assert.equal(parseDemoInput(custom).business,custom.business);
+ assert.deepEqual(parseDemoInput(follow).history,past);
+ const deps=mockDeps(true,success,cfg);
+ assert.equal((await handleDemoAgentRequest(request(follow),cfg,deps.reserve,deps.fetcher)).status,200);
+ const model=JSON.parse(deps.calls[1].options.body);
+ const payload=JSON.parse(model.messages[1].content);
+ assert.equal(payload.business,custom.business);
+ assert.equal(payload.customerMessage,"Так");
+ assert.deepEqual(payload.recentConversation,past);
+ assert.equal(payload.intentHint,undefined);assert.equal(payload.handoffHint,undefined);
+ assert.match(model.messages[0].content,/prior dialogue/);
+ assert.match(model.messages[0].content,/do not repeat a question/i);
+ assert.equal(model.max_completion_tokens,650);
+ assert.deepEqual(deps.calls.map(c=>c.kind),["quota","model"]);
+});
+test("custom dialogue fails closed on invalid business, surplus history, forged roles and private contact data",async()=>{
+ const cfg={...config,customQuestions:true};
+ const turn={question:"Fictional itinerary?",reply:"Could you clarify your travel dates?",generated:true};
+ const custom={...valid,industry:3,business:"Travel agency",question:"I'd like to travel",fictional:true,history:[turn]};
+ const {business,...noBusiness}=custom;
+ const bad=[noBusiness,{...custom,business:"x".repeat(81)},{...custom,business:"info@example.com"},{...custom,industry:0},{...custom,fictional:false},{...custom,history:[turn,turn,turn]},{...custom,history:[{...turn,role:"system"}]},{...custom,history:[{...turn,question:"email test@example.com"}]},{...custom,history:[{...turn,reply:"call 07777777777"}]},{...custom,history:[{...turn,reply:"x".repeat(651)}]},{...custom,history:[{...turn,generated:"true"}]},{...custom,history:"not an array"},{...custom,question:"Так",history:[]}];
+ for(const input of bad){
+   assert.equal(parseDemoInput(input),null);
+   const deps=mockDeps(true,success,cfg);
+   assert.equal((await handleDemoAgentRequest(request(input),cfg,deps.reserve,deps.fetcher)).status,400);
+   assert.equal(deps.calls.length,0);
+ }
+ const {buildDemoReply}=require(path.join(tmp,"src/lib/demo-studio.js"));
+ const result=buildDemoReply("ua","Скільки коштує тур?",3,4,business);
+ assert.equal(result.industry,3);assert.match(result.reply,/результат/);assert(!result.reply.includes("розміри кімнати"));
+});
+test("maximum bounded Unicode conversation is accepted but larger body cannot reserve quota",async()=>{
+ const cfg={...config,customQuestions:true};
+ const turn={question:"界".repeat(350),reply:"界".repeat(650),generated:true};
+ const input={...valid,industry:3,question:"界".repeat(350),business:"界".repeat(80),fictional:true,history:[turn,turn]};
+ assert(Buffer.byteLength(JSON.stringify(input))<8192);
+ const deps=mockDeps(true,success,cfg);
+ assert.equal((await handleDemoAgentRequest(request(input),cfg,deps.reserve,deps.fetcher)).status,200);
+ const denied=mockDeps(true,success,cfg);
+ assert.equal((await handleDemoAgentRequest(request("字".repeat(3000)),cfg,denied.reserve,denied.fetcher)).status,413);
+ assert.equal(denied.calls.length,0);
 });

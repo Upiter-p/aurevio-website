@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
 import { localePath, type SiteLocale } from "@/lib/seo";
-import { buildDemoReply, DEMO_QUESTION_MAX, safeDemoQuestion } from "@/lib/demo-studio";
+import { buildDemoReply, DEMO_QUESTION_MAX, DEMO_BUSINESS_MAX, DEMO_HISTORY_MAX, safeDemoQuestion, safeDemoBusiness } from "@/lib/demo-studio";
 import type { DemoOutput } from "@/lib/demo-agent";
 import { studioCopy } from "./studio-copy";
 
@@ -17,9 +17,9 @@ function DemoIcon({mode}:{mode:Mode}) {
     {mode===0?<><rect x="3" y="6" width="18" height="14" rx="4"/><path d="M12 6V3M8.5 12h.01M15.5 12h.01M9 16h6"/></>:mode===1?<><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19v1a2 2 0 0 1-2 2h-3"/></>:<><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M10 6h5a3 3 0 0 1 3 3v6M6 9v8a1 1 0 0 0 1 1h7M15 12l3 3 3-3"/></>}
   </svg>;
 }
-function Choices({labels,selected,onSelect,label}:{labels:readonly string[];selected:number;onSelect:(i:number)=>void;label:string}) {
+function Choices({labels,selected,onSelect,label,disabled=false}:{labels:readonly string[];selected:number;onSelect:(i:number)=>void;label:string;disabled?:boolean}) {
   return <div className="studio-scenarios" role="group" aria-label={label}>
-    {labels.map((name,i)=><button key={name} type="button" aria-pressed={i===selected} onClick={()=>onSelect(i)}>{name}</button>)}
+    {labels.map((name,i)=><button key={name} type="button" aria-pressed={i===selected} disabled={disabled} onClick={()=>onSelect(i)}>{name}</button>)}
   </div>;
 }
 function Bubble({label,children,customer=false}:{label:string;children:ReactNode;customer?:boolean}) {
@@ -58,53 +58,62 @@ export function DemoStudio({locale,liveEnabled=false,previewTest=false}:{locale:
 
 function SalesDemo({locale,t,liveEnabled,previewTest}:{locale:SiteLocale;t:Copy;liveEnabled:boolean;previewTest:boolean}) {
   const s=t.sales;
-  const trial = {
-    en:{notice:"Private test: 3 live requests total within 24 hours, including failed attempts. Simulation remains free.", consent:"I confirm this is fictional and consent to send this example to OpenAI. The trial stores only a shared request count."},
-    ua:{notice:"Приватний тест: 3 живі запити загалом протягом 24 годин, включно з невдалими спробами. Симуляція залишається безкоштовною.", consent:"Підтверджую, що приклад вигаданий, та погоджуюся на його надсилання до OpenAI. Тест зберігає лише загальний лічильник запитів."},
-    ru:{notice:"Закрытый тест: 3 живых запроса всего за 24 часа, включая неудачные попытки. Симуляция остаётся бесплатной.", consent:"Подтверждаю, что пример вымышленный, и согласен отправить его в OpenAI. Тест хранит только общий счётчик запросов."},
+  const chat = {
+    en:{custom:"Your own scenario",business:"Fictional business or industry",businessPlaceholder:"e.g. Travel agency, hair salon, online shop",businessError:"Enter a fictional business type (2–80 characters, no contact details or links).",intro:"Choose an example or create a scenario for any kind of business.",title:"Conversation with the sales manager",follow:"Your follow-up",followPlaceholder:"Answer the manager or ask another question…",send:"Send to AI",continue:"Send follow-up to AI",newChat:"New conversation",context:"AI uses the two most recent exchanges in this conversation. The conversation stays on this page until you start again or leave.",trial:"Private 24-hour trial: 3 live requests in total, including failed attempts. Every AI turn counts as one request; simulation is free.",consent:"I confirm that all examples are fictional and agree to send the business description, my questions and the recent conversation to OpenAI when I choose Send to AI.",quotaPrivacy:"A daily pseudonymous identifier is used for the demo limit.",live:"Live AI",sim:"Simulation",latest:"Latest suggested next step",end:"The live test limit has been reached. You can still use the simulation."},
+    ua:{custom:"Власний сценарій",business:"Вигадана сфера бізнесу",businessPlaceholder:"Наприклад: туристична агенція, салон краси, інтернет-магазин",businessError:"Вкажіть вигадану сферу бізнесу (2–80 символів, без контактів і посилань).",intro:"Виберіть готовий приклад або створіть власний сценарій для будь-якого бізнесу.",title:"Діалог із менеджером з продажів",follow:"Ваше уточнення",followPlaceholder:"Відповідайте менеджеру або поставте наступне запитання…",send:"Надіслати AI",continue:"Надіслати уточнення AI",newChat:"Новий діалог",context:"AI враховує два останні обміни репліками. Історія залишається на цій сторінці до початку нового діалогу або виходу.",trial:"Приватний тест на 24 години: 3 живі запити загалом, включно з невдалими спробами. Кожна AI-відповідь — один запит; симуляція безкоштовна.",consent:"Підтверджую, що всі приклади вигадані, та погоджуюся надсилати опис бізнесу, мої запитання й попередні репліки до OpenAI, коли натискаю «Надіслати AI».",quotaPrivacy:"Для ліміту демо використовується щоденний псевдонімізований ідентифікатор.",live:"Живий AI",sim:"Симуляція",latest:"Рекомендований наступний крок",end:"Ліміт живого тесту вичерпано. Симуляція залишається доступною."},
+    ru:{custom:"Свой сценарий",business:"Вымышленная сфера бизнеса",businessPlaceholder:"Например: турагентство, салон красоты, интернет-магазин",businessError:"Укажите вымышленную сферу бизнеса (2–80 символов, без контактов и ссылок).",intro:"Выберите готовый пример или создайте свой сценарий для любого бизнеса.",title:"Диалог с менеджером продаж",follow:"Ваше уточнение",followPlaceholder:"Ответьте менеджеру или задайте следующий вопрос…",send:"Отправить AI",continue:"Отправить уточнение AI",newChat:"Новый диалог",context:"AI учитывает два последних обмена репликами. История остаётся на этой странице до начала нового диалога или выхода.",trial:"Закрытый тест на 24 часа: 3 живых запроса всего, включая неудачные попытки. Каждый AI-ответ — один запрос; симуляция бесплатна.",consent:"Подтверждаю, что все примеры вымышлены, и соглашаюсь отправлять описание бизнеса, мои вопросы и предыдущие реплики в OpenAI, когда нажимаю «Отправить AI».",quotaPrivacy:"Для лимита демо используется ежедневный псевдонимизированный идентификатор.",live:"Живой AI",sim:"Симуляция",latest:"Рекомендуемый следующий шаг",end:"Лимит живого теста исчерпан. Симуляция остаётся доступной."},
   }[locale];
   const [selected,setSelected]=useState(0);
+  const [business,setBusiness]=useState("");
   const [draft,setDraft]=useState<string>(s.messages[0]);
   const [history,setHistory]=useState<Exchange[]>([]);
   const [consent,setConsent]=useState(false);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
+  const [exhausted,setExhausted]=useState(false);
   const pending=useRef<AbortController|null>(null);
-  const output=useRef<HTMLElement>(null);
+  const lastExchange=useRef<HTMLDivElement>(null);
+  const own=selected===3;
+  const follow=history.length>0;
+  const last=history.at(-1);
   useEffect(()=>()=>pending.current?.abort(),[]);
-  function cancel() {pending.current?.abort();pending.current=null;setBusy(false);}
-  function select(i:number) {cancel();setSelected(i);setDraft(s.messages[i]);setHistory([]);setConsent(false);setError("");}
+  function select(i:number) {
+    if(busy||pending.current)return;
+    setSelected(i);setBusiness("");setDraft(i===3?"":s.messages[i]);setHistory([]);setConsent(false);setError("");
+  }
   function showResult(exchange:Exchange) {
-    setHistory(previous=>[...previous,exchange].slice(-3));
-    requestAnimationFrame(()=>{if(window.matchMedia("(max-width: 740px)").matches)output.current?.scrollIntoView({block:"start",behavior:"auto"});});
+    setHistory(previous=>[...previous,exchange].slice(-8));
+    setDraft("");
+    requestAnimationFrame(()=>lastExchange.current?.scrollIntoView({block:"nearest",behavior:"auto"}));
   }
   function prepare() {
-    const question=safeDemoQuestion(draft);
+    const sector=own?safeDemoBusiness(business):undefined;
+    if(own&&!sector){setError(chat.businessError);return null;}
+    const question=safeDemoQuestion(draft,follow);
     if(!question){setError(s.invalid);return null;}
     setError("");
-    const fallback=draft.trim()===s.messages[selected] ? s.intents[selected] : 4;
-    const local=buildDemoReply(locale,question,s.industries[selected],fallback);
-    return {question,local};
+    const fallback=!follow&&!own&&draft.trim()===s.messages[selected] ? s.intents[selected] : 4;
+    const local=buildDemoReply(locale,question,own?3:s.industries[selected],fallback,sector??undefined);
+    return {question,local,business:sector??undefined};
   }
-  function simulate(event:FormEvent) {
-    event.preventDefault();
+  function simulate() {
     if(busy)return;
     const prepared=prepare();if(!prepared)return;
     showResult({question:prepared.question,reply:prepared.local.reply,nextStep:prepared.local.nextStep,generated:false});
-    setConsent(false);
   }
   async function liveReply() {
-    if(!liveEnabled||!consent||pending.current)return;
+    if(!liveEnabled||exhausted||!consent||pending.current)return;
     const prepared=prepare();if(!prepared)return;
-    const {question,local}=prepared;
-    const controller=new AbortController();pending.current=controller;setBusy(true);setConsent(false);
+    const {question,local,business:sector}=prepared;
+    const context=history.slice(-DEMO_HISTORY_MAX).map(({question,reply,generated})=>({question,reply,generated}));
+    const controller=new AbortController();pending.current=controller;setBusy(true);
     const timeout=setTimeout(()=>controller.abort(),32000);
     function fallback(notice:string) {
       if(pending.current===controller)showResult({question,reply:local.reply,nextStep:local.nextStep,generated:false,notice});
     }
     try {
-      const res=await fetch("/api/demo-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({locale,industry:local.industry,scenario:local.scenario,question,fictional:true}),signal:controller.signal});
-      if(!res.ok){fallback(res.status===429?s.limited:s.unavailable);return;}
+      const res=await fetch("/api/demo-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({locale,industry:own?3:s.industries[selected],scenario:local.scenario,question,fictional:true,history:context,...(sector?{business:sector}:{})}),signal:controller.signal});
+      if(!res.ok){if(res.status===429)setExhausted(true);fallback(res.status===429?s.limited:s.unavailable);return;}
       const data=await res.json() as {result?:DemoOutput};
       if(pending.current!==controller)return;
       if(typeof data.result?.reply!=="string"||typeof data.result?.nextStep!=="string"){fallback(s.unavailable);return;}
@@ -112,37 +121,43 @@ function SalesDemo({locale,t,liveEnabled,previewTest}:{locale:SiteLocale;t:Copy;
     } catch {fallback(s.unavailable);}
     finally {clearTimeout(timeout);if(pending.current===controller){pending.current=null;setBusy(false);}}
   }
-  return <div className="demo-workbench studio-workbench">
-    <section className="demo-panel studio-input-panel">
+  function submit(event:FormEvent) {
+    event.preventDefault();
+    if(liveEnabled&&!exhausted){void liveReply();}else{simulate();}
+  }
+  return <div className="demo-workbench studio-workbench studio-sales-workbench">
+    <section className="demo-panel studio-context-panel">
       <h3>{t.scenario}</h3>
-      <Choices labels={s.labels} selected={selected} onSelect={select} label={t.scenario}/>
-      <form onSubmit={simulate}>
-        <label htmlFor="studio-question">{s.input}</label>
-        <textarea id="studio-question" maxLength={DEMO_QUESTION_MAX} rows={4} value={draft} placeholder={s.placeholder} disabled={busy} onChange={e=>{setDraft(e.target.value);setConsent(false);setError("");}} aria-describedby="studio-question-hint"/>
-        <p className="studio-hint" id="studio-question-hint">{s.hint}</p>
+      <p className="studio-scenario-intro">{chat.intro}</p>
+      <Choices labels={[...s.labels,chat.custom]} selected={selected} onSelect={select} label={t.scenario} disabled={busy}/>
+      {own&&<><label htmlFor="studio-business">{chat.business}</label><input id="studio-business" type="text" value={business} maxLength={DEMO_BUSINESS_MAX} placeholder={chat.businessPlaceholder} disabled={busy||follow} onChange={e=>{setBusiness(e.target.value);setConsent(false);setError("");}}/></>}
+      {follow&&<button className="demo-reset studio-new-chat" type="button" disabled={busy} onClick={()=>{if(own){setHistory([]);setDraft("");setConsent(false);setError("");}else{select(selected);}}}>{chat.newChat}</button>}
+    </section>
+    <section className="demo-panel studio-input-panel studio-chat-panel" aria-label={chat.title}>
+      <h3>{chat.title}</h3>
+      <div role="log" className="studio-transcript studio-chat-transcript" aria-live="polite" aria-busy={busy}>
+        {!follow&&!busy&&<p className="demo-empty">{s.empty}</p>}
+        {history.map((entry,index)=><div className="studio-exchange" key={index} ref={index===history.length-1?lastExchange:undefined}>
+          <Bubble label={s.customer} customer>{entry.question}</Bubble>
+          <div><Bubble label={s.assistant}>{entry.reply}</Bubble><p className={"studio-chat-source"+(entry.generated?" is-live":"")}>{entry.generated?chat.live:chat.sim}{entry.notice?" — "+entry.notice:""}</p></div>
+        </div>)}
+        {busy&&<p className="demo-loading" role="status">{s.working}</p>}
+      </div>
+      <form onSubmit={submit} className="studio-chat-composer">
+        <label htmlFor="studio-question">{follow?chat.follow:s.input}</label>
+        <textarea id="studio-question" maxLength={DEMO_QUESTION_MAX} rows={3} value={draft} placeholder={follow?chat.followPlaceholder:s.placeholder} disabled={busy} onChange={e=>{setDraft(e.target.value);setError("");}} aria-describedby="studio-question-hint"/>
+        <p className="studio-hint" id="studio-question-hint">{s.hint}{liveEnabled?" "+chat.context:""}</p>
         {error&&<p className="studio-error" role="alert">{error}</p>}
-        {liveEnabled&&previewTest&&<p className="studio-mode-notice">{trial.notice}</p>}
-        {liveEnabled&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/><span>{previewTest?trial.consent:s.consent}</span></label>}
+        {liveEnabled&&previewTest&&<p className="studio-mode-notice">{chat.trial}</p>}
+        {liveEnabled&&!exhausted&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/><span>{chat.consent}{previewTest?"": " "+chat.quotaPrivacy}</span></label>}
+        {exhausted&&<p className="studio-mode-notice" role="status">{chat.end}</p>}
         <div className="demo-actions studio-actions-row">
-          <button className={liveEnabled?"demo-simulation-button":"demo-primary"} type="submit" disabled={busy}>{liveEnabled?s.simulate:s.submit}</button>
-          {liveEnabled&&<button type="button" className="demo-primary" disabled={busy||!consent} onClick={liveReply}>{busy?s.working:s.live}</button>}
-          <button className="demo-reset" type="button" onClick={()=>select(0)}>{t.reset}</button>
+          {liveEnabled&&!exhausted&&<button className="demo-primary" type="submit" disabled={busy||!consent||!draft.trim()}>{busy?s.working:follow?chat.continue:chat.send}</button>}
+          <button className={liveEnabled&&!exhausted?"demo-simulation-button":"demo-primary"} type={liveEnabled&&!exhausted?"button":"submit"} disabled={busy||!draft.trim()} onClick={liveEnabled&&!exhausted?simulate:undefined}>{liveEnabled?s.simulate:s.submit}</button>
         </div>
       </form>
       {!liveEnabled&&<p className="studio-mode-notice">{t.local}</p>}
-    </section>
-    <section ref={output} className="demo-panel studio-result-panel" aria-live="polite" aria-busy={busy} aria-label={s.assistant}>
-      <h3>{s.assistant}</h3>
-      {history.length===0&&!busy&&<p className="demo-empty">{s.empty}</p>}
-      <div className="studio-transcript">
-        {history.map((entry,index)=><div className="studio-exchange" key={index}>
-          <Bubble label={s.customer} customer>{entry.question}</Bubble>
-          <Bubble label={s.assistant}>{entry.reply}</Bubble>
-          <div className="studio-outcome"><strong>{s.brief}</strong><p>{entry.nextStep}</p><small>{entry.notice??(entry.generated?s.liveNotice:s.localNotice)}</small></div>
-        </div>)}
-      </div>
-      {busy&&<p className="demo-loading" role="status">{s.working}</p>}
-      {history.length>0&&<ResultContact locale={locale} t={t}/>}
+      {last&&<><div className="studio-outcome" aria-live="polite"><strong>{chat.latest}</strong><p>{last.nextStep}</p><small>{last.generated?s.liveNotice:s.localNotice}</small></div><ResultContact locale={locale} t={t}/></>}
     </section>
   </div>;
 }
