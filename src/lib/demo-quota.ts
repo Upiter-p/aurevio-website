@@ -28,7 +28,9 @@ async function reserve(config:DemoConfig, visitorHash:string,voice:boolean):Prom
   const query=voice?(config.previewTest
     ? db<{allowed:boolean}[]>`select aurevio_demo.reserve_voice_preview_request() as allowed`
     : db<{allowed:boolean}[]>`select aurevio_demo.reserve_voice_request(${visitorHash}) as allowed`) : config.previewTest
-    ? db<{allowed:boolean}[]>`select aurevio_demo.reserve_preview_request() as allowed`
+    ? (config.advancedModes
+      ? db<{allowed:boolean}[]>`select aurevio_demo.reserve_advanced_preview_request() as allowed`
+      : db<{allowed:boolean}[]>`select aurevio_demo.reserve_preview_request() as allowed`)
     : db<{allowed:boolean}[]>`select aurevio_demo.reserve_request(${visitorHash}) as allowed`;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
