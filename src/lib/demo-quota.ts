@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { SUPABASE_ROOT_CA } from "./certs/supabase-ca";
 import type { DemoConfig } from "./demo-agent";
 
 type Client = ReturnType<typeof postgres>;
@@ -13,7 +14,8 @@ function getClient(config: DemoConfig): Client {
     // Supabase shared transaction pooler; prepared statements are not supported.
     prepare:false, max:1, max_pipeline:1, idle_timeout:10, connect_timeout:5,
     queue_timeout:4, query_timeout:6, cancel_timeout:1,
-    ssl:{rejectUnauthorized:true},
+    // Verify the official Supabase certificate and hostname; never disable validation.
+    ssl:{rejectUnauthorized:true,ca:SUPABASE_ROOT_CA},
   });
   return client;
 }
