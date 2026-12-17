@@ -52,7 +52,7 @@ export default async function DemoPage(request: Request) {
       </header>
       <h1>{t.title}</h1>
       <p className="demo-intro">{studioCopy[locale].intro}</p>
-      <DemoStudio key={locale} locale={locale} liveEnabled={Boolean(config?.customQuestions)} previewTest={Boolean(config?.previewTest)}/>
+      <DemoStudio key={locale} locale={locale} liveEnabled={Boolean(config?.customQuestions)} previewTest={Boolean(config?.previewTest)} advancedEnabled={Boolean(config?.customQuestions&&config.advancedModes)} voiceEnabled={Boolean(config?.advancedModes&&config.voiceEnabled)}/>
       <section className="demo-about" aria-labelledby="demo-about-title">
         <h2 id="demo-about-title">{live.aboutTitle}</h2><p>{live.aboutIntro}</p>
         <div className="demo-about-grid">{live.cards.map(([title,body])=><article className="demo-panel" key={title}><h3>{title}</h3><p>{body}</p></article>)}</div>

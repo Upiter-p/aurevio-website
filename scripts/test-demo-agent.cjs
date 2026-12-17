@@ -3,10 +3,11 @@ const {test,after}=require("node:test");
 const assert=require("node:assert/strict");
 const ts=require("typescript"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"aurevio-demo-tests-"));
-for(const file of ["src/lib/demo-agent.ts","src/lib/seo.ts","src/components/demos/copy.ts","src/components/demos/studio-copy.ts","src/lib/demo-studio.ts"]){
+for(const file of ["src/lib/demo-agent.ts","src/lib/demo-voice.ts","src/lib/seo.ts","src/components/demos/copy.ts","src/components/demos/studio-copy.ts","src/lib/demo-studio.ts"]){
  const output=path.join(tmp,file.replace(/\.ts$/,".js"));fs.mkdirSync(path.dirname(output),{recursive:true});
- fs.writeFileSync(output,ts.transpileModule(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+ fs.writeFileSync(output,ts.transpileModule(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText);
 }
+fs.symlinkSync(path.join(__dirname,"..","node_modules"),path.join(tmp,"node_modules"),"dir");
 const {getDemoLiveConfig,parseDemoInput,validateDemoOutput,handleDemoAgentRequest,reserveDemoRequest,DEMO_LIMITS}=require(path.join(tmp,"src/lib/demo-agent.js"));
 after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
 const ref="abcdefghijklmnopqrst";
@@ -174,4 +175,37 @@ test("maximum bounded Unicode conversation is accepted but larger body cannot re
  const denied=mockDeps(true,success,cfg);
  assert.equal((await handleDemoAgentRequest(request("字".repeat(3000)),cfg,denied.reserve,denied.fetcher)).status,413);
  assert.equal(denied.calls.length,0);
+});
+test("live receptionist and workflow require advanced mode; workflow returns strict draft classification",async()=>{
+ const advanced={...config,customQuestions:true,advancedModes:true};
+ const reception={...valid,mode:"reception",question:"Can I book a service tomorrow?",fictional:true};
+ const automation={...valid,mode:"automation",question:"Please provide a fictional quote for repairs.",fictional:true};
+ const blocked=mockDeps(true,success,{...config,customQuestions:true});
+ assert.equal((await handleDemoAgentRequest(request(reception),{...config,customQuestions:true},blocked.reserve,blocked.fetcher)).status,503);
+ assert.equal(blocked.calls.length,0);
+ const live=mockDeps(true,success,advanced);
+ assert.equal((await handleDemoAgentRequest(request(reception),advanced,live.reserve,live.fetcher)).status,200);
+ assert.match(JSON.parse(live.calls[1].options.body).messages[0].content,/front-desk AI receptionist/);
+ const output={reply:"Thank you for the fictional request.",nextStep:"Ask a human to review requirements.",summary:"Customer requests a repair quote.",category:"sales",priority:"normal"};
+ const deps=mockDeps(true,{choices:[{finish_reason:"stop",message:{content:JSON.stringify(output)}}]},advanced);
+ assert.deepEqual((await (await handleDemoAgentRequest(request(automation),advanced,deps.reserve,deps.fetcher)).json()).result,output);
+ assert.equal(JSON.parse(deps.calls[1].options.body).response_format.json_schema.schema.required.length,5);
+ const {validateAutomationOutput}=require(path.join(tmp,"src/lib/demo-agent.js"));
+ assert.equal(validateAutomationOutput({...output,category:["sales"]}),null);
+ assert.equal(parseDemoInput({...automation,history:[{question:"test",reply:"A previous response",generated:true}]}),null);
+});
+test("voice validates duration, consent, schema and strict quota before generating once",async()=>{
+ const {parseVoiceInput,handleVoiceRequest,pcmWav,VOICE_PCM_MAX}=require(path.join(tmp,"src/lib/demo-voice.js"));
+ const pcm=Buffer.alloc(24000), audio=pcm.toString("base64"),input={locale:"ua",scenario:3,business:"Шиномонтаж",fictional:true,audio,history:[]};
+ const cfg={...config,voiceEnabled:true,advancedModes:true};
+ const mk=(body=input,headers={})=>new Request("https://aurevio.pro/api/demo-voice",{method:"POST",headers:{Origin:"https://aurevio.pro","Content-Type":"application/json","X-Forwarded-For":"192.0.2.2",...headers},body:JSON.stringify(body)});
+ const wav=pcmWav(pcm);assert.equal(wav.toString("ascii",0,4),"RIFF");assert.equal(wav.readUInt32LE(24),24000);assert.equal(wav.readUInt32LE(40),pcm.length);
+ assert(parseVoiceInput(input));assert(parseVoiceInput({...input,audio:Buffer.alloc(VOICE_PCM_MAX).toString("base64")}));
+ for(const item of [{...input,fictional:false},{...input,scenario:0},{...input,audio:"not audio"},{...input,audio:Buffer.alloc(VOICE_PCM_MAX+2).toString("base64")},{...input,audio:Buffer.alloc(200).toString("base64")},{...input,business:"https://example.com"},{...input,extra:true}] )assert.equal(parseVoiceInput(item),null);
+ const calls=[];const provider=async()=>{calls.push("provider");return {reply:"Чудово, який діаметр коліс?",transcript:"Заміна шин",wav:wav.toString("base64")};};
+ const quota=async()=>{calls.push("quota");return true;};
+ for(const [req,c,status] of [[mk(),{...cfg,voiceEnabled:false},503],[mk(input,{Origin:"https://evil.example"}),cfg,403],[mk({...input,fictional:false}),cfg,400],[mk(input,{"Content-Type":"text/plain"}),cfg,415],[mk(input,{"Content-Length":"900000"}),cfg,413]]){assert.equal((await handleVoiceRequest(req,c,quota,provider)).status,status);}
+ assert.deepEqual(calls,[]);
+ assert.equal((await handleVoiceRequest(mk(),cfg,async()=>false,provider)).status,429);assert.deepEqual(calls,[]);
+ assert.equal((await handleVoiceRequest(mk(),cfg,quota,provider)).status,200);assert.deepEqual(calls,["quota","provider"]);
 });

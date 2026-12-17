@@ -5,7 +5,9 @@ import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
 import { localePath, type SiteLocale } from "@/lib/seo";
 import { buildDemoReply, DEMO_QUESTION_MAX, DEMO_BUSINESS_MAX, DEMO_HISTORY_MAX, safeDemoQuestion, safeDemoBusiness } from "@/lib/demo-studio";
-import type { DemoOutput } from "@/lib/demo-agent";
+import type { DemoOutput, AutomationOutput } from "@/lib/demo-agent";
+import { advancedCopy } from "./advanced-copy";
+import { VoiceDemo } from "./voice-demo";
 import { studioCopy } from "./studio-copy";
 
 type Mode = 0 | 1 | 2;
@@ -29,9 +31,10 @@ function ResultContact({locale,t}:{locale:SiteLocale;t:Copy}) {
   return <Link className="demo-primary studio-contact" href={localePath("/",locale)+"#contact"}>{t.contact}<span aria-hidden="true">→</span></Link>;
 }
 
-export function DemoStudio({locale,liveEnabled=false,previewTest=false}:{locale:SiteLocale;liveEnabled?:boolean;previewTest?:boolean}) {
+export function DemoStudio({locale,liveEnabled=false,previewTest=false,advancedEnabled=false,voiceEnabled=false}:{locale:SiteLocale;liveEnabled?:boolean;previewTest?:boolean;advancedEnabled?:boolean;voiceEnabled?:boolean}) {
   const t=studioCopy[locale];
   const [mode,setMode]=useState<Mode>(0);
+  const [textExhausted,setTextExhausted]=useState(false);
   const selector=useRef<HTMLElement>(null);
   const panel=useRef<HTMLElement>(null);
   function select(i:Mode) {
@@ -50,14 +53,17 @@ export function DemoStudio({locale,liveEnabled=false,previewTest=false}:{locale:
       <header className="studio-demo-active-header"><div><h2 id="studio-demo-title">{t.modeLabels[mode]}</h2><p>{t.modeBenefits[mode]}</p></div>
         <button className="demo-reset" type="button" onClick={()=>selector.current?.scrollIntoView({block:"start",behavior:"auto"})}>{t.back}</button>
       </header>
-      {mode===0?<SalesDemo locale={locale} t={t} liveEnabled={liveEnabled} previewTest={previewTest}/>:mode===1?<ReceptionDemo locale={locale} t={t}/>:<AutomationDemo locale={locale} t={t}/>}
+      {mode===0?<SalesDemo locale={locale} t={t} liveEnabled={liveEnabled} previewTest={previewTest} exhausted={textExhausted} onExhausted={()=>setTextExhausted(true)}/>:mode===1?<ReceptionPanel locale={locale} t={t} advancedEnabled={advancedEnabled} voiceEnabled={voiceEnabled} previewTest={previewTest} exhausted={textExhausted} onExhausted={()=>setTextExhausted(true)}/>:<AutomationPanel locale={locale} t={t} advancedEnabled={advancedEnabled} exhausted={textExhausted} onExhausted={()=>setTextExhausted(true)}/>}
       <p className="studio-demo-boundary">{t.demoOnly}</p>
     </section>
   </div>;
 }
 
-function SalesDemo({locale,t,liveEnabled,previewTest}:{locale:SiteLocale;t:Copy;liveEnabled:boolean;previewTest:boolean}) {
+function SalesDemo({locale,t,liveEnabled,previewTest,exhausted,onExhausted,reception=false}:{locale:SiteLocale;t:Copy;liveEnabled:boolean;previewTest:boolean;exhausted:boolean;onExhausted:()=>void;reception?:boolean}) {
   const s=t.sales;
+  const a=advancedCopy[locale];
+  const labels=reception?t.reception.labels:s.labels;
+  const messages=reception?t.reception.caller:s.messages;
   const chat = {
     en:{custom:"Your own scenario",business:"Fictional business or industry",businessPlaceholder:"e.g. Travel agency, hair salon, online shop",businessError:"Enter a fictional business type (2–80 characters, no contact details or links).",intro:"Choose an example or create a scenario for any kind of business.",title:"Conversation with the sales manager",follow:"Your follow-up",followPlaceholder:"Answer the manager or ask another question…",send:"Send to AI",continue:"Send follow-up to AI",newChat:"New conversation",context:"AI uses the two most recent exchanges in this conversation. The conversation stays on this page until you start again or leave.",trial:"Private 24-hour trial: 3 live requests in total, including failed attempts. Every AI turn counts as one request; simulation is free.",consent:"I confirm that all examples are fictional and agree to send the business description, my questions and the recent conversation to OpenAI when I choose Send to AI.",quotaPrivacy:"A daily pseudonymous identifier is used for the demo limit.",live:"Live AI",sim:"Simulation",latest:"Latest suggested next step",end:"The live test limit has been reached. You can still use the simulation."},
     ua:{custom:"Власний сценарій",business:"Вигадана сфера бізнесу",businessPlaceholder:"Наприклад: туристична агенція, салон краси, інтернет-магазин",businessError:"Вкажіть вигадану сферу бізнесу (2–80 символів, без контактів і посилань).",intro:"Виберіть готовий приклад або створіть власний сценарій для будь-якого бізнесу.",title:"Діалог із менеджером з продажів",follow:"Ваше уточнення",followPlaceholder:"Відповідайте менеджеру або поставте наступне запитання…",send:"Надіслати AI",continue:"Надіслати уточнення AI",newChat:"Новий діалог",context:"AI враховує два останні обміни репліками. Історія залишається на цій сторінці до початку нового діалогу або виходу.",trial:"Приватний тест на 24 години: 3 живі запити загалом, включно з невдалими спробами. Кожна AI-відповідь — один запит; симуляція безкоштовна.",consent:"Підтверджую, що всі приклади вигадані, та погоджуюся надсилати опис бізнесу, мої запитання й попередні репліки до OpenAI, коли натискаю «Надіслати AI».",quotaPrivacy:"Для ліміту демо використовується щоденний псевдонімізований ідентифікатор.",live:"Живий AI",sim:"Симуляція",latest:"Рекомендований наступний крок",end:"Ліміт живого тесту вичерпано. Симуляція залишається доступною."},
@@ -65,21 +71,24 @@ function SalesDemo({locale,t,liveEnabled,previewTest}:{locale:SiteLocale;t:Copy;
   }[locale];
   const [selected,setSelected]=useState(0);
   const [business,setBusiness]=useState("");
-  const [draft,setDraft]=useState<string>(s.messages[0]);
+  const [draft,setDraft]=useState<string>(messages[0]);
   const [history,setHistory]=useState<Exchange[]>([]);
   const [consent,setConsent]=useState(false);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
-  const [exhausted,setExhausted]=useState(false);
+  const [finished,setFinished]=useState(false);
+  const [simulation,setSimulation]=useState(!liveEnabled);
+  const [notice,setNotice]=useState("");
   const pending=useRef<AbortController|null>(null);
   const lastExchange=useRef<HTMLDivElement>(null);
   const own=selected===3;
   const follow=history.length>0;
   const last=history.at(-1);
+  const ended=finished||(liveEnabled&&exhausted&&!simulation);
   useEffect(()=>()=>pending.current?.abort(),[]);
   function select(i:number) {
     if(busy||pending.current)return;
-    setSelected(i);setBusiness("");setDraft(i===3?"":s.messages[i]);setHistory([]);setConsent(false);setError("");
+    setSelected(i);setBusiness("");setDraft(i===3?"":messages[i]);setHistory([]);setConsent(false);setError("");setNotice("");setFinished(false);setSimulation(!liveEnabled);
   }
   function showResult(exchange:Exchange) {
     setHistory(previous=>[...previous,exchange].slice(-8));
@@ -91,9 +100,14 @@ function SalesDemo({locale,t,liveEnabled,previewTest}:{locale:SiteLocale;t:Copy;
     if(own&&!sector){setError(chat.businessError);return null;}
     const question=safeDemoQuestion(draft,follow);
     if(!question){setError(s.invalid);return null;}
-    setError("");
-    const fallback=!follow&&!own&&draft.trim()===s.messages[selected] ? s.intents[selected] : 4;
-    const local=buildDemoReply(locale,question,own?3:s.industries[selected],fallback,sector??undefined);
+    setError("");setNotice("");
+    const fallback=!follow&&!own&&draft.trim()===messages[selected] ? s.intents[selected] : 4;
+    const local:{reply:string;nextStep:string;scenario:number}=buildDemoReply(locale,question,own?3:reception?0:s.industries[selected],fallback,sector??undefined);
+    if(reception) {
+      const responseIndex=t.reception.options[Math.min(selected,2)].findIndex(v=>v.toLowerCase()===question.toLowerCase());
+      local.reply=own?local.reply:responseIndex>=0?t.reception.closing[selected][responseIndex]:t.reception.replies[selected];
+      local.nextStep=own?local.nextStep:responseIndex>=0?t.reception.routes[selected][responseIndex]:t.reception.review;
+    }
     return {question,local,business:sector??undefined};
   }
   function simulate() {
@@ -102,62 +116,69 @@ function SalesDemo({locale,t,liveEnabled,previewTest}:{locale:SiteLocale;t:Copy;
     showResult({question:prepared.question,reply:prepared.local.reply,nextStep:prepared.local.nextStep,generated:false});
   }
   async function liveReply() {
-    if(!liveEnabled||exhausted||!consent||pending.current)return;
+    if(!liveEnabled||exhausted||finished||!consent||pending.current)return;
     const prepared=prepare();if(!prepared)return;
     const {question,local,business:sector}=prepared;
     const context=history.slice(-DEMO_HISTORY_MAX).map(({question,reply,generated})=>({question,reply,generated}));
     const controller=new AbortController();pending.current=controller;setBusy(true);
     const timeout=setTimeout(()=>controller.abort(),32000);
     function fallback(notice:string) {
-      if(pending.current===controller)showResult({question,reply:local.reply,nextStep:local.nextStep,generated:false,notice});
+      if(pending.current===controller)setNotice(notice);
     }
     try {
-      const res=await fetch("/api/demo-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({locale,industry:own?3:s.industries[selected],scenario:local.scenario,question,fictional:true,history:context,...(sector?{business:sector}:{})}),signal:controller.signal});
-      if(!res.ok){if(res.status===429)setExhausted(true);fallback(res.status===429?s.limited:s.unavailable);return;}
+      const res=await fetch("/api/demo-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({locale,industry:own?3:reception?0:s.industries[selected],scenario:reception?Math.min(selected,2):local.scenario,question,fictional:true,history:context,...(reception?{mode:"reception"}:{}),...(sector?{business:sector}:{})}),signal:controller.signal});
+      if(!res.ok){if(res.status===429){onExhausted();setFinished(true);}fallback(res.status===429?a.limit:a.failed);return;}
       const data=await res.json() as {result?:DemoOutput};
       if(pending.current!==controller)return;
-      if(typeof data.result?.reply!=="string"||typeof data.result?.nextStep!=="string"){fallback(s.unavailable);return;}
+      if(typeof data.result?.reply!=="string"||typeof data.result?.nextStep!=="string"){fallback(a.failed);return;}
       showResult({question,reply:data.result.reply,nextStep:data.result.nextStep,generated:true});
-    } catch {fallback(s.unavailable);}
+    } catch {fallback(a.failed);}
     finally {clearTimeout(timeout);if(pending.current===controller){pending.current=null;setBusy(false);}}
   }
   function submit(event:FormEvent) {
     event.preventDefault();
-    if(liveEnabled&&!exhausted){void liveReply();}else{simulate();}
+    if(liveEnabled&&!exhausted&&!simulation&&!finished){void liveReply();}else if(!ended){simulate();}
   }
   return <div className="demo-workbench studio-workbench studio-sales-workbench">
     <section className="demo-panel studio-context-panel">
       <h3>{t.scenario}</h3>
       <p className="studio-scenario-intro">{chat.intro}</p>
-      <Choices labels={[...s.labels,chat.custom]} selected={selected} onSelect={select} label={t.scenario} disabled={busy}/>
+      <Choices labels={[...labels,chat.custom]} selected={selected} onSelect={select} label={t.scenario} disabled={busy}/>
       {own&&<><label htmlFor="studio-business">{chat.business}</label><input id="studio-business" type="text" value={business} maxLength={DEMO_BUSINESS_MAX} placeholder={chat.businessPlaceholder} disabled={busy||follow} onChange={e=>{setBusiness(e.target.value);setConsent(false);setError("");}}/></>}
-      {follow&&<button className="demo-reset studio-new-chat" type="button" disabled={busy} onClick={()=>{if(own){setHistory([]);setDraft("");setConsent(false);setError("");}else{select(selected);}}}>{chat.newChat}</button>}
+      {follow&&<button className="demo-reset studio-new-chat" type="button" disabled={busy} onClick={()=>{if(own){setHistory([]);setDraft("");setConsent(false);setError("");setFinished(false);setSimulation(!liveEnabled);setNotice("");}else{select(selected);}}}>{chat.newChat}</button>}
     </section>
-    <section className="demo-panel studio-input-panel studio-chat-panel" aria-label={chat.title}>
-      <h3>{chat.title}</h3>
+    <section className="demo-panel studio-input-panel studio-chat-panel" aria-label={reception?a.receptionTitle:chat.title}>
+      <h3>{reception?a.receptionTitle:chat.title}</h3>
       <div role="log" className="studio-transcript studio-chat-transcript" aria-live="polite" aria-busy={busy}>
         {!follow&&!busy&&<p className="demo-empty">{s.empty}</p>}
         {history.map((entry,index)=><div className="studio-exchange" key={index} ref={index===history.length-1?lastExchange:undefined}>
-          <Bubble label={s.customer} customer>{entry.question}</Bubble>
-          <div><Bubble label={s.assistant}>{entry.reply}</Bubble><p className={"studio-chat-source"+(entry.generated?" is-live":"")}>{entry.generated?chat.live:chat.sim}{entry.notice?" — "+entry.notice:""}</p></div>
+          <Bubble label={reception?a.caller:s.customer} customer>{entry.question}</Bubble>
+          <div><Bubble label={reception?a.receptionist:s.assistant}>{entry.reply}</Bubble><p className={"studio-chat-source"+(entry.generated?" is-live":"")}>{entry.generated?chat.live:chat.sim}{entry.notice?" — "+entry.notice:""}</p></div>
         </div>)}
         {busy&&<p className="demo-loading" role="status">{s.working}</p>}
       </div>
-      <form onSubmit={submit} className="studio-chat-composer">
+      {ended?<div className="studio-finish" role="status">
+        <h3>{a.finished}</h3>
+        <p>{notice||a.finishedBody}</p>
+        {history.length>0?<><strong>{a.captured}</strong><ul>{history.slice(-3).map((entry,i)=><li key={i}>{entry.question}</li>)}</ul></>:<p>{a.noLive}</p>}
+        {last&&<div className="studio-outcome"><strong>{chat.latest}</strong><p>{last.nextStep}</p></div>}
+        <ResultContact locale={locale} t={t}/>
+        <button className="demo-simulation-button studio-voice-button" type="button" onClick={()=>{setFinished(false);setSimulation(true);setNotice("");}}>{a.continueSim}</button>
+      </div>:<form onSubmit={submit} className="studio-chat-composer">
         <label htmlFor="studio-question">{follow?chat.follow:s.input}</label>
-        <textarea id="studio-question" maxLength={DEMO_QUESTION_MAX} rows={3} value={draft} placeholder={follow?chat.followPlaceholder:s.placeholder} disabled={busy} onChange={e=>{setDraft(e.target.value);setError("");}} aria-describedby="studio-question-hint"/>
+        <textarea id="studio-question" maxLength={DEMO_QUESTION_MAX} rows={3} value={draft} placeholder={follow?(reception?a.receptionFollow:chat.followPlaceholder):s.placeholder} disabled={busy} onChange={e=>{setDraft(e.target.value);setError("");}} aria-describedby="studio-question-hint"/>
         <p className="studio-hint" id="studio-question-hint">{s.hint}{liveEnabled?" "+chat.context:""}</p>
-        {error&&<p className="studio-error" role="alert">{error}</p>}
-        {liveEnabled&&previewTest&&<p className="studio-mode-notice">{chat.trial}</p>}
-        {liveEnabled&&!exhausted&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/><span>{chat.consent}{previewTest?"": " "+chat.quotaPrivacy}</span></label>}
-        {exhausted&&<p className="studio-mode-notice" role="status">{chat.end}</p>}
+        {error&&<p className="studio-error" role="alert">{error}</p>}{notice&&<p className="studio-mode-notice" role="status">{notice}</p>}
+        {liveEnabled&&previewTest&&!simulation&&<p className="studio-mode-notice">{chat.trial}</p>}
+        {liveEnabled&&!exhausted&&!simulation&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/><span>{chat.consent}{previewTest?"": " "+chat.quotaPrivacy}</span></label>}
+
         <div className="demo-actions studio-actions-row">
-          {liveEnabled&&!exhausted&&<button className="demo-primary" type="submit" disabled={busy||!consent||!draft.trim()}>{busy?s.working:follow?chat.continue:chat.send}</button>}
-          <button className={liveEnabled&&!exhausted?"demo-simulation-button":"demo-primary"} type={liveEnabled&&!exhausted?"button":"submit"} disabled={busy||!draft.trim()} onClick={liveEnabled&&!exhausted?simulate:undefined}>{liveEnabled?s.simulate:s.submit}</button>
+          {liveEnabled&&!exhausted&&!simulation&&<button className="demo-primary" type="submit" disabled={busy||!consent||!draft.trim()}>{busy?s.working:follow?chat.continue:chat.send}</button>}
+          <button className={liveEnabled&&!exhausted&&!simulation?"demo-simulation-button":"demo-primary"} type={liveEnabled&&!exhausted&&!simulation?"button":"submit"} disabled={busy||!draft.trim()} onClick={liveEnabled&&!exhausted&&!simulation?simulate:undefined}>{liveEnabled?s.simulate:s.submit}</button>
         </div>
-      </form>
+      </form>}
       {!liveEnabled&&<p className="studio-mode-notice">{t.local}</p>}
-      {last&&<><div className="studio-outcome" aria-live="polite"><strong>{chat.latest}</strong><p>{last.nextStep}</p><small>{last.generated?s.liveNotice:s.localNotice}</small></div><ResultContact locale={locale} t={t}/></>}
+      {last&&!ended&&<><div className="studio-outcome" aria-live="polite"><strong>{chat.latest}</strong><p>{last.nextStep}</p><small>{last.generated?s.liveNotice:s.localNotice}</small></div><button className="demo-reset" disabled={busy} type="button" onClick={()=>setFinished(true)}>{a.finish}</button><ResultContact locale={locale} t={t}/></>}
     </section>
   </div>;
 }
@@ -253,5 +274,90 @@ function AutomationDemo({locale,t}:{locale:SiteLocale;t:Copy}) {
         <p className="studio-mode-notice">{a.review}</p><ResultContact locale={locale} t={t}/>
       </div>}
     </section>
+  </div>;
+}
+
+function ReceptionPanel({locale,t,advancedEnabled,voiceEnabled,previewTest,exhausted,onExhausted}:{locale:SiteLocale;t:Copy;advancedEnabled:boolean;voiceEnabled:boolean;previewTest:boolean;exhausted:boolean;onExhausted:()=>void}) {
+  const a=advancedCopy[locale];
+  const [choice,setChoice]=useState(0);
+  const modes=voiceEnabled?[a.voice,...(advancedEnabled?[a.text]:[]),a.example]:advancedEnabled?[a.text,a.example]:[a.example];
+  const current=modes[choice]??a.example;
+  return <>{modes.length>1&&<div className="studio-mode-tabs"><Choices labels={modes} selected={choice} onSelect={setChoice} label={t.choose}/></div>}
+   {current===a.voice?<VoiceDemo locale={locale} previewTest={previewTest}/>:current===a.text?<SalesDemo locale={locale} t={t} liveEnabled previewTest={previewTest} exhausted={exhausted} onExhausted={onExhausted} reception/>:<ReceptionDemo locale={locale} t={t}/>}
+  </>;
+}
+
+function AutomationPanel({locale,t,advancedEnabled,exhausted,onExhausted}:{locale:SiteLocale;t:Copy;advancedEnabled:boolean;exhausted:boolean;onExhausted:()=>void}) {
+  const a=advancedCopy[locale];
+  const [choice,setChoice]=useState(0);
+  return <>{advancedEnabled&&<div className="studio-mode-tabs"><Choices labels={[a.workflow,a.example]} selected={choice} onSelect={setChoice} label={t.choose}/></div>}
+   {advancedEnabled&&choice===0?<LiveAutomation locale={locale} t={t} exhausted={exhausted} onExhausted={onExhausted} onSimulation={()=>setChoice(1)}/>:<AutomationDemo locale={locale} t={t}/>}
+  </>;
+}
+
+function LiveAutomation({locale,t,exhausted,onExhausted,onSimulation}:{locale:SiteLocale;t:Copy;exhausted:boolean;onExhausted:()=>void;onSimulation:()=>void}) {
+  const a=advancedCopy[locale],ex=t.automation;
+  const [selected,setSelected]=useState(0);
+  const [business,setBusiness]=useState("");
+  const [draft,setDraft]=useState<string>(ex.messages[0]);
+  const [consent,setConsent]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [result,setResult]=useState<AutomationOutput|null>(null);
+  const pending=useRef<AbortController|null>(null);
+  const output=useRef<HTMLElement>(null);
+  useEffect(()=>()=>pending.current?.abort(),[]);
+  function reset(i:number) {
+    if(busy)return;
+    setSelected(i);setBusiness("");setDraft(i===3?"":ex.messages[i]);setResult(null);setError("");setConsent(false);
+  }
+  async function run(event:FormEvent) {
+    event.preventDefault();
+    if(busy||pending.current||exhausted||!consent)return;
+    const question=safeDemoQuestion(draft),sector=selected===3?safeDemoBusiness(business):undefined;
+    if(!question||(selected===3&&!sector)){setError(a.invalid);return;}
+    const c=new AbortController();pending.current=c;setBusy(true);setError("");setResult(null);
+    const timer=setTimeout(()=>c.abort(),32000);
+    try {
+      const res=await fetch("/api/demo-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"automation",locale,industry:selected===3?3:0,scenario:selected===3?0:selected,question,fictional:true,...(sector?{business:sector}:{})}),signal:c.signal});
+      if(!res.ok){if(res.status===429)onExhausted();setError(res.status===429?a.limit:a.failed);return;}
+      const data=await res.json() as {result?:AutomationOutput};
+      const v=data.result;
+      if(!v||typeof v.reply!=="string"||typeof v.nextStep!=="string"||typeof v.summary!=="string"||!["sales","support","general"].includes(v.category)||!["normal","priority"].includes(v.priority)){setError(a.failed);return;}
+      if(pending.current===c){setResult(v);requestAnimationFrame(()=>output.current?.scrollIntoView({block:"nearest",behavior:"auto"}));}
+    }catch{if(pending.current===c)setError(a.failed);}
+    finally{clearTimeout(timer);if(pending.current===c){pending.current=null;setBusy(false);}}
+  }
+  return <div className="demo-workbench studio-workbench">
+   <section className="demo-panel studio-input-panel">
+    <h3>{t.scenario}</h3><Choices labels={[...ex.labels,a.custom]} selected={selected} onSelect={reset} label={t.scenario} disabled={busy}/>
+    <form onSubmit={run}>
+     {selected===3&&<><label htmlFor="workflow-business">{a.business}</label><input id="workflow-business" className="studio-business-input" maxLength={DEMO_BUSINESS_MAX} value={business} disabled={busy} placeholder={a.businessPlaceholder} onChange={e=>{setBusiness(e.target.value);setResult(null);setError("");}}/></>}
+     <label htmlFor="workflow-question">{a.source}</label><textarea id="workflow-question" rows={4} value={draft} maxLength={DEMO_QUESTION_MAX} disabled={busy} placeholder={a.placeholder} onChange={e=>{setDraft(e.target.value);setResult(null);setError("");}}/>
+     <p className="studio-hint">{t.sales.hint}</p>
+     {!exhausted&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/><span>{a.consent}</span></label>}
+     {error&&<p className="studio-error" role="alert">{error}</p>}
+     <div className="demo-actions studio-actions-row">
+      {!exhausted&&<button type="submit" className="demo-primary" disabled={busy||!consent||!draft.trim()}>{busy?a.analysis:a.workflow}</button>}
+      <button type="button" className="demo-simulation-button" disabled={busy} onClick={onSimulation}>{a.example}</button>
+     </div>
+     {exhausted&&<p className="studio-mode-notice" role="status">{a.limit}</p>}
+    </form>
+   </section>
+   <section className="demo-panel studio-result-panel" ref={output} aria-live="polite" aria-busy={busy}>
+    <h3>{a.workflowTitle}</h3>
+    {busy?<p className="demo-loading">{a.analysis}</p>:result?<>
+     <div className="studio-outcome"><strong>{a.summary}</strong><p>{result.summary}</p></div>
+     <div className="studio-crm"><h4>{ex.draft}</h4><dl>
+      <div><dt>{a.category}</dt><dd>{a[result.category]}</dd></div>
+      <div><dt>{a.priority}</dt><dd>{result.priority==="priority"?a.urgent:a.normal}</dd></div>
+      <div><dt>{a.team}</dt><dd>{a[result.category]}</dd></div>
+      <div><dt>{a.status}</dt><dd>{selected===1?a.duplicate:a.review}</dd></div>
+     </dl></div>
+     <Bubble label={a.draft}>{result.reply}</Bubble>
+     <div className="studio-outcome"><strong>{a.next}</strong><p>{result.nextStep}</p></div>
+     <p className="studio-chat-source is-live">AI · {a.notSent}</p><ResultContact locale={locale} t={t}/>
+    </>:<><p className="demo-empty">{a.notSent}</p>{exhausted&&<ResultContact locale={locale} t={t}/>}</>}
+   </section>
   </div>;
 }

@@ -5,7 +5,7 @@ export const liveDemoCopy = {
     generated:"AI-generated reply and suggested next step. No external action was taken.",
     limit:"The live-demo limit has been reached. A rule-based simulation is shown below instead.",
     failed:"Live AI is temporarily unavailable. A rule-based simulation is shown below instead.",
-    aboutTitle:"What can an AI sales agent do for your business?",
+    aboutTitle:"How can AI agents and business automation help your business?",
     aboutIntro:"An AI sales assistant can clarify a customer’s requirements, answer from approved business knowledge and prepare a useful enquiry brief. Automation can route that enquiry to the appropriate team, while people retain control over prices, quotes and commitments.",
     cards:[
       ["AI sales agent","Discover customer needs and prepare the next question or a draft reply. A real integration uses your approved product and service information."],
@@ -14,7 +14,7 @@ export const liveDemoCopy = {
     ],
     faqTitle:"Questions about AI demos",
     faqs:[
-      ["Does the demo send a real enquiry?","No. The examples and custom questions must be fictional. A live reply, when enabled and explicitly selected, sends the question to OpenAI. No mode sends an actual enquiry, places a call, books an appointment or updates a CRM."],
+      ["Does the demo send a real enquiry?","No. The examples and custom questions must be fictional. A live reply, when enabled and explicitly selected, sends the fictional question or short voice recording and recent conversation to OpenAI. No mode sends an actual enquiry, places a call, books an appointment or updates a CRM."],
       ["Can I connect an AI agent to my own business?","Yes, we can assess your existing website, business knowledge and systems, agree which steps should be automated, and design a suitable integration. Scope and cost are confirmed separately."],
       ["Is an AI sales agent the same as workflow automation?","No. AI helps interpret enquiries and draft relevant answers; workflow automation follows defined rules for routing and actions. They can work together with human review."],
     ],
@@ -26,7 +26,7 @@ export const liveDemoCopy = {
     generated:"AI згенерував відповідь і запропонував наступний крок. Жодних зовнішніх дій не виконано.",
     limit:"Ліміт живого демо вичерпано. Нижче показано симуляцію на основі бізнес-правил.",
     failed:"Живий AI тимчасово недоступний. Нижче показано симуляцію на основі бізнес-правил.",
-    aboutTitle:"Що AI-агент із продажів може зробити для вашого бізнесу?",
+    aboutTitle:"Як AI-агенти та автоматизація можуть допомогти вашому бізнесу?",
     aboutIntro:"AI-помічник із продажів може уточнити потреби клієнта, відповісти на основі підтвердженої інформації та підготувати корисний опис заявки. Автоматизація може спрямувати заявку відповідальній команді, а рішення щодо цін, пропозицій і зобов’язань залишаються за людьми.",
     cards:[
       ["AI-агент із продажів","Уточнює потреби клієнта, готує наступне запитання або чернетку відповіді. Реальна інтеграція використовує погоджену інформацію про продукти й послуги."],
@@ -35,7 +35,7 @@ export const liveDemoCopy = {
     ],
     faqTitle:"Запитання про AI-демо",
     faqs:[
-      ["Чи надсилає демо реальну заявку?","Ні. Приклади та власні запити мають бути вигаданими. Жива відповідь, якщо її увімкнено та явно вибрано, надсилає питання до OpenAI. Жоден режим не надсилає реальних заявок, не здійснює дзвінків, не бронює зустрічей і не оновлює CRM."],
+      ["Чи надсилає демо реальну заявку?","Ні. Приклади та власні запити мають бути вигаданими. Жива відповідь, якщо її увімкнено та явно вибрано, надсилає до OpenAI вигадане запитання або короткий запис голосу та попередні репліки. Жоден режим не надсилає реальних заявок, не здійснює дзвінків, не бронює зустрічей і не оновлює CRM."],
       ["Чи можна підключити AI-агента до мого бізнесу?","Так. Ми можемо оцінити ваш сайт, інформацію про бізнес і системи, погодити кроки для автоматизації та спроєктувати інтеграцію. Обсяг та вартість погоджуються окремо."],
       ["AI-агент із продажів та автоматизація — це те саме?","Ні. AI допомагає зрозуміти запит і підготувати відповідь, а автоматизація спрямовує заявки та виконує дії за визначеними правилами. Вони можуть працювати разом під контролем людини."],
     ],
@@ -47,7 +47,7 @@ export const liveDemoCopy = {
     generated:"AI сгенерировал ответ и предложил следующий шаг. Внешних действий не выполнено.",
     limit:"Лимит живого демо исчерпан. Ниже показана симуляция на основе бизнес-правил.",
     failed:"Живой AI временно недоступен. Ниже показана симуляция на основе бизнес-правил.",
-    aboutTitle:"Что AI-агент по продажам может сделать для вашего бизнеса?",
+    aboutTitle:"Как AI-агенты и автоматизация могут помочь вашему бизнесу?",
     aboutIntro:"AI-помощник по продажам уточняет требования клиента, отвечает на основе проверенной информации и готовит полезное описание заявки. Автоматизация может направить заявку ответственной команде, а решения о ценах, предложениях и обязательствах остаются за людьми.",
     cards:[
       ["AI-агент по продажам","Уточняет потребности клиента, готовит следующий вопрос или черновик ответа. Реальная интеграция использует согласованную информацию о продуктах и услугах."],
@@ -56,7 +56,7 @@ export const liveDemoCopy = {
     ],
     faqTitle:"Вопросы об AI-демо",
     faqs:[
-      ["Отправляет ли демо реальную заявку?","Нет. Примеры и собственные вопросы должны быть вымышленными. Живой ответ, если он включён и явно выбран, отправляет вопрос в OpenAI. Ни один режим не отправляет реальные заявки, не звонит, не бронирует встречи и не обновляет CRM."],
+      ["Отправляет ли демо реальную заявку?","Нет. Примеры и собственные вопросы должны быть вымышленными. Живой ответ, если он включён и явно выбран, отправляет в OpenAI вымышленный вопрос или короткую запись голоса и предыдущие реплики. Ни один режим не отправляет реальные заявки, не звонит, не бронирует встречи и не обновляет CRM."],
       ["Можно ли подключить AI-агента к моему бизнесу?","Да. Мы можем оценить ваш сайт, информацию о бизнесе и системы, согласовать шаги для автоматизации и спроектировать интеграцию. Объём и стоимость согласуются отдельно."],
       ["AI-агент по продажам и автоматизация — одно и то же?","Нет. AI помогает понять запрос и составить ответ, а автоматизация направляет заявки и выполняет действия по правилам. Они могут работать вместе под контролем человека."],
     ],
