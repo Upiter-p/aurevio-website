@@ -213,7 +213,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
 
         {["ai-agents","business-automation"].includes(page.slug) && <DemoTeaser locale={locale}/>}
         <section className="service-final-cta mt-12 rounded-[1.8rem] border border-[var(--line-soft)] bg-[var(--surface-main)] px-6 py-10 text-center shadow-[0_26px_58px_-42px_rgba(14,19,28,0.85)] sm:px-8">
-          <h2 className="mx-auto max-w-3xl text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-[var(--text-main)] sm:text-[2.6rem]">
+          <h2 className="mx-auto max-w-3xl text-[clamp(1.6rem,7vw,2rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[var(--text-main)] [overflow-wrap:anywhere] [hyphens:auto] sm:text-[2.6rem]">
             {content.cta.title}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-[1rem] leading-8 text-[var(--text-muted)] sm:text-[1.08rem]">
