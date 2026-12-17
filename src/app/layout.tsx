@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import {headers} from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -61,14 +62,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const incoming=(await headers()).get("x-aurevio-page-language");
+  const language=incoming==="uk"||incoming==="ru"?incoming:"en";
   return (
     <html
-      lang="en"
+      lang={language}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
