@@ -2,57 +2,59 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {localePath,type SiteLocale} from "@/lib/seo";
-import {safeDemoBusiness,safeDemoQuestion,safeDemoText,DEMO_BUSINESS_MAX,DEMO_REPLY_MAX} from "@/lib/demo-studio";
+import {safeDemoBusiness,safeDemoText,DEMO_BUSINESS_MAX,DEMO_REPLY_MAX} from "@/lib/demo-studio";
+import {advanceVoiceVAD,boundedVoiceHistory,safeVoiceTranscript,VOICE_RATE,VOICE_SECONDS,VOICE_REPLY_BYTES} from "@/lib/demo-voice-shared";
 import {advancedCopy} from "./advanced-copy";
 import {studioCopy} from "./studio-copy";
 
 type Turn={question:string;reply:string;url:string};
 type Phase="idle"|"permission"|"recording"|"sending"|"speaking";
-const maxSeconds=12;
 const copy={
- en:{start:"Start conversation",next:"Continue conversation",stop:"End conversation",done:"Done speaking",listen:"Listening… speak now",think:"AI is preparing a reply…",speak:"AI is speaking…",permission:"Enabling microphone…",quiet:"I didn't hear speech. Tap to try again.",intro:"Choose a scenario, then talk with AI. It detects your pause, answers aloud and listens for your next question.",consent:"I agree to send fictional voice turns and their recent text context to OpenAI. The microphone opens again after each reply while the conversation is active. No real booking is made. Do not share personal details.",private:"Protected test: 3 voice turns shared in total, including failed requests.",fallback:"Tap Play on the reply, then Continue conversation.",replay:"Play reply",ended:"Conversation ended. You can start again when ready.",ai:"AI-generated voice"},
- ua:{start:"Почати розмову",next:"Продовжити розмову",stop:"Завершити розмову",done:"Я закінчив говорити",listen:"Слухаю вас… говоріть",think:"AI готує відповідь…",speak:"AI відповідає голосом…",permission:"Вмикаємо мікрофон…",quiet:"Не почули запитання. Натисніть, щоб спробувати ще раз.",intro:"Оберіть сценарій і поговоріть з AI. Після паузи він відповість голосом і знову слухатиме вас.",consent:"Погоджуюся надсилати вигадані голосові репліки та їхній текстовий контекст до OpenAI. Під час розмови мікрофон знову вмикатиметься після відповіді. Реального бронювання не буде. Не називайте персональних даних.",private:"Захищений тест: до 3 голосових реплік загалом, включно з невдалими запитами.",fallback:"Натисніть відтворення AI-відповіді, потім «Продовжити розмову».",replay:"Прослухати відповідь",ended:"Розмову завершено. Ви можете продовжити.",ai:"Голос, згенерований AI"},
- ru:{start:"Начать разговор",next:"Продолжить разговор",stop:"Завершить разговор",done:"Я закончил говорить",listen:"Слушаю вас… говорите",think:"AI готовит ответ…",speak:"AI отвечает голосом…",permission:"Включаем микрофон…",quiet:"Не услышали вопрос. Нажмите, чтобы попробовать ещё раз.",intro:"Выберите сценарий и поговорите с AI. После паузы он ответит голосом и снова будет слушать.",consent:"Согласен отправлять вымышленные голосовые реплики и их текстовый контекст в OpenAI. Во время разговора микрофон включается снова после ответа. Реального бронирования не будет. Не называйте персональные данные.",private:"Закрытый тест: до 3 голосовых реплик всего, включая неудачные запросы.",fallback:"Нажмите воспроизведение ответа AI, затем «Продолжить разговор».",replay:"Прослушать ответ",ended:"Разговор завершён. Вы можете продолжить.",ai:"Голос, сгенерированный AI"}
+ en:{start:"Start conversation",next:"Continue conversation",stop:"End conversation",pause:"Pause",interrupt:"Interrupt and speak",done:"Send my reply",listen:"Listening — go ahead",think:"Thinking…",speak:"AI receptionist is speaking",permission:"Connecting microphone…",quiet:"I couldn't hear you. Tap Continue to try again.",intro:"Talk to our AI receptionist just as you would to a real one.",consent:"I agree to send fictional speech and recent conversation to OpenAI.",privacy:"About this demo",detail:"The microphone stays available during an active conversation, but recording is paused while AI speaks. Never share personal or confidential details. No real booking, call or CRM record is made.",private:"Protected test",remaining:"Voice turns left",fallback:"Tap Play on the AI reply, then Continue conversation.",replay:"Play AI reply",ended:"Conversation ended. You can continue or start a new one.",paused:"Paused. Tap Continue when ready.",ai:"AI-generated voice",ready:"Ready to talk",scenario:"Example scenario",text:"Try the text demo",newChat:"New conversation",history:"Conversation",timer:"Time left",warn:"Finish your thought or continue in the next turn.",fail:"An AI reply could not be completed. You can try again or use the text demo.",mic:"Microphone unavailable. Check microphone permission or try the text demo.",limit:"The voice-demo allowance is used up. You can replay replies, try the text demo or contact us.",transcript:"Conversation transcript"},
+ ua:{start:"Почати розмову",next:"Продовжити розмову",stop:"Завершити розмову",pause:"Пауза",interrupt:"Перервати й говорити",done:"Надіслати репліку",listen:"Слухаю вас — говоріть",think:"Готую відповідь…",speak:"AI-адміністратор відповідає",permission:"Підключаємо мікрофон…",quiet:"Не почули вас. Натисніть «Продовжити розмову».",intro:"Поговоріть з AI-адміністратором, як зі справжнім.",consent:"Погоджуюся надсилати вигадані репліки та контекст розмови до OpenAI.",privacy:"Про демонстрацію",detail:"Мікрофон доступний під час активної розмови, але запис зупиняється, коли AI відповідає. Не називайте персональних чи конфіденційних даних. Реальних бронювань, дзвінків і записів CRM не створюємо.",private:"Захищений тест",remaining:"Залишилося голосових реплік",fallback:"Прослухайте AI-відповідь, потім натисніть «Продовжити розмову».",replay:"Прослухати AI-відповідь",ended:"Розмову завершено. Можете продовжити або почати нову.",paused:"Пауза. Натисніть «Продовжити розмову», коли будете готові.",ai:"Голос, згенерований AI",ready:"Готовий до розмови",scenario:"Приклад сценарію",text:"Спробувати текстове демо",newChat:"Нова розмова",history:"Розмова",timer:"Залишилося",warn:"Завершіть думку або продовжте наступною реплікою.",fail:"Не вдалося завершити AI-відповідь. Спробуйте ще раз або перейдіть до текстового демо.",mic:"Мікрофон недоступний. Перевірте дозвіл або спробуйте текстове демо.",limit:"Ліміт голосового демо вичерпано. Можете прослухати відповіді, спробувати текстове демо або зв'язатися з нами.",transcript:"Текст розмови"},
+ ru:{start:"Начать разговор",next:"Продолжить разговор",stop:"Завершить разговор",pause:"Пауза",interrupt:"Прервать и говорить",done:"Отправить реплику",listen:"Слушаю вас — говорите",think:"Готовлю ответ…",speak:"AI-администратор отвечает",permission:"Подключаем микрофон…",quiet:"Не услышали вас. Нажмите «Продолжить разговор».",intro:"Поговорите с AI-администратором, как с настоящим.",consent:"Согласен отправлять вымышленные реплики и контекст разговора в OpenAI.",privacy:"О демонстрации",detail:"Микрофон доступен во время активного разговора, но запись приостанавливается, когда AI отвечает. Не сообщайте персональные или конфиденциальные данные. Реальных бронирований, звонков и записей CRM не создаём.",private:"Закрытый тест",remaining:"Осталось голосовых реплик",fallback:"Прослушайте AI-ответ, затем нажмите «Продолжить разговор».",replay:"Прослушать AI-ответ",ended:"Разговор завершён. Можете продолжить или начать новый.",paused:"Пауза. Нажмите «Продолжить разговор», когда будете готовы.",ai:"Голос, сгенерированный AI",ready:"Готов к разговору",scenario:"Пример сценария",text:"Попробовать текстовое демо",newChat:"Новый разговор",history:"Разговор",timer:"Осталось",warn:"Завершите мысль или продолжите следующей репликой.",fail:"Не удалось завершить AI-ответ. Попробуйте ещё раз или перейдите к текстовому демо.",mic:"Микрофон недоступен. Проверьте разрешение или попробуйте текстовое демо.",limit:"Лимит голосового демо исчерпан. Можно прослушать ответы, попробовать текстовое демо или связаться с нами.",transcript:"Текст разговора"}
 };
 function encode(bytes:Uint8Array){let text="";for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(text);}
 async function audioPcm(blob:Blob,ctx:AudioContext){
  const original=await ctx.decodeAudioData(await blob.arrayBuffer());
- const samples=Math.min(Math.floor(original.duration*24000),maxSeconds*24000);
+ const samples=Math.min(Math.floor(original.duration*VOICE_RATE),VOICE_SECONDS*VOICE_RATE);
  if(samples<6000)throw Error("short recording");
- const offline=new OfflineAudioContext(1,samples,24000),node=offline.createBufferSource();
+ const offline=new OfflineAudioContext(1,samples,VOICE_RATE),node=offline.createBufferSource();
  node.buffer=original;node.connect(offline.destination);node.start();
  const data=(await offline.startRendering()).getChannelData(0),bytes=new Uint8Array(samples*2),view=new DataView(bytes.buffer);
- for(let i=0;i<samples;i++){const v=Math.max(-1,Math.min(1,data[i]));view.setInt16(i*2,Math.round(v*(v<0?32768:32767)),true);}
+ let peak=0;
+ for(let i=0;i<samples;i++){const v=Math.max(-1,Math.min(1,data[i]));peak=Math.max(peak,Math.abs(v));view.setInt16(i*2,Math.round(v*(v<0?32768:32767)),true);}
+ if(peak<.006)throw Error("silent recording");
  return encode(bytes);
 }
 function replyBytes(value:unknown){
- if(typeof value!=="string"||value.length>1600000||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error("invalid voice");
+ if(typeof value!=="string"||value.length>VOICE_REPLY_BYTES||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error("invalid voice");
  const binary=atob(value),bytes=new Uint8Array(binary.length);
  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
  if(binary.slice(0,4)!=="RIFF"||binary.slice(8,12)!=="WAVE")throw Error("invalid wav");
  return bytes;
 }
-
-export function VoiceDemo({locale,previewTest}:{locale:SiteLocale;previewTest:boolean}){
+function MicIcon(){return <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>;}
+export function VoiceDemo({locale,previewTest,onText}:{locale:SiteLocale;previewTest:boolean;onText?:()=>void}){
  const a=advancedCopy[locale],t=studioCopy[locale],v=copy[locale];
- const [scenario,setScenario]=useState(0),[business,setBusiness]=useState(""),[consent,setConsent]=useState(false);
- const [turns,setTurns]=useState<Turn[]>([]),[state,setState]=useState<Phase>("idle"),[error,setError]=useState(""),[exhausted,setExhausted]=useState(false),[elapsed,setElapsed]=useState(0);
- const alive=useRef(false),session=useRef(0),running=useRef(false),history=useRef<Turn[]>([]),count=useRef(0);
+ const [scenario,setScenario]=useState(0),[business,setBusiness]=useState(""),[consent,setConsent]=useState(false),[started,setStarted]=useState(false);
+ const [turns,setTurns]=useState<Turn[]>([]),[state,setState]=useState<Phase>("idle"),[notice,setNotice]=useState(""),[exhausted,setExhausted]=useState(false),[remaining,setRemaining]=useState<number|null>(null),[elapsed,setElapsed]=useState(0);
+ const alive=useRef(false),session=useRef(0),running=useRef(false),history=useRef<Turn[]>([]);
  const ctx=useRef<AudioContext|null>(null),media=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),micSource=useRef<MediaStreamAudioSourceNode|null>(null),playback=useRef<AudioBufferSourceNode|null>(null);
- const interval=useRef<ReturnType<typeof setInterval>|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),pending=useRef<AbortController|null>(null),urls=useRef(new Set<string>()),log=useRef<HTMLDivElement>(null),manual=useRef(false);
- function release(){
+ const interval=useRef<ReturnType<typeof setInterval>|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),pending=useRef<AbortController|null>(null),urls=useRef(new Set<string>()),log=useRef<HTMLDivElement>(null),manual=useRef(false),lastRemaining=useRef<number|null>(null);
+ function muteMic(){stream.current?.getAudioTracks().forEach(track=>{track.enabled=false;});}
+ function releaseTurn(){
   if(interval.current){clearInterval(interval.current);interval.current=null;}
   if(timer.current){clearTimeout(timer.current);timer.current=null;}
-  micSource.current?.disconnect();micSource.current=null;
-  stream.current?.getTracks().forEach(track=>track.stop());stream.current=null;
+  micSource.current?.disconnect();micSource.current=null;muteMic();
  }
  function stopReplay(){log.current?.querySelectorAll("audio").forEach(el=>{el.pause();el.currentTime=0;});}
  function closeSession(update=true){
-  stopReplay();
-  running.current=false;session.current++;pending.current?.abort();pending.current=null;
-  if(media.current?.state==="recording"){media.current.onstop=null;try{media.current.stop();}catch{}}
-  media.current=null;release();
-  if(playback.current){playback.current.onended=null;try{playback.current.stop();}catch{}playback.current=null;}
+  running.current=false;session.current++;pending.current?.abort();pending.current=null;stopReplay();
+  if(media.current?.state==="recording"){media.current.onstop=null;media.current.ondataavailable=null;try{media.current.stop();}catch{}}
+  media.current=null;releaseTurn();
+  stream.current?.getTracks().forEach(track=>track.stop());stream.current=null;
+  if(playback.current){playback.current.onended=null;try{playback.current.stop();}catch{}playback.current.disconnect();playback.current=null;}
   if(ctx.current){void ctx.current.close().catch(()=>{});ctx.current=null;}
   if(update&&alive.current){setState("idle");setElapsed(0);}
  }
@@ -61,127 +63,143 @@ export function VoiceDemo({locale,previewTest}:{locale:SiteLocale;previewTest:bo
   const hide=()=>{if(document.visibilityState==="hidden")closeSession();};
   document.addEventListener("visibilitychange",hide);
   return()=>{alive.current=false;document.removeEventListener("visibilitychange",hide);closeSession(false);currentUrls.forEach(url=>URL.revokeObjectURL(url));currentUrls.clear();};
-  // This cleanup intentionally uses refs throughout.
+  // Cleanup intentionally uses refs only.
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
- function reset(index:number){
-  if(running.current)return;history.current.forEach(item=>{URL.revokeObjectURL(item.url);urls.current.delete(item.url);});history.current=[];setTurns([]);setScenario(index);setBusiness("");setError("");
+ function clearConversation(){
+  if(running.current||exhausted)return;stopReplay();history.current.forEach(item=>{URL.revokeObjectURL(item.url);urls.current.delete(item.url);});history.current=[];setTurns([]);setStarted(false);setNotice("");
  }
+ function choose(index:number){if(running.current||started)return;setScenario(index);setBusiness("");setNotice("");}
  const current=(token:number)=>alive.current&&running.current&&session.current===token&&document.visibilityState==="visible";
- function endWith(message:string){closeSession();setError(message);}
- function stopRecording(force:boolean){manual.current=force;if(media.current?.state==="recording")try{media.current.stop();}catch{}release();}
+ function endWith(message:string){closeSession();setNotice(message);}
+ function stopRecording(force:boolean){
+  if(media.current?.state!=="recording")return;
+  manual.current=force;
+  try{media.current.stop();}catch{releaseTurn();endWith(v.mic);}
+  releaseTurn();
+ }
  async function listen(token:number,sector:string|null,context:AudioContext){
   if(!current(token))return;
   setState("permission");setElapsed(0);
   try{
-   const s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
-   if(!current(token)){s.getTracks().forEach(track=>track.stop());return;}
-   stream.current=s;
-   if(context.state!=="running")await Promise.race([context.resume(),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error("microphone timeout")),1500))]);
+   let s=stream.current;
+   if(!s||s.getAudioTracks().every(track=>track.readyState!=="live")){
+    s?.getTracks().forEach(track=>track.stop());
+    s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    if(!current(token)){s.getTracks().forEach(track=>track.stop());return;}
+    stream.current=s;
+   }
+   if(context.state!=="running")await Promise.race([context.resume(),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error("microphone timeout")),2000))]);
    if(!current(token))return;
    if(context.state!=="running")throw Error("microphone suspended");
+   s.getAudioTracks().forEach(track=>{track.enabled=true;});
    const source=context.createMediaStreamSource(s),analyser=context.createAnalyser();analyser.fftSize=1024;source.connect(analyser);micSource.current=source;
-   const data=new Float32Array(analyser.fftSize),recorder=new MediaRecorder(s),chunks:Blob[]=[];let total=0,invalid=false,heard=false,voiced=0,lastSpeech=0;
+   const data=new Float32Array(analyser.fftSize),recorder=new MediaRecorder(s),chunks:Blob[]=[];let total=0,invalid=false,vad={heard:false,voicedMs:0,lastSpeechMs:0};
    media.current=recorder;manual.current=false;
-   recorder.ondataavailable=e=>{if(!current(token))return;total+=e.data.size;if(total>2000000){invalid=true;stopRecording(false);}else if(e.data.size)chunks.push(e.data);};
+   recorder.ondataavailable=e=>{if(!current(token))return;total+=e.data.size;if(total>2_500_000){invalid=true;stopRecording(false);}else if(e.data.size)chunks.push(e.data);};
    recorder.onerror=()=>{invalid=true;stopRecording(false);};
    recorder.onstop=()=>{
-    release();media.current=null;
     if(!current(token))return;
-    if(invalid||!chunks.length){endWith(a.micError);return;}
-    if(!heard&&!manual.current){endWith(v.quiet);return;}
-    const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0].type});
-    void send(token,blob,sector,context);
+    releaseTurn();media.current=null;
+    if(invalid||!chunks.length){endWith(v.mic);return;}
+    if(!vad.heard&&!manual.current){endWith(v.quiet);return;}
+    void send(token,new Blob(chunks,{type:recorder.mimeType||chunks[0].type}),sector,context);
    };
-   recorder.start(250);let elapsedMs=0;setState("recording");
+   recorder.start(250);let elapsedMs=0;setState("recording");setNotice("");
    interval.current=setInterval(()=>{
     if(!current(token)){closeSession();return;}
     analyser.getFloatTimeDomainData(data);let sum=0;for(let i=0;i<data.length;i++)sum+=data[i]*data[i];
-    elapsedMs+=100;const now=elapsedMs,rms=Math.sqrt(sum/data.length);
-    if(rms>.014){voiced+=100;if(voiced>=200)heard=true;lastSpeech=now;}else if(!heard)voiced=Math.max(0,voiced-100);
-    setElapsed(Math.min(maxSeconds,Math.floor(now/1000)));
-    if(heard&&lastSpeech&&now-lastSpeech>=1250)stopRecording(false);
-    else if(!heard&&now>=8500)stopRecording(false);
+    elapsedMs+=100;const rms=Math.sqrt(sum/data.length);
+    const result=advanceVoiceVAD(vad,elapsedMs,rms);vad=result;
+    setElapsed(Math.min(VOICE_SECONDS,Math.floor(elapsedMs/1000)));
+    if(result.reason)stopRecording(false);
    },100);
-   timer.current=setTimeout(()=>stopRecording(false),maxSeconds*1000);
-  }catch{if(current(token))endWith(a.micError);}
+   timer.current=setTimeout(()=>stopRecording(false),VOICE_SECONDS*1000);
+  }catch{if(current(token))endWith(v.mic);}
  }
  async function send(token:number,blob:Blob,sector:string|null,context:AudioContext){
   if(!current(token))return;
   setState("sending");const controller=new AbortController();pending.current=controller;
-  const deadline=setTimeout(()=>controller.abort(),39000);
+  const deadline=setTimeout(()=>controller.abort(),55000);
   try{
-   const audio=await audioPcm(blob,context);
+   let audio:string;try{audio=await audioPcm(blob,context);}catch{if(current(token))endWith(v.quiet);return;}
    if(!current(token)||controller.signal.aborted)return;
-   const contextHistory=history.current.slice(-2).map(item=>({question:item.question,reply:item.reply,generated:true}));
-   count.current++;
+   const contextHistory=boundedVoiceHistory(history.current.map(item=>({question:item.question,reply:item.reply,generated:true})));
    const resp=await fetch("/api/demo-voice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({locale,scenario,fictional:true,audio,history:contextHistory,...(sector?{business:sector}:{})}),signal:controller.signal});
    if(!current(token)||pending.current!==controller)return;
-   if(resp.status===429){setExhausted(true);endWith(a.voiceLimit);return;}
-   if(!resp.ok)throw Error("voice unavailable");
-   const result=(await resp.json()).result as {reply?:unknown;transcript?:unknown;wav?:unknown}|undefined;
-   const reply=safeDemoText(result?.reply,DEMO_REPLY_MAX,5),question=safeDemoQuestion(result?.transcript,true);
+   const payload=await resp.json().catch(()=>null);
+   if(!current(token))return;
+   const left=payload?.remaining;
+   if(typeof left==="number"&&Number.isInteger(left)&&left>=0){lastRemaining.current=left;setRemaining(left);if(left===0)setExhausted(true);}
+   if(resp.status===429){lastRemaining.current=0;setRemaining(0);setExhausted(true);endWith(v.limit);return;}
+   if(!resp.ok){endWith(left===0?v.limit:v.fail);return;}
+   const result=payload?.result as {reply?:unknown;transcript?:unknown;wav?:unknown}|undefined;
+   const reply=safeDemoText(result?.reply,DEMO_REPLY_MAX,5),question=safeVoiceTranscript(result?.transcript);
    if(!current(token)||!reply||!question)throw Error("invalid response");
    const bytes=replyBytes(result?.wav),url=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));urls.current.add(url);
-   const previous=history.current.slice(-5);history.current.slice(0,Math.max(0,history.current.length-5)).forEach(item=>{URL.revokeObjectURL(item.url);urls.current.delete(item.url);});
+   const previous=history.current.slice(-11);history.current.slice(0,Math.max(0,history.current.length-11)).forEach(item=>{URL.revokeObjectURL(item.url);urls.current.delete(item.url);});
    history.current=[...previous,{question,reply,url}];setTurns(history.current);
    requestAnimationFrame(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;});
-   setState("speaking");
    try{
     const decoded=await context.decodeAudioData(bytes.buffer);
     if(!current(token))return;
-    if(context.state!=="running")await Promise.race([context.resume(),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error("playback timeout")),1500))]);
+    if(context.state!=="running")await Promise.race([context.resume(),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error("playback timeout")),2000))]);
+    if(!current(token))return;
     if(context.state!=="running")throw Error("playback suspended");
     const player=context.createBufferSource();player.buffer=decoded;player.connect(context.destination);playback.current=player;
     player.onended=()=>{
      playback.current=null;player.disconnect();
      if(!current(token))return;
-     if(previewTest&&count.current>=3){endWith(v.ended);return;}
+     if(lastRemaining.current===0){endWith(v.limit);return;}
      void listen(token,sector,context);
     };
-    player.start();
-   }catch{if(current(token))endWith(v.fallback);}
-  }catch{if(current(token))endWith(a.voiceFail);}
+    setState("speaking");player.start();
+   }catch{if(current(token))endWith(lastRemaining.current===0?v.limit:v.fallback);}
+  }catch{if(current(token))endWith(lastRemaining.current===0?v.limit:v.fail);}
   finally{clearTimeout(deadline);if(pending.current===controller)pending.current=null;}
  }
+ function interrupt(){
+  if(!running.current||lastRemaining.current===0||!playback.current||!ctx.current)return;
+  const player=playback.current;playback.current=null;player.onended=null;try{player.stop();}catch{}player.disconnect();
+  void listen(session.current,scenario===3?safeDemoBusiness(business):null,ctx.current);
+ }
  async function start(){
-  if(!consent||running.current||exhausted)return;
+  if(!consent||running.current||exhausted||lastRemaining.current===0)return;
   const sector=scenario===3?safeDemoBusiness(business):null;
-  if(scenario===3&&!sector){setError(a.invalid);return;}
-  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"||typeof AudioContext==="undefined"){setError(a.micError);return;}
-  stopReplay();running.current=true;const token=++session.current;count.current=0;setError("");setState("permission");
+  if(scenario===3&&!sector){setNotice(a.invalid);return;}
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"||typeof AudioContext==="undefined"){setNotice(v.mic);return;}
+  stopReplay();running.current=true;const token=++session.current;setStarted(true);setNotice("");setState("permission");
   try{
    const context=new AudioContext();ctx.current=context;
    await context.resume();
    if(!current(token))return;
    await listen(token,sector,context);
-  }catch{if(current(token))endWith(a.micError);}
+  }catch{if(current(token))endWith(v.mic);}
  }
  const locked=state!=="idle",canStart=consent&&!locked&&!exhausted&&(scenario!==3||!!safeDemoBusiness(business));
- const label=state==="permission"?v.permission:state==="recording"?v.listen:state==="sending"?v.think:state==="speaking"?v.speak:"";
- return <div className="demo-workbench studio-workbench studio-sales-workbench">
-  <section className="demo-panel studio-context-panel"><h3>{t.scenario}</h3><div className="studio-scenarios" role="group" aria-label={t.scenario}>
-   {[...t.reception.labels,a.custom].map((name,i)=><button type="button" key={name} aria-pressed={scenario===i} disabled={locked} onClick={()=>reset(i)}>{name}</button>)}
+ const label=state==="permission"?v.permission:state==="recording"?v.listen:state==="sending"?v.think:state==="speaking"?v.speak:exhausted?v.limit:v.ready;
+ const labels=[...t.reception.labels,a.custom];
+ return <section className="demo-panel studio-call-card studio-voice-conversation" aria-label={a.voiceTitle}>
+  {!started&&<><p className="studio-call-intro">{v.intro}</p><label className="studio-call-scenario" htmlFor="voice-scenario"><span>{v.scenario}</span><select id="voice-scenario" value={scenario} onChange={e=>choose(Number(e.target.value))}>{labels.map((name,i)=><option value={i} key={name}>{name}</option>)}</select></label>
+   {scenario===3&&<label className="studio-call-scenario" htmlFor="voice-business"><span>{a.business}</span><input className="studio-business-input" id="voice-business" value={business} maxLength={DEMO_BUSINESS_MAX} placeholder={a.businessPlaceholder} onChange={e=>{setBusiness(e.target.value);setConsent(false);}}/></label>}
+  </>}
+  <div className="studio-call-main">
+   <div className={"studio-voice-status studio-voice-"+state} role="status"><span className="studio-voice-orb" aria-hidden="true">{locked?<><span/><span/><span/><span/><span/></>:<MicIcon/>}</span><strong>{label}</strong>
+    {state==="recording"&&<><small>{v.timer}: {VOICE_SECONDS-elapsed} s</small><progress max={VOICE_SECONDS} value={elapsed} aria-label={v.timer}/>{elapsed>=VOICE_SECONDS-10&&<small>{v.warn}</small>}</>}
+   </div>
+   {!started&&<label className="studio-call-consent studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{v.consent}</span></label>}
+   {!locked&&!exhausted&&<button className="demo-primary studio-voice-start" type="button" disabled={!canStart} onClick={()=>void start()}><MicIcon/>{started?v.next:v.start}</button>}
+   {state==="recording"&&<button type="button" className="demo-primary studio-voice-turn" onClick={()=>stopRecording(true)}>{v.done}</button>}
+   {state==="speaking"&&!exhausted&&<button className="demo-primary studio-voice-turn" type="button" onClick={interrupt}>{v.interrupt}</button>}
+   {locked&&<div className="studio-call-secondary"><button type="button" className="demo-reset" onClick={()=>endWith(v.paused)}>{v.pause}</button><button type="button" className="demo-reset" onClick={()=>endWith(v.ended)}>{v.stop}</button></div>}
+   {!locked&&started&&!exhausted&&<button type="button" className="demo-reset studio-call-new" onClick={clearConversation}>{v.newChat}</button>}
+   {previewTest&&<small className="studio-call-trial">{v.private}{remaining!==null?" · "+v.remaining+": "+remaining:""}</small>}
+   {notice&&notice!==label&&<p role="status" className="studio-call-notice">{notice}</p>}
   </div>
-  {scenario===3&&<><label htmlFor="voice-business">{a.business}</label><input className="studio-business-input" id="voice-business" value={business} disabled={locked||turns.length>0} maxLength={DEMO_BUSINESS_MAX} placeholder={a.businessPlaceholder} onChange={e=>{setBusiness(e.target.value);setConsent(false);}}/></>}
-  </section>
-  <section className="demo-panel studio-input-panel studio-voice-conversation" aria-label={a.voiceTitle}>
-   <h3>{a.voiceTitle}</h3><p className="studio-hint">{v.intro}</p>
-   {!exhausted&&<div className="studio-voice-console">
-     {!locked&&turns.length===0&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{v.consent}</span></label>}
-     {!locked&&turns.length>0&&!consent&&<label className="studio-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{v.consent}</span></label>}
-     {locked?<><div className={"studio-voice-status studio-voice-"+state} role="status"><span className="studio-voice-orb" aria-hidden="true"><span/><span/><span/><span/><span/></span><strong>{label}</strong>{state==="recording"&&<small>{elapsed}/{maxSeconds} s</small>}</div>
-      {state==="recording"&&<button type="button" className="demo-primary" onClick={()=>stopRecording(true)}>{v.done}</button>}
-      <button type="button" className="demo-reset studio-voice-end" onClick={()=>endWith(v.ended)}>{v.stop}</button>
-     </>:<button className="demo-primary studio-voice-start" type="button" disabled={!canStart} onClick={()=>void start()}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>{turns.length?v.next:v.start}</button>}
-     {previewTest&&<small className="studio-mode-notice">{v.private}</small>}
-   </div>}
-   {error&&<p role="status" className="studio-mode-notice">{error}</p>}
-   <div className="studio-transcript studio-chat-transcript studio-voice-log" ref={log} role="log" aria-live="polite">{turns.map(item=><div key={item.url} className="studio-exchange">
+  {turns.length>0&&<><h4 className="studio-call-transcript-heading">{v.history}</h4><div className="studio-transcript studio-chat-transcript studio-voice-log" ref={log} role="log" aria-label={v.transcript} aria-live="polite">{turns.map(item=><div key={item.url} className="studio-exchange">
     <div className="studio-bubble studio-bubble-customer"><strong>{a.caller}</strong><p>{item.question}</p></div>
-    <div className="studio-bubble"><strong>{a.receptionist}</strong><p>{item.reply}</p>{!locked&&<audio className="studio-audio" controls preload="none" src={item.url} aria-label={v.replay}/>}<small>{v.ai}</small></div>
-   </div>)}</div>
-   {(exhausted||turns.length>0)&&!locked&&<Link href={localePath("/",locale)+"#contact"} className="demo-primary studio-contact">{t.contact}<span aria-hidden="true">→</span></Link>}
-  </section>
- </div>;
+    <div className="studio-bubble"><strong>{a.receptionist}</strong><p>{item.reply}</p>{!locked&&<audio className="studio-audio" controls preload="none" src={item.url} aria-label={v.replay}/>}</div>
+   </div>)}</div></>}
+  {!locked&&<div className="studio-call-footer">{onText&&<button className="demo-reset" type="button" onClick={onText}>{v.text}</button>}{exhausted&&<Link href={localePath("/",locale)+"#contact"} className="demo-primary studio-contact">{t.contact}<span aria-hidden="true">→</span></Link>}<details className="studio-call-privacy"><summary>{v.privacy}</summary><p>{v.ai}. {v.detail}</p></details></div>}
+ </section>;
 }

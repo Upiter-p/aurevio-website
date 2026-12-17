@@ -1,10 +1,12 @@
 -- DO NOT APPLY before explicit production launch approval.
+-- Conservative revised cap for longer speech turns and 768 output tokens.
+-- 60 monthly, 12 daily, 8 per pseudonymous visitor per day; returns remaining after reservation.
 begin;
 create table aurevio_demo.voice_quota_periods (
   kind text not null check (kind in ('day','month','visitor')),
   bucket_start date not null,
   visitor_hash text not null default '',
-  used integer not null default 0 check (used between 0 and 200),
+  used integer not null default 0 check (used between 0 and 60),
   primary key (kind, bucket_start, visitor_hash),
   check ((kind = 'visitor' and visitor_hash ~ '^[0-9a-f]{64}$')
       or (kind in ('day','month') and visitor_hash = ''))
@@ -17,7 +19,7 @@ revoke all on table aurevio_demo.voice_quota_periods from public, anon, authenti
 -- not postgres or service_role. No Data API roles have USAGE or EXECUTE.
 -- Direct database role authentication and the explicit EXECUTE grant replace Auth JWTs.
 create function aurevio_demo.reserve_voice_request(p_visitor_hash text)
-returns boolean
+returns integer
 language plpgsql
 security definer
 set search_path = pg_catalog
@@ -51,13 +53,13 @@ begin
   delete from aurevio_demo.voice_quota_periods where kind='visitor' and bucket_start < v_today-1;
   delete from aurevio_demo.voice_quota_periods where kind='day' and bucket_start < v_today-7;
   delete from aurevio_demo.voice_quota_periods where kind='month' and bucket_start < (v_month-interval '3 months')::date;
-  if v_month_used >= 200 then return false; end if;
+  if v_month_used >= 60 then return -1; end if;
   select coalesce((select used from aurevio_demo.voice_quota_periods
     where kind='day' and bucket_start=v_today and visitor_hash=''),0) into v_day_used;
-  if v_day_used >= 15 then return false; end if;
+  if v_day_used >= 12 then return -1; end if;
   select coalesce((select used from aurevio_demo.voice_quota_periods
     where kind='visitor' and bucket_start=v_today and visitor_hash=p_visitor_hash),0) into v_visitor_used;
-  if v_visitor_used >= 4 then return false; end if;
+  if v_visitor_used >= 8 then return -1; end if;
 
   update aurevio_demo.voice_quota_periods set used=used+1
     where kind='month' and bucket_start=v_month and visitor_hash='';
@@ -66,7 +68,7 @@ begin
     on conflict (kind,bucket_start,visitor_hash)
     do update set used=aurevio_demo.voice_quota_periods.used+1;
 
-  return true;
+  return least(60-v_month_used-1,12-v_day_used-1,8-v_visitor_used-1);
 end;
 $$;
 alter function aurevio_demo.reserve_voice_request(text) owner to aurevio_quota_owner;

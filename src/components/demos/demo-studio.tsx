@@ -282,8 +282,8 @@ function ReceptionPanel({locale,t,advancedEnabled,voiceEnabled,previewTest,exhau
   const [choice,setChoice]=useState(0);
   const modes=voiceEnabled?[a.voice,...(advancedEnabled?[a.text]:[]),a.example]:advancedEnabled?[a.text,a.example]:[a.example];
   const current=modes[choice]??a.example;
-  return <>{modes.length>1&&<div className="studio-mode-tabs"><Choices labels={modes} selected={choice} onSelect={setChoice} label={t.choose}/></div>}
-   {current===a.voice?<VoiceDemo locale={locale} previewTest={previewTest}/>:current===a.text?<SalesDemo locale={locale} t={t} liveEnabled previewTest={previewTest} exhausted={exhausted} onExhausted={onExhausted} reception/>:<ReceptionDemo locale={locale} t={t}/>}
+  return <>{modes.length>1&&<div className="studio-mode-tabs studio-reception-tabs"><Choices labels={modes} selected={choice} onSelect={setChoice} label={t.choose}/></div>}
+   {current===a.voice?<VoiceDemo locale={locale} previewTest={previewTest} onText={advancedEnabled?()=>setChoice(modes.indexOf(a.text)):()=>setChoice(modes.indexOf(a.example))}/>:current===a.text?<SalesDemo locale={locale} t={t} liveEnabled previewTest={previewTest} exhausted={exhausted} onExhausted={onExhausted} reception/>:<ReceptionDemo locale={locale} t={t}/>}
   </>;
 }
 

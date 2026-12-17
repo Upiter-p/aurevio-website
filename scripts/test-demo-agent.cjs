@@ -3,7 +3,7 @@ const {test,after}=require("node:test");
 const assert=require("node:assert/strict");
 const ts=require("typescript"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"aurevio-demo-tests-"));
-for(const file of ["src/lib/demo-agent.ts","src/lib/demo-voice.ts","src/lib/seo.ts","src/components/demos/copy.ts","src/components/demos/studio-copy.ts","src/lib/demo-studio.ts"]){
+for(const file of ["src/lib/demo-agent.ts","src/lib/demo-voice.ts","src/lib/demo-voice-shared.ts","src/lib/seo.ts","src/components/demos/copy.ts","src/components/demos/studio-copy.ts","src/lib/demo-studio.ts"]){
  const output=path.join(tmp,file.replace(/\.ts$/,".js"));fs.mkdirSync(path.dirname(output),{recursive:true});
  fs.writeFileSync(output,ts.transpileModule(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText);
 }
@@ -195,19 +195,19 @@ test("live receptionist and workflow require advanced mode; workflow returns str
  assert.equal(parseDemoInput({...automation,history:[{question:"test",reply:"A previous response",generated:true}]}),null);
 });
 test("voice validates duration, consent, schema and strict quota before generating once",async()=>{
- const {parseVoiceInput,handleVoiceRequest,pcmWav,VOICE_PCM_MAX}=require(path.join(tmp,"src/lib/demo-voice.js"));
- const pcm=Buffer.alloc(24000), audio=pcm.toString("base64"),input={locale:"ua",scenario:3,business:"Шиномонтаж",fictional:true,audio,history:[]};
+ const {parseVoiceInput,handleVoiceRequest,pcmWav,VOICE_PCM_MAX,VOICE_BODY_MAX}=require(path.join(tmp,"src/lib/demo-voice.js"));
+ const pcm=Buffer.alloc(24000,4), audio=pcm.toString("base64"),input={locale:"ua",scenario:3,business:"Шиномонтаж",fictional:true,audio,history:[]};
  const cfg={...config,voiceEnabled:true,advancedModes:true};
  const mk=(body=input,headers={})=>new Request("https://aurevio.pro/api/demo-voice",{method:"POST",headers:{Origin:"https://aurevio.pro","Content-Type":"application/json","X-Forwarded-For":"192.0.2.2",...headers},body:JSON.stringify(body)});
  const wav=pcmWav(pcm);assert.equal(wav.toString("ascii",0,4),"RIFF");assert.equal(wav.readUInt32LE(24),24000);assert.equal(wav.readUInt32LE(40),pcm.length);
- assert(parseVoiceInput(input));assert(parseVoiceInput({...input,audio:Buffer.alloc(VOICE_PCM_MAX).toString("base64")}));
- for(const item of [{...input,fictional:false},{...input,scenario:0},{...input,audio:"not audio"},{...input,audio:Buffer.alloc(VOICE_PCM_MAX+2).toString("base64")},{...input,audio:Buffer.alloc(200).toString("base64")},{...input,business:"https://example.com"},{...input,extra:true}] )assert.equal(parseVoiceInput(item),null);
+ assert(parseVoiceInput(input));assert(parseVoiceInput({...input,audio:Buffer.alloc(VOICE_PCM_MAX,4).toString("base64")}));
+ for(const item of [{...input,fictional:false},{...input,scenario:0},{...input,audio:"not audio"},{...input,audio:Buffer.alloc(VOICE_PCM_MAX+2).toString("base64")},{...input,audio:Buffer.alloc(200).toString("base64")},{...input,audio:Buffer.alloc(24000).toString("base64")},{...input,business:"https://example.com"},{...input,extra:true}] )assert.equal(parseVoiceInput(item),null);
  const calls=[];const provider=async()=>{calls.push("provider");return {reply:"Чудово, який діаметр коліс?",transcript:"Заміна шин",wav:wav.toString("base64")};};
- const quota=async()=>{calls.push("quota");return true;};
- for(const [req,c,status] of [[mk(),{...cfg,voiceEnabled:false},503],[mk(input,{Origin:"https://evil.example"}),cfg,403],[mk({...input,fictional:false}),cfg,400],[mk(input,{"Content-Type":"text/plain"}),cfg,415],[mk(input,{"Content-Length":"900000"}),cfg,413]]){assert.equal((await handleVoiceRequest(req,c,quota,provider)).status,status);}
+ const quota=async()=>{calls.push("quota");return {allowed:true,remaining:2};};
+ for(const [req,c,status] of [[mk(),{...cfg,voiceEnabled:false},503],[mk(input,{Origin:"https://evil.example"}),cfg,403],[mk({...input,fictional:false}),cfg,400],[mk(input,{"Content-Type":"text/plain"}),cfg,415],[mk(input,{"Content-Length":String(VOICE_BODY_MAX+1)}),cfg,413]]){assert.equal((await handleVoiceRequest(req,c,quota,provider)).status,status);}
  assert.deepEqual(calls,[]);
- assert.equal((await handleVoiceRequest(mk(),cfg,async()=>false,provider)).status,429);assert.deepEqual(calls,[]);
- assert.equal((await handleVoiceRequest(mk(),cfg,quota,provider)).status,200);assert.deepEqual(calls,["quota","provider"]);
+ assert.equal((await handleVoiceRequest(mk(),cfg,async()=>({allowed:false,remaining:0}),provider)).status,429);assert.deepEqual(calls,[]);
+ const result=await handleVoiceRequest(mk(),cfg,quota,provider);assert.equal(result.status,200);assert.equal((await result.json()).remaining,2);assert.deepEqual(calls,["quota","provider"]);
 });
 
 test("voice REST pipeline uses recognized caller speech and context to generate its own bounded audio reply",async()=>{
@@ -218,10 +218,10 @@ test("voice REST pipeline uses recognized caller speech and context to generate 
  const transcript="Діаметр сімнадцять",reply="Добре. Уточніть, будь ласка, коли вам зручно?";
  const mock=async(url,options)=>{
   calls.push(url);assert.equal(options.redirect,"error");assert.equal(options.headers.Authorization,"Bearer fake-key");
-  if(calls.length===1){assert.equal(url,"https://api.openai.com/v1/audio/transcriptions");assert.equal(options.body.get("model"),"gpt-transcribe");assert.equal(options.body.get("response_format"),"json");assert.equal(options.body.get("file").type,"audio/wav");return jsonResponse({text:transcript});}
+  if(calls.length===1){assert.equal(url,"https://api.openai.com/v1/audio/transcriptions");assert.equal(options.body.get("model"),"gpt-transcribe");assert.equal(options.body.get("response_format"),"json");assert.equal(options.body.get("language"),"uk");assert.equal(options.body.get("file").type,"audio/wav");return jsonResponse({text:transcript});}
   assert.equal(url,"https://api.openai.com/v1/chat/completions");
   const req=JSON.parse(options.body);
-  assert.equal(req.model,VOICE_MODEL);assert.equal(req.max_completion_tokens,VOICE_OUTPUT_TOKENS);assert.deepEqual(req.modalities,["text","audio"]);assert.equal(req.store,false);assert.equal(req.audio.format,"pcm16");
+  assert.equal(req.model,VOICE_MODEL);assert.equal(req.max_completion_tokens,VOICE_OUTPUT_TOKENS);assert.deepEqual(req.modalities,["text","audio"]);assert.equal(req.store,false);assert.equal(req.audio.format,"pcm16");assert.equal(req.audio.voice,"marin");
   const context=JSON.parse(req.messages[1].content);assert.equal(context.callerQuestion,transcript);assert.deepEqual(context.recentConversation,input.history);assert.equal(context.business,input.business);
   assert(!options.body.includes(input.audio));assert(!options.body.includes("fake-key"));
   return jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:reply,data:outputPcm.toString("base64")}}}]});
@@ -245,5 +245,38 @@ test("voice errors, unsafe transcripts, echoed caller input and invalid audio ne
  ]){
   let calls=0;const result=await generateVoiceOutput(input,"fake-key",async()=>++calls===1?first:second);
   assert.equal(result,null);assert.equal(calls,expected);
+ }
+});
+test("voice VAD supports long turns, natural pauses and no-speech timeout",()=>{
+ const {advanceVoiceVAD,VOICE_SECONDS,VOICE_SILENCE_MS,VOICE_INITIAL_WAIT_MS}=require(path.join(tmp,"src/lib/demo-voice-shared.js"));
+ assert.equal(VOICE_SECONDS,60);
+ let vad={heard:false,voicedMs:0,lastSpeechMs:0};
+ vad=advanceVoiceVAD(vad,100,.08);vad=advanceVoiceVAD(vad,200,.08);assert(vad.heard);
+ assert.equal(advanceVoiceVAD(vad,200+VOICE_SILENCE_MS-100,0).reason,null);
+ assert.equal(advanceVoiceVAD(vad,200+VOICE_SILENCE_MS,0).reason,"pause");
+ assert.equal(advanceVoiceVAD(vad,60000,.08).reason,"limit");
+ assert.equal(advanceVoiceVAD({heard:false,voicedMs:0,lastSpeechMs:0},VOICE_INITIAL_WAIT_MS,0).reason,"quiet");
+});
+test("voice multilingual long turns retain four validated exchanges; 60s payload is accepted",async()=>{
+ const {generateVoiceOutput,parseVoiceInput,handleVoiceRequest,VOICE_PCM_MAX,VOICE_BODY_MAX}=require(path.join(tmp,"src/lib/demo-voice.js"));
+ const {boundedVoiceHistory,safeVoiceHistory,VOICE_HISTORY_MAX}=require(path.join(tmp,"src/lib/demo-voice-shared.js"));
+ const mockPcm=Buffer.alloc(48000,7).toString("base64");
+ for(const [locale,iso,language,question,reply] of [
+  ["en","en","English","I need four new windows.","What size are the windows?"],
+  ["ua","uk","Ukrainian","Потрібно чотири нові вікна.","Якого розміру вікна?"],
+  ["ru","ru","Russian","Нужны четыре новых окна.","Какого размера окна?"]
+ ]){
+  const history=boundedVoiceHistory(Array.from({length:8},()=>({question,reply,generated:true})));
+  assert.equal(history.length,VOICE_HISTORY_MAX);assert.equal(safeVoiceHistory([...history,history[0]]),null);
+  const raw={locale,scenario:0,fictional:true,audio:Buffer.alloc(VOICE_PCM_MAX,4).toString("base64"),history};
+  assert(Buffer.byteLength(JSON.stringify(raw))<VOICE_BODY_MAX);const input=parseVoiceInput(raw);assert(input);
+  const cfg={...config,advancedModes:true,voiceEnabled:true};let calls=0;
+  const provider=async(i,key)=>generateVoiceOutput(i,key,async(url,opt)=>{
+   calls++;if(url.endsWith("/transcriptions")){assert.equal(opt.body.get("language"),iso);return jsonResponse({text:question.repeat(25)});}
+   const req=JSON.parse(opt.body);assert(req.messages[0].content.includes("native-sounding "+language));assert.equal(req.audio.voice,"marin");assert.equal(JSON.parse(req.messages[1].content).recentConversation.length,4);
+   return jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:reply,data:mockPcm}}}]});
+  });
+  const result=await handleVoiceRequest(new Request("https://aurevio.pro/api/demo-voice",{method:"POST",headers:{Origin:"https://aurevio.pro","Content-Type":"application/json","X-Forwarded-For":"192.0.2.9"},body:JSON.stringify(raw)}),cfg,async()=>({allowed:true,remaining:0}),provider);
+  assert.equal(result.status,200);const data=await result.json();assert.equal(data.result.reply,reply);assert.equal(data.remaining,0);assert.equal(calls,2);
  }
 });

@@ -70,7 +70,7 @@ export function parseDemoInput(body: unknown): DemoInput | null {
   if(keys.includes("business")) return null;
   return {...base,question,...(keys.includes("history")?{history}:{})};
 }
-export async function reserveDemoRequest(config:DemoConfig,ip:string,reserver:QuotaReserver,now=new Date()):Promise<boolean|null> {
+export async function reserveDemoRequest<T>(config:DemoConfig,ip:string,reserver:(config:DemoConfig,visitorHash:string)=>Promise<T>,now=new Date()):Promise<T> {
   if (config.previewTest) return reserver(config,"");
   const day=now.toISOString().slice(0,10);
   const visitorHash=createHmac("sha256",config.ipSalt).update(day+"|"+ip).digest("hex");
