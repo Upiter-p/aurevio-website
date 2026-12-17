@@ -1,7 +1,7 @@
 export const liveDemoCopy = {
   en:{
     mode:"Sales workflow demo", run:"Generate AI reply", working:"Generating AI reply…", simulation:"Run simulation", 
-    explanation:"Live AI writes a reply and suggests the next step. Routing remains rule-based. Only the fictional enquiry is sent to the model; no customer contacts, calls, messages or CRM updates are made. A daily pseudonymous identifier is retained for up to 48 hours to prevent abuse.",
+    explanation:"Live AI writes a reply and suggests the next step. Routing remains rule-based. Only the fictional enquiry is sent to the model; no customer contacts, calls, messages or CRM updates are made. A daily pseudonymous identifier limits abuse; old identifiers are pruned during subsequent quota reservations.",
     generated:"AI-generated reply and suggested next step. No external action was taken.",
     limit:"The live-demo limit has been reached. You can still run the simulation.",
     failed:"Live AI is temporarily unavailable. Please try the simulation.",
@@ -22,7 +22,7 @@ export const liveDemoCopy = {
   },
   ua:{
     mode:"Демо процесу продажів", run:"Згенерувати AI-відповідь", working:"Генеруємо AI-відповідь…", simulation:"Запустити симуляцію",
-    explanation:"AI створює відповідь і пропонує наступний крок. Маршрутизація працює за правилами. Моделі надсилається лише вигадана заявка; контакти клієнтів, дзвінки, повідомлення та записи CRM не обробляються. Для запобігання зловживанням псевдонімізований ідентифікатор зберігається до 48 годин.",
+    explanation:"AI створює відповідь і пропонує наступний крок. Маршрутизація працює за правилами. Моделі надсилається лише вигадана заявка; контакти клієнтів, дзвінки, повідомлення та записи CRM не обробляються. Для запобігання зловживанням використовується щоденний псевдонімізований ідентифікатор; застарілі ідентифікатори видаляються під час наступних перевірок лімітів.",
     generated:"AI згенерував відповідь і запропонував наступний крок. Жодних зовнішніх дій не виконано.",
     limit:"Ліміт живого демо вичерпано. Ви все ще можете запустити симуляцію.",
     failed:"Живий AI тимчасово недоступний. Спробуйте симуляцію.",
@@ -43,7 +43,7 @@ export const liveDemoCopy = {
   },
   ru:{
     mode:"Демо процесса продаж", run:"Сгенерировать AI-ответ", working:"Генерируем AI-ответ…", simulation:"Запустить симуляцию",
-    explanation:"AI создаёт ответ и предлагает следующий шаг. Маршрутизация работает по правилам. Модель получает только вымышленную заявку; контакты клиентов, звонки, сообщения и записи CRM не обрабатываются. Для предотвращения злоупотреблений псевдонимизированный идентификатор хранится до 48 часов.",
+    explanation:"AI создаёт ответ и предлагает следующий шаг. Маршрутизация работает по правилам. Модель получает только вымышленную заявку; контакты клиентов, звонки, сообщения и записи CRM не обрабатываются. Для предотвращения злоупотреблений используется ежедневный псевдонимизированный идентификатор; устаревшие идентификаторы удаляются при следующих проверках лимитов.",
     generated:"AI сгенерировал ответ и предложил следующий шаг. Внешних действий не выполнено.",
     limit:"Лимит живого демо исчерпан. Вы всё ещё можете запустить симуляцию.",
     failed:"Живой AI временно недоступен. Попробуйте симуляцию.",

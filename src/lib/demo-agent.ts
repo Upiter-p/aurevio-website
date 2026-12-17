@@ -6,20 +6,21 @@ import type { SiteLocale } from "./seo";
 export const DEMO_LIMITS = { daily: 30, monthly: 450, perVisitor: 3, outputTokens: 650 } as const;
 export type DemoInput = { locale: SiteLocale; industry: number; scenario: number };
 export type DemoOutput = { reply: string; nextStep: string };
-export type DemoConfig = { redisUrl: string; redisToken: string; ipSalt: string; openaiKey: string };
+export type DemoConfig = { databaseUrl: string; ipSalt: string; openaiKey: string };
+export type QuotaReserver = (config:DemoConfig, visitorHash:string)=>Promise<boolean|null>;
 type Fetcher = typeof fetch;
 
 export function getDemoLiveConfig(env: NodeJS.ProcessEnv = process.env): DemoConfig | null {
   if (env.VERCEL_ENV !== "production" || env.AUREVIO_DEMO_LIVE_ENABLED !== "true") return null;
-  const redisToken = env.AUREVIO_DEMO_REDIS_TOKEN;
+  const ref = env.AUREVIO_DEMO_SUPABASE_REF;
   const ipSalt = env.AUREVIO_DEMO_IP_SALT;
   const openaiKey = env.OPENAI_API_KEY;
-  if (!env.AUREVIO_DEMO_REDIS_URL || !redisToken || !ipSalt || ipSalt.length < 32 || !openaiKey) return null;
+  if (!env.AUREVIO_DEMO_DATABASE_URL || !ref || !/^[a-z0-9]{20}$/.test(ref) || !ipSalt || ipSalt.length < 32 || !openaiKey) return null;
   try {
-    const u = new URL(env.AUREVIO_DEMO_REDIS_URL);
-    // Fixed provider domain; reject arbitrary destinations, credentials, paths and redirects.
-    if (u.protocol !== "https:" || !u.hostname.endsWith(".upstash.io") || u.username || u.password || u.port || u.pathname !== "/" || u.search || u.hash) return null;
-    return { redisUrl: u.origin, redisToken, ipSalt, openaiKey };
+    const u = new URL(env.AUREVIO_DEMO_DATABASE_URL);
+    // Accept only the limited role in the configured, dedicated Supabase project and shared transaction pooler.
+    if (!["postgres:","postgresql:"].includes(u.protocol) || !u.hostname.endsWith(".pooler.supabase.com") || u.username !== "aurevio_quota_runtime."+ref || !u.password || u.port!=="6543" || u.pathname!=="/postgres" || u.search || u.hash) return null;
+    return { databaseUrl: u.href, ipSalt, openaiKey };
   } catch { return null; }
 }
 export function parseDemoInput(body: unknown): DemoInput | null {
@@ -30,36 +31,12 @@ export function parseDemoInput(body: unknown): DemoInput | null {
   if (![0,1,2].includes(v.industry) || ![0,1,2].includes(v.scenario)) return null;
   return { locale:v.locale as SiteLocale, industry:v.industry, scenario:v.scenario };
 }
-const QUOTA_SCRIPT = `
-local day = tonumber(redis.call("GET", KEYS[1]) or "0")
-local month = tonumber(redis.call("GET", KEYS[2]) or "0")
-local visitor = tonumber(redis.call("GET", KEYS[3]) or "0")
-if day >= tonumber(ARGV[1]) or month >= tonumber(ARGV[2]) or visitor >= tonumber(ARGV[3]) then return 0 end
-redis.call("INCR", KEYS[1])
-redis.call("EXPIRE", KEYS[1], 172800)
-redis.call("INCR", KEYS[2])
-redis.call("EXPIRE", KEYS[2], 3024000)
-redis.call("INCR", KEYS[3])
-redis.call("EXPIRE", KEYS[3], 172800)
-return 1
-`;
-
-export async function reserveDemoRequest(config: DemoConfig, ip: string, fetcher: Fetcher = fetch, now = new Date()): Promise<boolean | null> {
-  const day = now.toISOString().slice(0,10);
-  const month = day.slice(0,7);
-  const visitor = createHmac("sha256",config.ipSalt).update(day+"|"+ip).digest("hex");
-  // All quota keys share a Redis hash tag so the reservation is atomic.
-  const key = "{aurevio-demo-v1}";
-  const res = await fetcher(config.redisUrl, {
-    method:"POST", headers:{Authorization:"Bearer "+config.redisToken,"Content-Type":"application/json"},
-    body:JSON.stringify(["EVAL",QUOTA_SCRIPT,"3",key+":day:"+day,key+":month:"+month,key+":visitor:"+day+":"+visitor,
-      String(DEMO_LIMITS.daily),String(DEMO_LIMITS.monthly),String(DEMO_LIMITS.perVisitor)]),
-    cache:"no-store", redirect:"error", signal:AbortSignal.timeout(4500),
-  });
-  if (!res.ok) return null;
-  const payload = await res.json() as {result?: unknown;error?: unknown};
-  if (payload.error || (payload.result !== 0 && payload.result !== 1)) return null;
-  return payload.result === 1;
+export async function reserveDemoRequest(config:DemoConfig,ip:string,reserver:QuotaReserver,now=new Date()):Promise<boolean|null> {
+  const day=now.toISOString().slice(0,10);
+  const visitorHash=createHmac("sha256",config.ipSalt).update(day+"|"+ip).digest("hex");
+  // Only the pseudonymous hash crosses into the database; the database clock and
+  // atomic transaction enforce global day/month and per-visitor quotas.
+  return reserver(config,visitorHash);
 }
 
 export function validateDemoOutput(raw: unknown): DemoOutput | null {
@@ -118,7 +95,7 @@ async function boundedJson(req:Request):Promise<unknown> {
   }
   return JSON.parse(text+decoder.decode());
 }
-export async function handleDemoAgentRequest(req:Request,config:DemoConfig|null,fetcher:Fetcher=fetch):Promise<Response> {
+export async function handleDemoAgentRequest(req:Request,config:DemoConfig|null,reserver:QuotaReserver,fetcher:Fetcher=fetch):Promise<Response> {
   if (!config) return respond({error:"unavailable"},503);
   if (!["https://aurevio.pro","https://www.aurevio.pro"].includes(req.headers.get("origin")||"")) return respond({error:"invalid_origin"},403);
   if (req.headers.get("sec-fetch-site")==="cross-site") return respond({error:"invalid_origin"},403);
@@ -130,7 +107,7 @@ export async function handleDemoAgentRequest(req:Request,config:DemoConfig|null,
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "";
   if (!isIP(ip)) return respond({error:"unavailable"},503);
   try {
-    const reserved=await reserveDemoRequest(config,ip,fetcher);
+    const reserved=await reserveDemoRequest(config,ip,reserver);
     if (reserved===null) return respond({error:"unavailable"},503);
     if (!reserved) return respond({error:"rate_limited"},429);
     // Reservation deliberately remains charged when OpenAI fails or times out.

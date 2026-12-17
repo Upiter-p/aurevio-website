@@ -1,0 +1,37 @@
+import postgres from "postgres";
+import type { DemoConfig } from "./demo-agent";
+
+type Client = ReturnType<typeof postgres>;
+let client: Client | null = null;
+let activeUrl = "";
+
+function getClient(config: DemoConfig): Client {
+  if (client && config.databaseUrl === activeUrl) return client;
+  if (client) void client.end({timeout:1}).catch(()=>{});
+  activeUrl = config.databaseUrl;
+  client = postgres(activeUrl,{
+    // Supabase shared transaction pooler; prepared statements are not supported.
+    prepare:false, max:1, max_pipeline:1, idle_timeout:10, connect_timeout:5,
+    queue_timeout:4, query_timeout:6, cancel_timeout:1,
+    ssl:{rejectUnauthorized:true},
+  });
+  return client;
+}
+
+export async function reserveQuota(config:DemoConfig, visitorHash:string):Promise<boolean|null> {
+  if (!/^[0-9a-f]{64}$/.test(visitorHash)) return null;
+  const db=getClient(config);
+  // Bound the wait even if the remote pooler becomes unreachable. If a reservation
+  // commits after a timeout, no OpenAI call occurs, so quotas fail closed.
+  const query=db<{allowed:boolean}[]>`select aurevio_demo.reserve_request(${visitorHash}) as allowed`;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const rows=await Promise.race([
+      query,
+      new Promise<null>(resolve=>{timer=setTimeout(()=>{void query.cancel().catch(()=>{}); resolve(null);},7500);}),
+    ]);
+    if (!rows || rows.length!==1 || typeof rows[0].allowed!=="boolean") return null;
+    return rows[0].allowed;
+  } catch { return null; }
+  finally { if(timer)clearTimeout(timer); }
+}
