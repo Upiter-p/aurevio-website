@@ -198,3 +198,12 @@
 .studio-call-privacy summary{cursor:pointer;min-height:40px;display:grid;place-items:center;text-decoration:underline;text-underline-offset:3px}
 .studio-call-privacy p{margin:3px 0 0}
 @media(max-width:360px){.studio-call-card{padding:12px}.studio-call-main{padding:11px}.studio-reception-tabs .studio-scenarios button{flex:1 1 100px}.studio-call-secondary{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Compact voice conversation starter: spoken examples, not extra controls. */
+.studio-call-examples{display:grid;gap:5px;padding:10px 12px;border-left:2px solid #d9bf8a;background:#ead5a80a;border-radius:0 8px 8px 0;font-size:.86rem;line-height:1.4;color:#f4eadb}
+.studio-call-examples strong{font-size:.79rem;color:#e5d6b7}
+.studio-call-examples ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.studio-call-examples li{margin:0;overflow-wrap:anywhere}
+.studio-call-examples small{font-size:.76rem;color:#d8d2c4}
+.studio-call-role{margin:0;font-size:.83rem;line-height:1.35;color:#ded7ca;text-align:center;overflow-wrap:anywhere}
+.studio-call-role strong{color:#f4eadb}

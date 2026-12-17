@@ -6,6 +6,7 @@ import {safeDemoBusiness,safeDemoText,DEMO_BUSINESS_MAX,DEMO_REPLY_MAX} from "@/
 import {advanceVoiceVAD,boundedVoiceHistory,safeVoiceTranscript,VOICE_RATE,VOICE_SECONDS,VOICE_REPLY_BYTES} from "@/lib/demo-voice-shared";
 import {advancedCopy} from "./advanced-copy";
 import {studioCopy} from "./studio-copy";
+import {AUREVIO_VOICE_SCENARIO,CUSTOM_VOICE_SCENARIO,VOICE_SCENARIO_ORDER,isVoiceScenario,voiceScenarioCopy,type VoiceScenarioId} from "@/lib/voice-scenarios";
 
 type Turn={question:string;reply:string;url:string};
 type Phase="idle"|"permission"|"recording"|"sending"|"speaking";
@@ -36,8 +37,8 @@ function replyBytes(value:unknown){
 }
 function MicIcon(){return <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>;}
 export function VoiceDemo({locale,previewTest,onText}:{locale:SiteLocale;previewTest:boolean;onText?:()=>void}){
- const a=advancedCopy[locale],t=studioCopy[locale],v=copy[locale];
- const [scenario,setScenario]=useState(0),[business,setBusiness]=useState(""),[consent,setConsent]=useState(false),[started,setStarted]=useState(false);
+ const a=advancedCopy[locale],v=copy[locale],guide=voiceScenarioCopy[locale];
+ const [scenario,setScenario]=useState<VoiceScenarioId>(AUREVIO_VOICE_SCENARIO),[business,setBusiness]=useState(""),[consent,setConsent]=useState(false),[started,setStarted]=useState(false);
  const [turns,setTurns]=useState<Turn[]>([]),[state,setState]=useState<Phase>("idle"),[notice,setNotice]=useState(""),[exhausted,setExhausted]=useState(false),[remaining,setRemaining]=useState<number|null>(null),[elapsed,setElapsed]=useState(0);
  const alive=useRef(false),session=useRef(0),running=useRef(false),history=useRef<Turn[]>([]);
  const ctx=useRef<AudioContext|null>(null),media=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),micSource=useRef<MediaStreamAudioSourceNode|null>(null),playback=useRef<AudioBufferSourceNode|null>(null);
@@ -69,7 +70,7 @@ export function VoiceDemo({locale,previewTest,onText}:{locale:SiteLocale;preview
  function clearConversation(){
   if(running.current||exhausted)return;stopReplay();history.current.forEach(item=>{URL.revokeObjectURL(item.url);urls.current.delete(item.url);});history.current=[];setTurns([]);setStarted(false);setNotice("");
  }
- function choose(index:number){if(running.current||started)return;setScenario(index);setBusiness("");setNotice("");}
+ function choose(index:number){if(running.current||started||!isVoiceScenario(index))return;setScenario(index);setBusiness("");setNotice("");}
  const current=(token:number)=>alive.current&&running.current&&session.current===token&&document.visibilityState==="visible";
  function endWith(message:string){closeSession();setNotice(message);}
  function stopRecording(force:boolean){
@@ -161,12 +162,12 @@ export function VoiceDemo({locale,previewTest,onText}:{locale:SiteLocale;preview
  function interrupt(){
   if(!running.current||lastRemaining.current===0||!playback.current||!ctx.current)return;
   const player=playback.current;playback.current=null;player.onended=null;try{player.stop();}catch{}player.disconnect();
-  void listen(session.current,scenario===3?safeDemoBusiness(business):null,ctx.current);
+  void listen(session.current,scenario===CUSTOM_VOICE_SCENARIO?safeDemoBusiness(business):null,ctx.current);
  }
  async function start(){
   if(!consent||running.current||exhausted||lastRemaining.current===0)return;
-  const sector=scenario===3?safeDemoBusiness(business):null;
-  if(scenario===3&&!sector){setNotice(a.invalid);return;}
+  const sector=scenario===CUSTOM_VOICE_SCENARIO?safeDemoBusiness(business):null;
+  if(scenario===CUSTOM_VOICE_SCENARIO&&!sector){setNotice(a.invalid);return;}
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"||typeof AudioContext==="undefined"){setNotice(v.mic);return;}
   stopReplay();running.current=true;const token=++session.current;setStarted(true);setNotice("");setState("permission");
   try{
@@ -176,13 +177,15 @@ export function VoiceDemo({locale,previewTest,onText}:{locale:SiteLocale;preview
    await listen(token,sector,context);
   }catch{if(current(token))endWith(v.mic);}
  }
- const locked=state!=="idle",canStart=consent&&!locked&&!exhausted&&(scenario!==3||!!safeDemoBusiness(business));
+ const locked=state!=="idle",canStart=consent&&!locked&&!exhausted&&(scenario!==CUSTOM_VOICE_SCENARIO||!!safeDemoBusiness(business));
  const label=state==="permission"?v.permission:state==="recording"?v.listen:state==="sending"?v.think:state==="speaking"?v.speak:exhausted?v.limit:v.ready;
- const labels=[...t.reception.labels,a.custom];
+ const example=guide.scenarios[scenario];
  return <section className="demo-panel studio-call-card studio-voice-conversation" aria-label={a.voiceTitle}>
-  {!started&&<><p className="studio-call-intro">{v.intro}</p><label className="studio-call-scenario" htmlFor="voice-scenario"><span>{v.scenario}</span><select id="voice-scenario" value={scenario} onChange={e=>choose(Number(e.target.value))}>{labels.map((name,i)=><option value={i} key={name}>{name}</option>)}</select></label>
-   {scenario===3&&<label className="studio-call-scenario" htmlFor="voice-business"><span>{a.business}</span><input className="studio-business-input" id="voice-business" value={business} maxLength={DEMO_BUSINESS_MAX} placeholder={a.businessPlaceholder} onChange={e=>{setBusiness(e.target.value);setConsent(false);}}/></label>}
+  {!started&&<><label className="studio-call-scenario" htmlFor="voice-scenario"><span>{guide.select}</span><select id="voice-scenario" value={scenario} onChange={e=>choose(Number(e.target.value))}>{VOICE_SCENARIO_ORDER.map(id=><option value={id} key={id}>{guide.scenarios[id].label}</option>)}</select></label>
+   {scenario===CUSTOM_VOICE_SCENARIO&&<label className="studio-call-scenario" htmlFor="voice-business"><span>{a.business}</span><input className="studio-business-input" id="voice-business" value={business} maxLength={DEMO_BUSINESS_MAX} placeholder={a.businessPlaceholder} onChange={e=>{setBusiness(e.target.value);setConsent(false);}}/></label>}
+   <div className="studio-call-examples"><strong>{guide.examples}</strong><ul>{example.questions.map(q=><li key={q}>«{q}»</li>)}</ul><small>{guide.ownQuestion}</small></div>
   </>}
+  {started&&<p className="studio-call-role"><span>{guide.talkingTo}</span> <strong>{scenario===CUSTOM_VOICE_SCENARIO?business:example.label}</strong></p>}
   <div className="studio-call-main">
    <div className={"studio-voice-status studio-voice-"+state} role="status"><span className="studio-voice-orb" aria-hidden="true">{locked?<><span/><span/><span/><span/><span/></>:<MicIcon/>}</span><strong>{label}</strong>
     {state==="recording"&&<><small>{v.timer}: {VOICE_SECONDS-elapsed} s</small><progress max={VOICE_SECONDS} value={elapsed} aria-label={v.timer}/>{elapsed>=VOICE_SECONDS-10&&<small>{v.warn}</small>}</>}
@@ -200,6 +203,6 @@ export function VoiceDemo({locale,previewTest,onText}:{locale:SiteLocale;preview
     <div className="studio-bubble studio-bubble-customer"><strong>{a.caller}</strong><p>{item.question}</p></div>
     <div className="studio-bubble"><strong>{a.receptionist}</strong><p>{item.reply}</p>{!locked&&<audio className="studio-audio" controls preload="none" src={item.url} aria-label={v.replay}/>}</div>
    </div>)}</div></>}
-  {!locked&&<div className="studio-call-footer">{onText&&<button className="demo-reset" type="button" onClick={onText}>{v.text}</button>}{exhausted&&<Link href={localePath("/",locale)+"#contact"} className="demo-primary studio-contact">{t.contact}<span aria-hidden="true">→</span></Link>}<details className="studio-call-privacy"><summary>{v.privacy}</summary><p>{v.ai}. {v.detail}</p></details></div>}
+  {!locked&&<div className="studio-call-footer">{onText&&<button className="demo-reset" type="button" onClick={onText}>{v.text}</button>}{exhausted&&<Link href={localePath("/",locale)+"#contact"} className="demo-primary studio-contact">{studioCopy[locale].contact}<span aria-hidden="true">→</span></Link>}<details className="studio-call-privacy"><summary>{v.privacy}</summary><p>{v.ai}. {v.detail}</p></details></div>}
  </section>;
 }

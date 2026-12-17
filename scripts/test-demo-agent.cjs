@@ -3,7 +3,7 @@ const {test,after}=require("node:test");
 const assert=require("node:assert/strict");
 const ts=require("typescript"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"aurevio-demo-tests-"));
-for(const file of ["src/lib/demo-agent.ts","src/lib/demo-voice.ts","src/lib/demo-voice-shared.ts","src/lib/seo.ts","src/components/demos/copy.ts","src/components/demos/studio-copy.ts","src/lib/demo-studio.ts"]){
+for(const file of ["src/lib/demo-agent.ts","src/lib/demo-voice.ts","src/lib/voice-scenarios.ts","src/lib/demo-voice-shared.ts","src/lib/seo.ts","src/components/demos/copy.ts","src/components/demos/studio-copy.ts","src/lib/demo-studio.ts"]){
  const output=path.join(tmp,file.replace(/\.ts$/,".js"));fs.mkdirSync(path.dirname(output),{recursive:true});
  fs.writeFileSync(output,ts.transpileModule(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText);
 }
@@ -278,5 +278,31 @@ test("voice multilingual long turns retain four validated exchanges; 60s payload
   });
   const result=await handleVoiceRequest(new Request("https://aurevio.pro/api/demo-voice",{method:"POST",headers:{Origin:"https://aurevio.pro","Content-Type":"application/json","X-Forwarded-For":"192.0.2.9"},body:JSON.stringify(raw)}),cfg,async()=>({allowed:true,remaining:0}),provider);
   assert.equal(result.status,200);const data=await result.json();assert.equal(data.result.reply,reply);assert.equal(data.remaining,0);assert.equal(calls,2);
+ }
+});
+
+test("voice scenario context grounds AurevioPro and keeps fictional sectors separate in all locales",async()=>{
+ const {parseVoiceInput,generateVoiceOutput}=require(path.join(tmp,"src/lib/demo-voice.js"));
+ const {voiceScenarioCopy,VOICE_SCENARIO_ORDER,voiceRoleContext,AUREVIO_VOICE_SCENARIO}=require(path.join(tmp,"src/lib/voice-scenarios.js"));
+ assert.equal(VOICE_SCENARIO_ORDER[0],AUREVIO_VOICE_SCENARIO);
+ const audio=Buffer.alloc(24000,4).toString("base64"),output=Buffer.alloc(48000,7).toString("base64");
+ for(const locale of ["en","ua","ru"]){
+  const guide=voiceScenarioCopy[locale];
+  for(const scenario of VOICE_SCENARIO_ORDER){
+   assert.equal(guide.scenarios[scenario].questions.length,2);assert(guide.scenarios[scenario].label);
+   const input=parseVoiceInput({locale,scenario,fictional:true,audio,history:[],...(scenario===3?{business:"Tyre repair"}:{})}); assert(input);
+   if(scenario===4){
+    let calls=0;
+    const reply={en:"Yes, we build responsive business websites.",ua:"Так, ми створюємо адаптивні бізнес-сайти.",ru:"Да, мы создаём адаптивные бизнес-сайты."}[locale];
+    const result=await generateVoiceOutput(input,"fake-key",async(url,opt)=>{
+     if(++calls===1)return jsonResponse({text:guide.scenarios[scenario].questions[0]});
+     const req=JSON.parse(opt.body);assert.equal(req.audio.voice,"marin");assert.match(req.messages[0].content,/AurevioPro designs responsive business websites/);assert.match(req.messages[0].content,/explicitly confirm that we build websites/);
+     assert.equal(JSON.parse(req.messages[1].content).business,"AurevioPro");
+     return jsonResponse({choices:[{finish_reason:"stop",message:{audio:{transcript:reply,data:output}}}]});
+    });assert.equal(result.reply,reply);assert.equal(calls,2);
+   }else assert.match(voiceRoleContext(scenario).business,/Fictional/);
+  }
+  assert.equal(parseVoiceInput({locale,scenario:4,business:"fake",fictional:true,audio,history:[]}),null);
+  assert.equal(parseVoiceInput({locale,scenario:5,fictional:true,audio,history:[]}),null);
  }
 });
