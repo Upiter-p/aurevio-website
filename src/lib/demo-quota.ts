@@ -26,7 +26,7 @@ async function reserve(config:DemoConfig, visitorHash:string,voice:boolean):Prom
   // Bound the wait even if the remote pooler becomes unreachable. If a reservation
   // commits after a timeout, no OpenAI call occurs, so quotas fail closed.
   const query=voice?(config.previewTest
-    ? db<{allowed:boolean}[]>`select aurevio_demo.reserve_voice_preview_request() as allowed`
+    ? db<{allowed:boolean}[]>`select aurevio_demo.reserve_voice_dialog_preview_request() as allowed`
     : db<{allowed:boolean}[]>`select aurevio_demo.reserve_voice_request(${visitorHash}) as allowed`) : config.previewTest
     ? (config.advancedModes
       ? db<{allowed:boolean}[]>`select aurevio_demo.reserve_advanced_preview_request() as allowed`
