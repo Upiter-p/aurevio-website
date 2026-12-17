@@ -105,9 +105,6 @@ export function HeroMotion() {
     const canvas=ref.current, layer=canvas?.parentElement;
     const track=canvas?.closest<HTMLElement>(".flight-track, .home-flight");
     if(!canvas || !layer || !track) return;
-    // Touch devices use the lightweight CSS photo transition, not a shader.
-    // Avoid compiling the shader on reduced-motion or narrow screens.
-    if (matchMedia("(max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
     const sources=Array.from(layer.querySelectorAll<HTMLImageElement>("img.studio-scene"));
     const images=sources.length===1 ? [sources[0],sources[0],sources[0]] : sources;
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
