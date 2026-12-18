@@ -4,6 +4,7 @@ import { DocumentLanguage } from "@/components/document-language";
 import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo } from "@/components/brand-logo";
+import { AnalyticsSettingsLink } from "@/components/analytics-consent";
 import { MobileNavigation } from "@/components/home/mobile-navigation";
 import { DesktopNavigation } from "@/components/home/desktop-navigation";
 import { HeroMotion } from "@/components/home/hero-motion";
@@ -246,6 +247,7 @@ export function ServicePageView({ page, locale }: ServicePageViewProps) {
             </a>
           </div>
         </section>
+        <div className="mt-5 mb-12 flex justify-center text-[0.8rem] text-[var(--text-muted)]"><AnalyticsSettingsLink locale={locale}/></div>
       </div>
       <QuickHelpWidget copy={homeCopy.quickHelp} contact={homeCopy.contact} locale={locale} />
     </main>

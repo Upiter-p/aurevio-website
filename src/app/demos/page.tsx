@@ -1,3 +1,4 @@
+import {AnalyticsSettingsLink} from "@/components/analytics-consent";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
@@ -68,7 +69,7 @@ export default async function DemoPage(request: Request) {
         <Link className="demo-primary" href={localePath("/",locale)+"#contact"}>{t.contact}</Link>
         <a href={`https://wa.me/${contact.whatsappNumber}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <a href={`mailto:${contact.email}`}>Email</a>
-        <Link href={localePath("/privacy",locale)}>{privacyLinkText[locale]}</Link>
+        <Link href={localePath("/privacy",locale)}>{privacyLinkText[locale]}</Link><AnalyticsSettingsLink locale={locale}/>
       </div>
     </div>
   </main>;

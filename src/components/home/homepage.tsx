@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { localePath, languageCode, privacyLinkText } from "@/lib/seo";
 import { BrandLogo } from "@/components/brand-logo";
+import { AnalyticsSettingsLink } from "@/components/analytics-consent";
 import { BuildShowcase } from "./build-showcase";
 import { Founders } from "./founders";
 import "./motion.css";
@@ -427,7 +428,7 @@ export function HomePage() {
               {copy.contact.email}
             </a>
           </div>
-          <Link href={localePath("/privacy",lang)} className="underline">{privacyLinkText[lang]}</Link>
+          <div className="flex flex-wrap items-center gap-x-5"><Link href={localePath("/privacy",lang)} className="underline">{privacyLinkText[lang]}</Link><AnalyticsSettingsLink locale={lang}/></div>
           <SocialLinks />
         </div>
       </footer>

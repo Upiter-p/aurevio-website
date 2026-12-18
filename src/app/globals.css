@@ -45,3 +45,44 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Consent follows the AurevioPro ivory/gold palette and sits clear of the help controls. */
+.aurevio-cookie-banner {
+  position: fixed;
+  z-index: 85;
+  left: 16px;
+  bottom: 16px;
+  width: min(356px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  background: #faf7ef;
+  color: #363127;
+  border: 1px solid #b9a789;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px #26241f26;
+}
+.aurevio-cookie-banner h2 {font-size: 15px; font-weight: 650; line-height: 1.3; margin: 0 0 5px;}
+.aurevio-cookie-banner p {font-size: 12px; line-height: 1.45; margin: 0; color: #524b40;}
+.aurevio-cookie-banner a {color: inherit; text-decoration: underline; text-underline-offset: 2px;}
+.aurevio-cookie-actions {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px;}
+.aurevio-cookie-actions button {
+  display: grid; place-items: center; min-height: 44px; padding: 6px 4px;
+  color: #40392c; background: #f0e6d3; border: 1px solid #978567;
+  border-radius: 9px; font-size: 13px; font-weight: 600; line-height: 1.25; cursor: pointer; overflow-wrap: anywhere;
+}
+.aurevio-cookie-actions button:hover {background: #e5d6b9;}
+.aurevio-cookie-actions button:focus-visible,.aurevio-cookie-link:focus-visible {outline: 2px solid #62523a; outline-offset: 3px;}
+.aurevio-cookie-link {display: inline-flex; align-items: center; width: fit-content; min-height: 44px; padding: 0; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;}
+@media (min-width: 640px) and (max-width: 767px) {
+  .aurevio-cookie-banner {bottom: 140px; max-height: calc(100dvh - 156px);}
+}
+@media (max-width: 639px) {
+  .aurevio-cookie-banner {
+    left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: auto; max-height: calc(100dvh - 100px - env(safe-area-inset-bottom));
+    padding: 12px 13px; border-radius: 14px;
+  }
+}
