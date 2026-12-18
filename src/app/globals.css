@@ -86,3 +86,5 @@ body {
     padding: 12px 13px; border-radius: 14px;
   }
 }
+
+.aurevio-cookie-more{margin-top:7px;font-size:12px;line-height:1.45;color:#524b40}.aurevio-cookie-more summary{list-style:disclosure-closed inside;text-decoration:underline;cursor:pointer}.aurevio-cookie-more[open] summary{list-style:disclosure-open inside}.aurevio-cookie-more p{margin-top:6px}

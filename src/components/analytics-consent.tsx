@@ -5,17 +5,14 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 const projectId = "zv4plmfzx1";
 const preferenceKey = "aurevio-analytics-consent-v1";
+const expiry=180*86400000;
 type Consent = "accepted" | "rejected" | "unknown";
 type ClarityCommand = ((...args: unknown[]) => void) & { q?: unknown[][] };
 type ClarityWindow = Window & { clarity?: ClarityCommand; aurevioClarityStarted?: boolean };
 
 const settingsEvent = "aurevio:cookie-settings";
 type Locale = "en" | "ua" | "ru";
-const copy = {
-  en: {title:"Website cookies",text:"With your permission, we use Microsoft Clarity to understand how you use the site and improve it.",yes:"Allow",no:"Reject",settings:"Cookie settings",privacy:"Privacy"},
-  ua: {title:"Файли cookie",text:"За вашою згодою ми використовуємо Microsoft Clarity, щоб зрозуміти, як ви користуєтеся сайтом, і покращити його.",yes:"Дозволити",no:"Відхилити",settings:"Налаштування cookie",privacy:"Конфіденційність"},
-  ru: {title:"Файлы cookie",text:"С вашего согласия мы используем Microsoft Clarity, чтобы понять, как вы пользуетесь сайтом, и улучшить его.",yes:"Разрешить",no:"Отклонить",settings:"Настройки cookie",privacy:"Конфиденциальность"},
-};
+const copy = {"en":{"title":"We use cookies","text":"We use essential cookies for the site and optional analytics to improve your experience.","no":"Reject","yes":"Accept","settings":"Cookie settings","more":"More information","detail":"Optional analytics uses Microsoft Clarity to measure clicks, scrolling and masked interactions (including session recordings). It runs only with your permission. Advertising storage is disabled. Your choice is remembered for up to six months and can be changed at any time.","privacy":"Privacy policy"},"ua":{"title":"Ми використовуємо файли cookie","text":"Файли cookie потрібні для роботи сайту, а необов’язкова аналітика допомагає покращувати ваш досвід.","no":"Відхилити","yes":"Прийняти","settings":"Налаштування cookie","more":"Докладніше","detail":"Необов’язкова аналітика Microsoft Clarity вимірює кліки, прокручування та замасковані взаємодії, зокрема записи сеансів. Вона працює лише за вашою згодою. Рекламне зберігання вимкнено. Вибір зберігається до шести місяців, його можна змінити будь-коли.","privacy":"Політика конфіденційності"},"ru":{"title":"Мы используем файлы cookie","text":"Файлы cookie помогают работе сайта, а необязательная аналитика — улучшать ваш опыт.","no":"Отклонить","yes":"Принять","settings":"Настройки cookie","more":"Подробнее","detail":"Необязательная аналитика Microsoft Clarity измеряет клики, прокрутку и замаскированные взаимодействия, включая записи сеансов. Она работает только с вашего согласия. Рекламное хранение отключено. Выбор сохраняется до шести месяцев, его можно изменить в любое время.","privacy":"Политика конфиденциальности"}};
 
 function isProductionHost() {
   return ["aurevio.pro","www.aurevio.pro"].includes(window.location.hostname);
@@ -67,7 +64,7 @@ export function AnalyticsConsent() {
   const [loaded,setLoaded]=useState(false);
   const [settings,setSettings]=useState(false);
   useEffect(()=>{
-    const onChange=()=>{ let v: string|null=null; try{v=localStorage.getItem(preferenceKey);}catch{} setPreference(v==="accepted"||v==="rejected"?v:"unknown");setLoaded(true); };
+    const onChange=()=>{ let v:Consent="unknown";try{const raw=localStorage.getItem(preferenceKey);if(raw==="accepted"||raw==="rejected"){v=raw;localStorage.setItem(preferenceKey,JSON.stringify({choice:raw,at:Date.now()}))}else{const data=JSON.parse(raw||"null");if(data&&["accepted","rejected"].includes(data.choice)&&Number.isFinite(data.at)&&Date.now()>=data.at&&Date.now()-data.at<expiry)v=data.choice;}}catch{}setPreference(v);setLoaded(true); };
     const openSettings=()=>setSettings(true);
     onChange(); window.addEventListener("storage",onChange);window.addEventListener(settingsEvent,openSettings);
     return()=>{window.removeEventListener("storage",onChange);window.removeEventListener(settingsEvent,openSettings);};
@@ -85,7 +82,7 @@ export function AnalyticsConsent() {
   const language:Locale=(new URLSearchParams(query).get("lang")==="ua"?"ua":new URLSearchParams(query).get("lang")==="ru"?"ru":"en");
   const t=copy[language];
   function choose(v:"accepted"|"rejected"){
-    try{localStorage.setItem(preferenceKey,v);}catch{setPreference("rejected");setSettings(false);return;}
+    try{localStorage.setItem(preferenceKey,JSON.stringify({choice:v,at:Date.now()}));}catch{setPreference("rejected");setSettings(false);return;}
     setPreference(v);setSettings(false);
   }
   // An in-flow link opens these settings; no permanent floating control.
@@ -93,10 +90,11 @@ export function AnalyticsConsent() {
   const privacyHref=language==="en"?"/privacy":"/privacy?lang="+language;
   return <aside aria-label={t.title} data-clarity-mask="True" className="aurevio-cookie-banner">
     <h2>{t.title}</h2>
-    <p>{t.text} <a href={privacyHref}>{t.privacy}</a></p>
+    <p>{t.text}</p>
     <div className="aurevio-cookie-actions">
-      <button type="button" onClick={()=>choose("accepted")}>{t.yes}</button>
       <button type="button" onClick={()=>choose("rejected")}>{t.no}</button>
+      <button type="button" onClick={()=>choose("accepted")}>{t.yes}</button>
     </div>
+    <details className="aurevio-cookie-more" open={settings||undefined}><summary>{t.more}</summary><p>{t.detail} <a href={privacyHref}>{t.privacy}</a></p></details>
   </aside>;
 }
