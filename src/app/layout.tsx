@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import {headers} from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import "./globals.css";
 
 const siteUrl = "https://aurevio.pro";
@@ -74,7 +76,7 @@ export default async function RootLayout({
       lang={language}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body data-clarity-mask="True" className="min-h-full flex flex-col">{children}<Suspense fallback={null}><AnalyticsConsent /></Suspense></body>
     </html>
   );
 }

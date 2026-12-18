@@ -758,6 +758,96 @@ export const servicePages: ServicePage[] = [
       secondaryLabel: "Message on WhatsApp",
     },
   },
+  {
+    "slug": "website-analytics-conversion",
+    "title": "AI Website Analytics & Conversion Optimisation",
+    "metadataTitle": "AI Website Analytics & Conversion Optimisation",
+    "description": "Consent-aware website analytics, heatmaps, conversion tracking and AI-assisted optimisation for growing businesses.",
+    "hero": {
+      "image": "/images/services/hero-seo-landing-pages.png",
+      "copy": {
+        "en": {
+          "eyebrow": "AI Website Analytics & Conversion Optimisation",
+          "h1": "Understand your visitors. Improve your results.",
+          "intro": "Discover where visitors lose interest, which pages drive enquiries and what to improve next using consent-based behaviour analytics and AI-assisted analysis.",
+          "primaryLabel": "Request a Website Audit",
+          "secondaryLabel": "Message on WhatsApp"
+        },
+        "ua": {
+          "eyebrow": "AI-аналітика сайтів та оптимізація конверсій",
+          "h1": "Зрозумійте відвідувачів. Покращуйте результати.",
+          "intro": "Дізнайтеся, де відвідувачі втрачають інтерес, які сторінки приносять заявки та що покращити завдяки аналітиці поведінки за згодою й AI-аналізу.",
+          "primaryLabel": "Замовити аудит сайту",
+          "secondaryLabel": "Написати у WhatsApp"
+        },
+        "ru": {
+          "eyebrow": "AI-аналитика сайтов и оптимизация конверсий",
+          "h1": "Понимайте посетителей. Улучшайте результаты.",
+          "intro": "Узнайте, где посетители теряют интерес, какие страницы приносят обращения и что улучшить с помощью аналитики поведения по согласию и AI-анализа.",
+          "primaryLabel": "Заказать аудит сайта",
+          "secondaryLabel": "Написать в WhatsApp"
+        }
+      }
+    },
+    "eyebrow": "AI Website Analytics & Conversion Optimisation",
+    "h1": "Understand your visitors. Improve your results.",
+    "intro": "Discover where visitors lose interest, which pages drive enquiries and what to improve next using consent-based behaviour analytics and AI-assisted analysis.",
+    "forWho": [
+      "Businesses with website traffic but too few qualified enquiries.",
+      "Companies investing in SEO, social media or advertising.",
+      "Service businesses and online stores that need evidence before redesigning pages."
+    ],
+    "delivers": [
+      "Consent-aware implementation, privacy masking and verification of conversion events.",
+      "Analysis of traffic sources, heatmaps, scrolling, click patterns and available session recordings.",
+      "Prioritised review of mobile and desktop customer journeys.",
+      "AI-assisted reports, test ideas and actionable recommendations; optional ongoing optimisation."
+    ],
+    "benefits": [
+      "Identify where visitors hesitate or leave.",
+      "Connect traffic sources to enquiries or purchases.",
+      "Prioritise improvements using observed behaviour.",
+      "Track progress without unsupported sales guarantees."
+    ],
+    "process": [
+      {
+        "title": "Measure essentials",
+        "text": "Agree the goals, configure consent-aware measurement and establish a baseline."
+      },
+      {
+        "title": "Analyse journeys",
+        "text": "Review aggregated statistics, heatmaps and masked recordings. Separate findings from hypotheses."
+      },
+      {
+        "title": "Improve and evaluate",
+        "text": "Recommend changes and assess their impact once enough traffic is available. Ongoing optimisation is available separately."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can you work with my existing website?",
+        "answer": "Yes, subject to compatible tools, access and privacy safeguards."
+      },
+      {
+        "question": "Does this replace Google Analytics?",
+        "answer": "No. Behavioural analytics complements Google Analytics and Search Console."
+      },
+      {
+        "question": "Do you guarantee increased sales?",
+        "answer": "No. Results depend on traffic, demand, the offer and follow-up. Low traffic may require more time."
+      },
+      {
+        "question": "How much does it cost?",
+        "answer": "We quote a one-off audit, tracking setup or ongoing optimisation based on your site, traffic, integrations and reporting needs."
+      }
+    ],
+    "cta": {
+      "title": "Ready to understand what visitors do on your site?",
+      "text": "Tell us about your website, business goals and the actions you want visitors to take.",
+      "primaryLabel": "Request a Website Audit",
+      "secondaryLabel": "Message on WhatsApp"
+    }
+  },
 ];
 
 export const servicePageSlugs = servicePages.map((page) => page.slug);
@@ -1541,6 +1631,182 @@ const serviceBodyTranslations: Partial<Record<string, Partial<Record<ServiceLoca
         emailLabel: "Написать AurevioPro",
       },
     },
+  },
+  "website-analytics-conversion": {
+    "en": {
+      "forWho": [
+        "Businesses with website traffic but too few qualified enquiries.",
+        "Companies investing in SEO, social media or advertising.",
+        "Service businesses and online stores that need evidence before redesigning pages."
+      ],
+      "delivers": [
+        "Consent-aware implementation, privacy masking and verification of conversion events.",
+        "Analysis of traffic sources, heatmaps, scrolling, click patterns and available session recordings.",
+        "Prioritised review of mobile and desktop customer journeys.",
+        "AI-assisted reports, test ideas and actionable recommendations; optional ongoing optimisation."
+      ],
+      "benefits": [
+        "Identify where visitors hesitate or leave.",
+        "Connect traffic sources to enquiries or purchases.",
+        "Prioritise improvements using observed behaviour.",
+        "Track progress without unsupported sales guarantees."
+      ],
+      "process": [
+        {
+          "title": "Measure essentials",
+          "text": "Agree the goals, configure consent-aware measurement and establish a baseline."
+        },
+        {
+          "title": "Analyse journeys",
+          "text": "Review aggregated statistics, heatmaps and masked recordings. Separate findings from hypotheses."
+        },
+        {
+          "title": "Improve and evaluate",
+          "text": "Recommend changes and assess their impact once enough traffic is available. Ongoing optimisation is available separately."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can you work with my existing website?",
+          "answer": "Yes, subject to compatible tools, access and privacy safeguards."
+        },
+        {
+          "question": "Does this replace Google Analytics?",
+          "answer": "No. Behavioural analytics complements Google Analytics and Search Console."
+        },
+        {
+          "question": "Do you guarantee increased sales?",
+          "answer": "No. Results depend on traffic, demand, the offer and follow-up. Low traffic may require more time."
+        },
+        {
+          "question": "How much does it cost?",
+          "answer": "We quote a one-off audit, tracking setup or ongoing optimisation based on your site, traffic, integrations and reporting needs."
+        }
+      ],
+      "cta": {
+        "title": "Ready to understand what visitors do on your site?",
+        "text": "Tell us about your website, business goals and the actions you want visitors to take.",
+        "primaryLabel": "Request a Website Audit",
+        "secondaryLabel": "Message on WhatsApp",
+        "emailLabel": "Email AurevioPro"
+      }
+    },
+    "ua": {
+      "forWho": [
+        "Бізнеси з трафіком, але недостатньою кількістю звернень.",
+        "Компанії, що інвестують у SEO, соцмережі або рекламу.",
+        "Сервісні компанії та інтернет-магазини, яким потрібні дані перед редизайном."
+      ],
+      "delivers": [
+        "Налаштування аналітики за згодою, маскування приватних даних і перевірка конверсій.",
+        "Аналіз джерел трафіку, теплових карт, прокрутки, кліків і доступних записів відвідувань.",
+        "Пріоритетний аудит мобільного та комп’ютерного шляху клієнта.",
+        "AI-звіти, ідеї тестів та практичні рекомендації; за потреби — регулярна оптимізація."
+      ],
+      "benefits": [
+        "Зрозуміти, де відвідувачі вагаються або йдуть.",
+        "Пов’язати джерела трафіку із заявками чи покупками.",
+        "Визначити пріоритети на основі спостережуваної поведінки.",
+        "Оцінювати прогрес без необґрунтованих обіцянок продажів."
+      ],
+      "process": [
+        {
+          "title": "Налаштовуємо вимірювання",
+          "text": "Узгоджуємо цілі, перевіряємо згоду і збираємо базові показники."
+        },
+        {
+          "title": "Аналізуємо шлях клієнта",
+          "text": "Вивчаємо агреговані дані, теплові карти і замасковані записи. Відділяємо факти від гіпотез."
+        },
+        {
+          "title": "Покращуємо та оцінюємо",
+          "text": "Рекомендуємо зміни та оцінюємо їхній ефект за достатнього трафіку. Регулярна оптимізація доступна окремо."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Чи можна працювати з наявним сайтом?",
+          "answer": "Так, за наявності сумісних інструментів, доступу та засобів конфіденційності."
+        },
+        {
+          "question": "Це замінює Google Analytics?",
+          "answer": "Ні, аналітика поведінки доповнює Google Analytics та Search Console."
+        },
+        {
+          "question": "Ви гарантуєте зростання продажів?",
+          "answer": "Ні. Результати залежать від трафіку, попиту, пропозиції та роботи із заявками. Для низького трафіку потрібно більше часу."
+        },
+        {
+          "question": "Скільки коштує послуга?",
+          "answer": "Вартість разового аудиту, налаштування або регулярної оптимізації залежить від сайту, трафіку, інтеграцій та звітності."
+        }
+      ],
+      "cta": {
+        "title": "Хочете зрозуміти, що роблять відвідувачі сайту?",
+        "text": "Розкажіть про сайт, цілі бізнесу та бажані цільові дії.",
+        "primaryLabel": "Замовити аудит сайту",
+        "secondaryLabel": "Написати у WhatsApp",
+        "emailLabel": "Написати AurevioPro"
+      }
+    },
+    "ru": {
+      "forWho": [
+        "Бизнесы с трафиком, но недостаточным количеством обращений.",
+        "Компании, инвестирующие в SEO, соцсети или рекламу.",
+        "Сервисные компании и интернет-магазины, которым нужны данные перед редизайном."
+      ],
+      "delivers": [
+        "Настройка аналитики по согласию, маскирование частных данных и проверка конверсий.",
+        "Анализ источников трафика, тепловых карт, прокрутки, кликов и доступных записей посещений.",
+        "Приоритетный аудит мобильного и компьютерного пути клиента.",
+        "AI-отчёты, идеи тестов и практические рекомендации; при необходимости — регулярная оптимизация."
+      ],
+      "benefits": [
+        "Понять, где посетители сомневаются или уходят.",
+        "Связать источники трафика с обращениями или покупками.",
+        "Определить приоритеты на основе наблюдаемого поведения.",
+        "Оценивать прогресс без необоснованных обещаний продаж."
+      ],
+      "process": [
+        {
+          "title": "Настраиваем измерение",
+          "text": "Согласовываем цели, проверяем согласие и собираем базовые показатели."
+        },
+        {
+          "title": "Анализируем путь клиента",
+          "text": "Изучаем агрегированные данные, тепловые карты и замаскированные записи, отделяем факты от гипотез."
+        },
+        {
+          "title": "Улучшаем и оцениваем",
+          "text": "Рекомендуем изменения и оцениваем их эффект при достаточном трафике. Регулярная оптимизация доступна отдельно."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Можно работать с существующим сайтом?",
+          "answer": "Да, при наличии совместимых инструментов, доступа и мер конфиденциальности."
+        },
+        {
+          "question": "Это заменяет Google Analytics?",
+          "answer": "Нет, аналитика поведения дополняет Google Analytics и Search Console."
+        },
+        {
+          "question": "Вы гарантируете рост продаж?",
+          "answer": "Нет. Результат зависит от трафика, спроса, предложения и работы с обращениями. При низком трафике требуется больше времени."
+        },
+        {
+          "question": "Сколько стоит услуга?",
+          "answer": "Стоимость разового аудита, настройки или регулярной оптимизации зависит от сайта, трафика, интеграций и отчётности."
+        }
+      ],
+      "cta": {
+        "title": "Хотите понять, что делают посетители сайта?",
+        "text": "Расскажите о сайте, целях бизнеса и желаемых целевых действиях.",
+        "primaryLabel": "Заказать аудит сайта",
+        "secondaryLabel": "Написать в WhatsApp",
+        "emailLabel": "Написать AurevioPro"
+      }
+    }
   },
 };
 

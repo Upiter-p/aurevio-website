@@ -250,6 +250,34 @@ const services: ServiceOffer[] = [
       ],
     },
   },
+  {
+    "category": "marketing",
+    "usd": null,
+    "monthly": false,
+    "copy": {
+      "en": [
+        "AI Website Analytics & Conversion Optimisation",
+        "Discover where visitors lose interest, which pages drive enquiries and what to improve next using consent-based behaviour analytics and AI-assisted analysis.",
+        "Consent-aware implementation, privacy masking and verification of conversion events.",
+        "Analysis of traffic sources, heatmaps, scrolling, click patterns and available session recordings.",
+        "Prioritised review of mobile and desktop customer journeys."
+      ],
+      "ua": [
+        "AI-аналітика сайтів та оптимізація конверсій",
+        "Дізнайтеся, де відвідувачі втрачають інтерес, які сторінки приносять заявки та що покращити завдяки аналітиці поведінки за згодою й AI-аналізу.",
+        "Налаштування аналітики за згодою, маскування приватних даних і перевірка конверсій.",
+        "Аналіз джерел трафіку, теплових карт, прокрутки, кліків і доступних записів відвідувань.",
+        "Пріоритетний аудит мобільного та комп’ютерного шляху клієнта."
+      ],
+      "ru": [
+        "AI-аналитика сайтов и оптимизация конверсий",
+        "Узнайте, где посетители теряют интерес, какие страницы приносят обращения и что улучшить с помощью аналитики поведения по согласию и AI-анализа.",
+        "Настройка аналитики по согласию, маскирование частных данных и проверка конверсий.",
+        "Анализ источников трафика, тепловых карт, прокрутки, кликов и доступных записей посещений.",
+        "Приоритетный аудит мобильного и компьютерного пути клиента."
+      ]
+    }
+  },
 ];
 
 export function offersFor(locale: Locale, category: Category): Offer[] {

@@ -95,6 +95,7 @@ export function ServiceDirections({locale,copy}:{locale:Locale;copy:HomeTranslat
             <p className="direction-description">{text.description[index]}</p>
             <ul className="direction-list">
               {item.pages.map(idx=><li key={idx}><Link href={hrefFor(idx)} data-service-card><span>{copy.solutions.items[idx].title}</span><Arrow/></Link></li>)}
+              {item.id==="marketing" && <li><Link href={"/services/website-analytics-conversion"+(locale==="en"?"":"?lang="+locale)} data-service-card><span>{({en:"AI Website Analytics & Conversion Optimisation",ua:"AI-аналітика сайтів та оптимізація конверсій",ru:"AI-аналитика сайтов и оптимизация конверсий"})[locale]}</span><Arrow/></Link></li>}
               {item.offers.map(idx=><li key={"offer-"+idx}><a href="#pricing" onClick={()=>choosePricing(item.category)}><span>{offers[idx].name}</span><Arrow/></a></li>)}
             </ul>
             <div className="direction-custom">
